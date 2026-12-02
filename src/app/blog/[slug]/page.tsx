@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!article) return { title: 'Article Not Found' };
 
   return {
-    title: `${article.frontmatter.title} — Lahiru Kumarasinghe`,
+    title: article.frontmatter.title,
     description: article.frontmatter.excerpt,
   };
 }

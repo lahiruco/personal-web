@@ -14,6 +14,7 @@ interface ProjectCardProps {
 const statusLabel: Record<Project['status'], { label: string; variant: 'success' | 'warning' | 'outline' }> = {
   live:     { label: 'Live',     variant: 'success' },
   wip:      { label: 'In Progress', variant: 'warning' },
+  concept:  { label: 'Concept',  variant: 'outline' },
   archived: { label: 'Archived', variant: 'outline' },
 };
 

@@ -3,7 +3,7 @@ import { getAllArticles, getAllCategories } from '@/lib/mdx';
 import BlogClient from '@/components/blog/BlogClient';
 
 export const metadata: Metadata = {
-  title: 'Blog & Articles — Lahiru Kumarasinghe',
+  title: 'Blog & Articles',
   description:
     'Essays and articles on automotive electronics, UI/UX design, embedded systems, and tech in English and Sinhala.',
 };

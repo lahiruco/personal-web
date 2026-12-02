@@ -18,7 +18,7 @@ export default function MyStory() {
 
         <div className="space-y-4 text-ink-muted dark:text-ink-muted-dark leading-relaxed text-base">
           <p>
-            Hello! I'm <strong className="text-ink-DEFAULT dark:text-ink-dark font-semibold">Lahiru Kumarasinghe</strong>, an Automotive Technician, UI/UX Designer, Embedded Systems builder, and Creator based in Sri Lanka.
+            Hello! I’m <strong className="text-ink-DEFAULT dark:text-ink-dark font-semibold">Lahiru Kumarasinghe</strong>, an Automotive Technician, UI/UX Designer, Embedded Systems builder, and Creator based in Sri Lanka.
           </p>
           <p>
             My journey began with a deep fascination for how complex mechanical systems operate under the hood. As I pursued my formal automotive technology studies at <strong className="text-ink-DEFAULT dark:text-ink-dark font-semibold">CGTTI (Ceylon German Technical Training Institute)</strong>, I quickly realized that modern vehicles are essentially sophisticated computers on wheels.

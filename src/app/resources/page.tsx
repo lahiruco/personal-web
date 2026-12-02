@@ -3,7 +3,7 @@ import { resources } from '@/data/resources';
 import ResourcesClient from '@/components/resources/ResourcesClient';
 
 export const metadata: Metadata = {
-  title: 'Resources & Toolkit — Lahiru Kumarasinghe',
+  title: 'Resources & Toolkit',
   description:
     'A curated stack of design tools, development libraries, automotive diagnostic software, and recommended books.',
 };

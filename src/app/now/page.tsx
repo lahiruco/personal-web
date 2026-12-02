@@ -3,7 +3,7 @@ import { BookOpen, GraduationCap, Cpu, Layers, Image as ImageIcon, Calendar } fr
 import Badge from '@/components/ui/Badge';
 
 export const metadata: Metadata = {
-  title: 'Now — Lahiru Kumarasinghe',
+  title: 'Now',
   description:
     'A public journal of what Lahiru Kumarasinghe is currently learning, building, reading, and working on.',
 };
@@ -18,10 +18,10 @@ export default function NowPage() {
           <span className="text-xs text-ink-muted dark:text-ink-muted-dark">Updated July 2026</span>
         </div>
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-ink-DEFAULT dark:text-ink-dark mb-4">
-          What I'm Doing Now
+          What I’m Doing Now
         </h1>
         <p className="text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed">
-          Inspired by Derek Sivers' <a href="https://nownownow.com" target="_blank" rel="noopener noreferrer" className="text-brand-coral hover:underline font-medium">/now movement</a>. This page serves as a public log of my focus right now.
+          Inspired by Derek Sivers’ <a href="https://nownownow.com" target="_blank" rel="noopener noreferrer" className="text-brand-coral hover:underline font-medium">/now movement</a>. This page serves as a public log of my focus right now.
         </p>
       </div>
 
@@ -33,13 +33,13 @@ export default function NowPage() {
               <Cpu size={20} />
             </div>
             <h2 className="text-2xl font-bold text-ink-DEFAULT dark:text-ink-dark">
-              What I'm Learning
+              What I’m Learning
             </h2>
           </div>
           <ul className="space-y-3 text-ink-muted dark:text-ink-muted-dark text-base leading-relaxed pl-2">
             <li className="flex items-start gap-2">
               <span className="text-brand-coral font-bold">•</span>
-              <span><strong className="text-ink-DEFAULT dark:text-ink-dark font-semibold">Embedded Systems & CAN Bus Integration:</strong> Deepening C++ micro-controller programming on ESP32 to interface directly with vehicle sensors and OLED displays.</span>
+              <span><strong className="text-ink-DEFAULT dark:text-ink-dark font-semibold">Embedded Systems & CAN Bus Integration:</strong> Deepening C++ microcontroller programming on ESP32 to interface directly with vehicle sensors and OLED displays.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-brand-coral font-bold">•</span>
@@ -77,7 +77,7 @@ export default function NowPage() {
               <BookOpen size={20} />
             </div>
             <h2 className="text-2xl font-bold text-ink-DEFAULT dark:text-ink-dark">
-              Books I'm Reading
+              Books I’m Reading
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

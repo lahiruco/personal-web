@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Send, CheckCircle } from 'lucide-react';
+import { openMailto } from '@/lib/mailto';
 
 export default function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -12,11 +13,13 @@ export default function ContactForm() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('loading');
-    // TODO: wire to your email backend (Resend / Formspree)
-    await new Promise((r) => setTimeout(r, 1000));
+    // No email backend yet: open the visitor's email app with the message filled in.
+    openMailto(
+      `Website message from ${form.name}`,
+      `${form.message}\n\n— ${form.name} (${form.email})`
+    );
     setStatus('success');
     setForm({ name: '', email: '', message: '' });
   };
@@ -31,9 +34,17 @@ export default function ContactForm() {
         <div className="w-12 h-12 rounded-full bg-brand-green/10 border border-brand-green/30 flex items-center justify-center">
           <CheckCircle size={24} className="text-brand-green" />
         </div>
-        <h3 className="font-bold text-lg text-ink-DEFAULT dark:text-ink-dark">Message sent!</h3>
+        <h3 className="font-bold text-lg text-ink-DEFAULT dark:text-ink-dark">Almost done!</h3>
         <p className="text-ink-muted dark:text-ink-muted-dark text-sm">
-          I'll get back to you within 1–2 days.
+          Your email app should now be open with your message. Press Send there to deliver it.
+          If nothing opened, email{' '}
+          <a href="mailto:hello@lahirukumarasinghe.com" className="text-brand-coral hover:underline">
+            hello@lahirukumarasinghe.com
+          </a>{' '}
+          or{' '}
+          <a href="https://wa.me/94786584504" target="_blank" rel="noopener noreferrer" className="text-brand-coral hover:underline">
+            message me on WhatsApp
+          </a>.
         </p>
         <button
           onClick={() => setStatus('idle')}
@@ -49,7 +60,7 @@ export default function ContactForm() {
     'w-full px-4 py-3 rounded-btn border border-surface-border dark:border-surface-border-dark bg-surface-card dark:bg-surface-card-dark text-ink-DEFAULT dark:text-ink-dark text-sm placeholder:text-ink-muted dark:placeholder:text-ink-muted-dark focus:outline-none focus:ring-2 focus:ring-brand-pink transition-all';
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
         <label htmlFor="contact-name" className="block text-xs font-semibold text-ink-muted dark:text-ink-muted-dark mb-1.5">
           Your Name

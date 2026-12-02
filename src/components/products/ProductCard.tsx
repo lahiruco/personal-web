@@ -58,18 +58,24 @@ export default function ProductCard({ product }: ProductCardProps) {
           {/* Price + Buy */}
           <div className="flex items-center justify-between mt-auto pt-3 border-t border-surface-border dark:border-surface-border-dark">
             <div>
-              <span className="text-xl font-extrabold text-ink-DEFAULT dark:text-ink-dark">
-                ${product.price}
-              </span>
-              <span className="ml-1 text-xs text-ink-muted dark:text-ink-muted-dark">
-                {product.currency}
-              </span>
+              {product.price === 0 ? (
+                <span className="text-xl font-extrabold text-ink-DEFAULT dark:text-ink-dark">Free</span>
+              ) : (
+                <>
+                  <span className="text-xl font-extrabold text-ink-DEFAULT dark:text-ink-dark">
+                    ${product.price}
+                  </span>
+                  <span className="ml-1 text-xs text-ink-muted dark:text-ink-muted-dark">
+                    {product.currency}
+                  </span>
+                </>
+              )}
             </div>
             <motion.a
               href={product.buyUrl}
               target={product.buyUrl !== '#' ? '_blank' : undefined}
               rel="noopener noreferrer"
-              aria-label={`Buy ${product.title}`}
+              aria-label={`${product.price === 0 ? 'Download' : 'Buy'} ${product.title}`}
               whileTap={{ scale: 0.95 }}
               className="flex items-center gap-2 px-4 py-2 rounded-btn bg-brand-coral text-white text-xs font-semibold hover:opacity-90 transition-opacity shadow-glow-pink"
             >

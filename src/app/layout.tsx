@@ -19,6 +19,8 @@ const notoSinhala = Noto_Sans_Sinhala({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.lahirukumarasinghe.com'),
+  alternates: { canonical: '/' },
   title: {
     template: '%s | Lahiru Kumarasinghe',
     default: 'Lahiru Kumarasinghe — Automotive Technician, Designer & Creator',
@@ -32,14 +34,13 @@ export const metadata: Metadata = {
     'Sri Lanka',
     'ESP32',
     'Figma',
-    'Web Developer',
   ],
   authors: [{ name: 'Lahiru Kumarasinghe' }],
   creator: 'Lahiru Kumarasinghe',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://lahirukumarasinghe.com',
+    url: 'https://www.lahirukumarasinghe.com',
     siteName: 'Lahiru Kumarasinghe',
     title: 'Lahiru Kumarasinghe — Automotive Technician, Designer & Creator',
     description:

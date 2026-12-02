@@ -2,18 +2,18 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { openNewsletterSignup } from '@/lib/mailto';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function NewsletterBlock() {
   const [email, setEmail]   = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    setStatus('loading');
-    // TODO: wire to email service
-    await new Promise((r) => setTimeout(r, 800));
+    // No mailing-list service yet: send the signup request by email.
+    openNewsletterSignup(email);
     setStatus('success');
     setEmail('');
   };
@@ -51,7 +51,7 @@ export default function NewsletterBlock() {
               animate={{ opacity: 1, scale: 1 }}
               className="p-4 rounded-card border border-brand-green/30 bg-brand-green/8 text-brand-green font-medium"
             >
-              🎉 You're in! Check your inbox for a welcome note.
+              Your email app should now be open. Press Send to finish signing up.
             </motion.div>
           ) : (
             <form

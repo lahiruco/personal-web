@@ -4,7 +4,7 @@ import SocialLinks from '@/components/layout/SocialLinks';
 import { Mail, MessageCircle, MapPin, Clock } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Contact — Lahiru Kumarasinghe',
+  title: 'Contact',
   description:
     'Get in touch with Lahiru Kumarasinghe for automotive diagnostic inquiries, UI/UX design projects, or hardware collaborations.',
 };
@@ -15,7 +15,7 @@ export default function ContactPage() {
       <div className="max-w-3xl mb-12">
         <p className="section-label mb-2">Get in touch</p>
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-ink-DEFAULT dark:text-ink-dark mb-4">
-          Let's Work Together
+          Let’s Work Together
         </h1>
         <p className="text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed">
           Have a project in mind, need custom UI/UX design, or want to discuss vehicle telemetry systems? Send me a message below or reach out directly via WhatsApp.

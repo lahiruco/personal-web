@@ -15,6 +15,7 @@ const navLinks = [
   { label: 'Projects', href: '/projects' },
   { label: 'Products', href: '/products' },
   { label: 'Now',      href: '/now' },
+  { label: 'Contact',  href: '/contact' },
 ];
 
 export default function Header() {

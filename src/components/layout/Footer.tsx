@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Mail, ArrowRight } from 'lucide-react';
 import SocialLinks from './SocialLinks';
 import { motion } from 'framer-motion';
+import { openNewsletterSignup } from '@/lib/mailto';
 
 const currentYear = new Date().getFullYear();
 
@@ -22,12 +23,11 @@ export default function Footer() {
   const [email, setEmail]   = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
-  const handleSubscribe = async (e: React.FormEvent) => {
+  const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    setStatus('loading');
-    // TODO: wire to Mailchimp / ConvertKit / Resend
-    await new Promise((r) => setTimeout(r, 800));
+    // No mailing-list service yet: send the signup request by email.
+    openNewsletterSignup(email);
     setStatus('success');
     setEmail('');
   };
@@ -85,7 +85,7 @@ export default function Footer() {
                 animate={{ opacity: 1, y: 0 }}
                 className="p-3 rounded-card border border-brand-green/30 bg-brand-green/5 text-brand-green text-sm font-medium"
               >
-                🎉 You're subscribed! Thank you.
+                Your email app should now be open. Press Send to finish signing up.
               </motion.div>
             ) : (
               <form onSubmit={handleSubscribe} className="flex gap-2">

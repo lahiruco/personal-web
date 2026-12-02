@@ -13,6 +13,11 @@ interface ProductsClientProps {
 export default function ProductsClient({ products }: ProductsClientProps) {
   const [tab, setTab] = useState<ProductType | 'all'>('all');
 
+  const availableTypes = useMemo(
+    () => Array.from(new Set(products.map((p) => p.type))),
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
     if (tab === 'all') return products;
     return products.filter((p) => p.type === tab);
@@ -21,7 +26,7 @@ export default function ProductsClient({ products }: ProductsClientProps) {
   return (
     <div>
       <div className="flex justify-center mb-10">
-        <ProductTabs active={tab} onChange={setTab} />
+        <ProductTabs active={tab} onChange={setTab} available={availableTypes} />
       </div>
 
       <motion.div

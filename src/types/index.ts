@@ -21,7 +21,7 @@ export interface Project {
   liveUrl?: string;
   imageUrl: string;
   featured?: boolean;
-  status: 'live' | 'wip' | 'archived';
+  status: 'live' | 'wip' | 'concept' | 'archived';
   year: number;
 }
 

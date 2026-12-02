@@ -1,7 +1,15 @@
 import { MetadataRoute } from 'next'
+import { getAllArticles } from '@/lib/mdx'
  
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://lahirukumarasinghe.com'
+  const baseUrl = 'https://www.lahirukumarasinghe.com'
+
+  const articleUrls: MetadataRoute.Sitemap = getAllArticles().map((article) => ({
+    url: `${baseUrl}/blog/${article.slug}`,
+    lastModified: new Date(article.date),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }))
 
   return [
     {
@@ -14,12 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/about`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/articles`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
@@ -57,6 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.7,
-    }
+    },
+    ...articleUrls,
   ]
 }

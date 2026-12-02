@@ -5,7 +5,7 @@ import Timeline from '@/components/about/Timeline';
 import Goals from '@/components/about/Goals';
 
 export const metadata: Metadata = {
-  title: 'About — Lahiru Kumarasinghe',
+  title: 'About',
   description:
     'Learn more about Lahiru Kumarasinghe — Automotive Technician, UI/UX Designer, Embedded Systems builder, and Creator from Sri Lanka.',
 };

@@ -23,7 +23,7 @@ export const resources: Resource[] = [
   // ─── Books ────────────────────────────────────────────────────────────────
   { id: 'book-1', name: 'The Design of Everyday Things', description: 'Don Norman\'s classic on user-centered design thinking.', url: 'https://www.nngroup.com/books/design-everyday-things/', category: 'books', free: false },
   { id: 'book-2', name: 'Atomic Habits', description: 'James Clear\'s framework for building better habits incrementally.', url: 'https://jamesclear.com/atomic-habits', category: 'books', free: false },
-  { id: 'book-3', name: 'Programming the ESP32', description: 'Hands-on guide for IoT projects with the ESP32 microcontroller.', url: 'https://randomnerdtutorials.com', category: 'books', free: true },
+  { id: 'rnt-esp32', name: 'Random Nerd Tutorials (ESP32)', description: 'Free hands-on tutorials for IoT projects with the ESP32 microcontroller.', url: 'https://randomnerdtutorials.com', category: 'learning', free: true },
 
   // ─── Productivity ─────────────────────────────────────────────────────────
   { id: 'notion', name: 'Notion', description: 'All-in-one workspace for notes, tasks, and wikis.', url: 'https://notion.so', category: 'productivity', free: true },
