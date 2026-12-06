@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { ModulePlaceholder } from '@/torquelab/components/common/ModulePlaceholder';
+import { DynoView } from '@/torquelab/components/dyno/DynoView';
 
 export const metadata: Metadata = { title: 'Virtual Dyno' };
 
 export default function Page() {
-  return <ModulePlaceholder moduleId="dyno" />;
+  return <DynoView />;
 }
