@@ -55,6 +55,32 @@ export interface EngineRatedOutput {
   torqueRpmTo: number;
 }
 
+/**
+ * Physical limits of the engine hardware. Calibration can ask for more than
+ * these, but the hardware cannot deliver it — the simulator enforces them.
+ */
+export interface EngineHardwareLimits {
+  /** Brake torque the crank, pistons and driveline are designed to sustain, N·m */
+  designTorqueNm: number;
+  /** Highest boost the turbo compressor can physically produce, bar gauge */
+  turboMaxBoostBar: number;
+  /** Largest fuel quantity the injectors can deliver per stroke, mg */
+  injectorMaxMg: number;
+}
+
+/**
+ * Where a specification value comes from. Every built-in value is an
+ * educational assumption; a user may mark a value as validated only by
+ * citing the source they checked it against.
+ */
+export type SpecBasisKind = 'assumption' | 'validated';
+
+export interface SpecBasis {
+  kind: SpecBasisKind;
+  /** Required for `validated`: the document or measurement it was checked against */
+  source?: string;
+}
+
 export interface EngineProfile {
   id: string;
   /** Short technical designation, e.g. "TL-D20CR" */
@@ -69,5 +95,8 @@ export interface EngineProfile {
   induction: EngineInduction;
   fuelSystem: EngineFuelSystem;
   limits: EngineOperatingLimits;
+  hardware: EngineHardwareLimits;
   rated: EngineRatedOutput;
+  /** Basis of individual spec values, keyed by spec field key. Missing = assumption. */
+  specBasis?: Record<string, SpecBasis>;
 }

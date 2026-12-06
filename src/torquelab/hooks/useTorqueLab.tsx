@@ -1,14 +1,20 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { EngineProfile, OperatingMode } from '@/torquelab/types';
+import type { CalibrationMaps, EngineProfile, OperatingMode, SavedCalibration } from '@/torquelab/types';
 import { BUILT_IN_ENGINES, DEFAULT_ENGINE_ID, getBuiltInEngine } from '@/torquelab/data/engines';
 import { clearWorkspace, loadWorkspace, saveWorkspace } from '@/torquelab/lib/storage';
+import { defaultHardwareLimits } from '@/torquelab/engine/models/hardware';
+import { specFingerprint } from '@/torquelab/engine/calibration/stock';
 
 interface Workspace {
   mode: OperatingMode;
   selectedEngineId: string;
   engines: EngineProfile[];
+  /** User calibrations for all engines */
+  calibrations: SavedCalibration[];
+  /** Active calibration per engine id; missing = stock */
+  activeCalibration: Record<string, string>;
 }
 
 interface TorqueLabContextValue extends Workspace {
@@ -24,18 +30,37 @@ interface TorqueLabContextValue extends Workspace {
   isModified: (e: EngineProfile) => boolean;
   stockOf: (e: EngineProfile) => EngineProfile | undefined;
   resetWorkspace: () => void;
+  // Calibrations
+  /** Saved calibrations for an engine, oldest first */
+  calibrationsFor: (engineId: string) => SavedCalibration[];
+  /** The engine's active saved calibration, or null for stock */
+  activeCalibrationFor: (engineId: string) => SavedCalibration | null;
+  setActiveCalibration: (engineId: string, calibrationId: string | null) => void;
+  /** Create a calibration from the given maps, make it active and return its id */
+  createCalibration: (engine: EngineProfile, maps: CalibrationMaps, name?: string) => string;
+  updateCalibrationMaps: (id: string, maps: CalibrationMaps) => void;
+  renameCalibration: (id: string, name: string) => void;
+  deleteCalibration: (id: string) => void;
 }
 
 const DEFAULT_WORKSPACE: Workspace = {
   mode: 'beginner',
   selectedEngineId: DEFAULT_ENGINE_ID,
   engines: BUILT_IN_ENGINES.map((e) => structuredClone(e)),
+  calibrations: [],
+  activeCalibration: {},
 };
 
 /** Make sure every built-in engine exists and the selection is valid. */
 function normalise(ws: Partial<Workspace> | null): Workspace {
   if (!ws) return DEFAULT_WORKSPACE;
-  const engines = Array.isArray(ws.engines) ? [...ws.engines] : [];
+  // Profiles saved before hardware limits existed get them from their stock
+  // engine, or derived defaults for variants of unknown origin.
+  const engines = (Array.isArray(ws.engines) ? ws.engines : []).map((e) =>
+    e.hardware
+      ? e
+      : { ...e, hardware: structuredClone(getBuiltInEngine(e.builtIn ? e.id : (e.baseId ?? ''))?.hardware ?? defaultHardwareLimits(e)) },
+  );
   for (const b of BUILT_IN_ENGINES) {
     if (!engines.some((e) => e.id === b.id)) engines.unshift(structuredClone(b));
   }
@@ -43,11 +68,19 @@ function normalise(ws: Partial<Workspace> | null): Workspace {
     ? (ws.selectedEngineId as string)
     : DEFAULT_ENGINE_ID;
   const mode: OperatingMode = ws.mode === 'advanced' ? 'advanced' : 'beginner';
-  return { mode, selectedEngineId, engines };
+  const engineIds = new Set(engines.map((e) => e.id));
+  const calibrations = (Array.isArray(ws.calibrations) ? ws.calibrations : []).filter(
+    (c) => c && engineIds.has(c.engineId) && c.maps && typeof c.id === 'string',
+  );
+  const calIds = new Set(calibrations.map((c) => c.id));
+  const activeCalibration = Object.fromEntries(
+    Object.entries(ws.activeCalibration ?? {}).filter(([eid, cid]) => engineIds.has(eid) && calIds.has(cid)),
+  );
+  return { mode, selectedEngineId, engines, calibrations, activeCalibration };
 }
 
 const specOf = (e: EngineProfile) =>
-  JSON.stringify([e.geometry, e.induction, e.fuelSystem, e.limits, e.rated]);
+  JSON.stringify([e.geometry, e.induction, e.fuelSystem, e.limits, e.hardware, e.rated]);
 
 const TorqueLabContext = createContext<TorqueLabContextValue | null>(null);
 
@@ -121,7 +154,9 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
         if (!target || target.builtIn) return s;
         const engines = s.engines.filter((e) => e.id !== id);
         const selectedEngineId = s.selectedEngineId === id ? DEFAULT_ENGINE_ID : s.selectedEngineId;
-        return { ...s, engines, selectedEngineId };
+        const { [id]: _removed, ...activeCalibration } = s.activeCalibration;
+        const calibrations = s.calibrations.filter((c) => c.engineId !== id);
+        return { ...s, engines, selectedEngineId, calibrations, activeCalibration };
       }),
     [],
   );
@@ -139,6 +174,62 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
     setWs(normalise(null));
   }, []);
 
+  // ── Calibrations ──────────────────────────────────────────────────────
+  const calibrationsFor = useCallback((engineId: string) => ws.calibrations.filter((c) => c.engineId === engineId), [ws.calibrations]);
+  const activeCalibrationFor = useCallback(
+    (engineId: string) => ws.calibrations.find((c) => c.id === ws.activeCalibration[engineId]) ?? null,
+    [ws.calibrations, ws.activeCalibration],
+  );
+  const setActiveCalibration = useCallback(
+    (engineId: string, calibrationId: string | null) =>
+      setWs((s) => {
+        const { [engineId]: _prev, ...rest } = s.activeCalibration;
+        return { ...s, activeCalibration: calibrationId ? { ...rest, [engineId]: calibrationId } : rest };
+      }),
+    [],
+  );
+  const createCalibration = useCallback((engine: EngineProfile, maps: CalibrationMaps, name?: string) => {
+    const id = `cal-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    setWs((s) => {
+      const n = s.calibrations.filter((c) => c.engineId === engine.id).length + 1;
+      const now = Date.now();
+      const cal: SavedCalibration = {
+        id,
+        name: name ?? `${engine.code} map ${n}`,
+        engineId: engine.id,
+        stock: false,
+        maps: structuredClone(maps),
+        createdAt: now,
+        updatedAt: now,
+        specFingerprint: specFingerprint(engine),
+      };
+      return { ...s, calibrations: [...s.calibrations, cal], activeCalibration: { ...s.activeCalibration, [engine.id]: id } };
+    });
+    return id;
+  }, []);
+  const updateCalibrationMaps = useCallback(
+    (id: string, maps: CalibrationMaps) =>
+      setWs((s) => ({ ...s, calibrations: s.calibrations.map((c) => (c.id === id ? { ...c, maps, updatedAt: Date.now() } : c)) })),
+    [],
+  );
+  const renameCalibration = useCallback(
+    (id: string, name: string) =>
+      setWs((s) => ({
+        ...s,
+        calibrations: s.calibrations.map((c) => (c.id === id && name.trim() ? { ...c, name: name.trim().slice(0, 60), updatedAt: Date.now() } : c)),
+      })),
+    [],
+  );
+  const deleteCalibration = useCallback(
+    (id: string) =>
+      setWs((s) => ({
+        ...s,
+        calibrations: s.calibrations.filter((c) => c.id !== id),
+        activeCalibration: Object.fromEntries(Object.entries(s.activeCalibration).filter(([, cid]) => cid !== id)),
+      })),
+    [],
+  );
+
   const engine = ws.engines.find((e) => e.id === ws.selectedEngineId) ?? ws.engines[0];
 
   const value = useMemo<TorqueLabContextValue>(
@@ -155,8 +246,18 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       isModified,
       stockOf,
       resetWorkspace,
+      calibrationsFor,
+      activeCalibrationFor,
+      setActiveCalibration,
+      createCalibration,
+      updateCalibrationMaps,
+      renameCalibration,
+      deleteCalibration,
     }),
-    [ws, hydrated, engine, setMode, selectEngine, updateEngine, restoreEngine, duplicateEngine, deleteEngine, isModified, stockOf, resetWorkspace],
+    [
+      ws, hydrated, engine, setMode, selectEngine, updateEngine, restoreEngine, duplicateEngine, deleteEngine, isModified, stockOf, resetWorkspace,
+      calibrationsFor, activeCalibrationFor, setActiveCalibration, createCalibration, updateCalibrationMaps, renameCalibration, deleteCalibration,
+    ],
   );
 
   return <TorqueLabContext.Provider value={value}>{children}</TorqueLabContext.Provider>;

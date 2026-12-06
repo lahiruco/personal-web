@@ -25,6 +25,8 @@ export interface SimState {
 }
 
 export interface LimiterFlags {
+  /** Hardware: fuel request above what the injectors can deliver */
+  injector: boolean;
   smoke: boolean;
   torque: boolean;
   egtProtection: boolean;
@@ -40,6 +42,37 @@ export interface StressIndicators {
   smoke: number;
 }
 
+/**
+ * Everything that can stop the engine making the torque the calibration asks
+ * for. Fuel-path limiters remove fuel; the others reduce air or efficiency.
+ */
+export type ConstraintId =
+  | 'revLimiter'
+  | 'injector'
+  | 'smoke'
+  | 'torque'
+  | 'egtProtection'
+  | 'turboCapacity'
+  | 'turboLag'
+  | 'railCapacity'
+  | 'timing';
+
+/** `ecu` = calibration-controlled limiter, `hardware` = physical part limit, `physics` = combustion / air physics */
+export type ConstraintKind = 'ecu' | 'hardware' | 'physics';
+
+export interface Restriction {
+  id: ConstraintId;
+  kind: ConstraintKind;
+  /** Brake torque this constraint is costing right now, N·m (≥ 0). 0 for indirect effects. */
+  torqueCutNm: number;
+  /** Fuel removed, mg/stroke (fuel-path limiters only) */
+  fuelCutMg: number;
+  /** What was asked for and what was allowed or delivered, in `unit` */
+  requested: number;
+  allowed: number;
+  unit: string;
+}
+
 /** Map lookups and intermediate values at the current operating point. */
 export interface OperatingPoint {
   pedalFuelMg: number;
@@ -52,7 +85,11 @@ export interface OperatingPoint {
   timingDeg: number;
   timingOptimalDeg: number;
   railTargetBar: number;
+  /** Rail pressure the map asked for, before the hardware cap */
+  railRequestBar: number;
   airMassMg: number;
+  /** Fuel the driver demand / idle governor asked for, before any limiter */
+  demandFuelMg: number;
 }
 
 /** Outputs of one simulation step. All values are simulated estimates. */
@@ -74,6 +111,10 @@ export interface SimOutputs {
   smokePct: number;
   loadTorqueNm: number;
   limiters: LimiterFlags;
+  /** Active constraints, largest torque cost first */
+  restrictions: Restriction[];
+  /** Torque the calibration asked for at this instant, before any limiter, N·m */
+  demandTorqueNm: number;
   stress: StressIndicators;
   op: OperatingPoint;
 }

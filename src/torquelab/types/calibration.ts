@@ -58,3 +58,12 @@ export interface Calibration {
   stock: boolean;
   maps: CalibrationMaps;
 }
+
+/** A user calibration saved in the workspace. */
+export interface SavedCalibration extends Calibration {
+  stock: false;
+  createdAt: number;
+  updatedAt: number;
+  /** Engine specification the calibration was created against (see `specFingerprint`) */
+  specFingerprint: string;
+}

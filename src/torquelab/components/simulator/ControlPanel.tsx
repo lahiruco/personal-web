@@ -26,6 +26,10 @@ interface ControlPanelProps {
   phase: EnginePhase;
   advanced: boolean;
   calibrationName: string;
+  /** Stock first (id null), then saved calibrations */
+  calibrations: { id: string | null; name: string }[];
+  activeCalibrationId: string | null;
+  onCalibration: (id: string | null) => void;
   onIgnition: (on: boolean) => void;
   onPedal: (p: number) => void;
   onLoad: (l: LoadMode) => void;
@@ -56,8 +60,25 @@ export function ControlPanel(p: ControlPanelProps) {
             <span className={cn('h-2 w-2 rounded-full', PHASE[p.phase].cls)} aria-hidden />
             {PHASE[p.phase].label}
           </div>
-          <div className="tl-num mt-1 text-xs text-tl-muted">{p.calibrationName}</div>
-          <Tag tone="muted" className="mt-2">Stock calibration</Tag>
+          {p.calibrations.length > 1 ? (
+            <select
+              value={p.activeCalibrationId ?? ''}
+              onChange={(e) => p.onCalibration(e.target.value || null)}
+              aria-label="Calibration"
+              className="mt-1.5 h-8 max-w-[190px] border border-tl-line2 bg-tl-bg px-1.5 text-xs text-tl-fg outline-none"
+            >
+              {p.calibrations.map((c) => (
+                <option key={c.id ?? 'stock'} value={c.id ?? ''}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="tl-num mt-1 text-xs text-tl-muted">{p.calibrationName}</div>
+          )}
+          <Tag tone={p.activeCalibrationId ? 'cyan' : 'muted'} className="mt-2">
+            {p.activeCalibrationId ? 'Modified calibration' : 'Stock calibration'}
+          </Tag>
         </div>
       </div>
 
