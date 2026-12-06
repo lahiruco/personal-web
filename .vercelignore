@@ -1,0 +1,2 @@
+# Keep large local-only project assets out of Vercel CLI deployments
+habitnode-film/
