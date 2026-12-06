@@ -50,7 +50,7 @@ export const NAV_MODULES: NavModule[] = [
     ],
   },
   {
-    id: 'simulator', label: 'Engine Simulator', code: '04', href: `${TL_BASE}/simulator`, icon: Gauge, status: 'planned', milestone: 2,
+    id: 'simulator', label: 'Engine Simulator', code: '04', href: `${TL_BASE}/simulator`, icon: Gauge, status: 'live',
     summary: 'Run the virtual engine and watch it respond to calibration.',
     planned: [
       'Start, stop and throttle control',

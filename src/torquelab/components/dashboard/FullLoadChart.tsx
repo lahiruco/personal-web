@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { EngineProfile } from '@/torquelab/types';
-import { kwToHp, nominalFullLoadCurve } from '@/torquelab/engine';
+import { kwToHp, type CurvePoint } from '@/torquelab/engine';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
 import { fmt } from '@/torquelab/lib/format';
 
@@ -17,15 +17,15 @@ function niceMax(v: number, step: number) {
  * Full-load torque & power chart drawn in SVG. Chart.js arrives with the
  * Virtual Dyno milestone; this keeps the dashboard dependency-free.
  */
-export function ReferenceCurveChart({ engine }: { engine: EngineProfile }) {
+export function FullLoadChart({ engine, points }: { engine: EngineProfile; points: CurvePoint[] }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
 
-  const curve = useMemo(() => nominalFullLoadCurve(engine, 50), [engine]);
+  const curve = points;
   const { idleRpm, redlineRpm } = engine.limits;
 
-  const tMax = niceMax(Math.max(...curve.map((p) => p.torqueNm)), 50);
-  const pMax = niceMax(Math.max(...curve.map((p) => p.powerKw)), 20);
+  const tMax = niceMax(Math.max(1, ...curve.map((p) => p.torqueNm)), 50);
+  const pMax = niceMax(Math.max(1, ...curve.map((p) => p.powerKw)), 20);
 
   const w = Math.max(width, 280);
   const iw = w - PAD.left - PAD.right;
@@ -36,20 +36,25 @@ export function ReferenceCurveChart({ engine }: { engine: EngineProfile }) {
 
   const torquePath = curve.map((p, i) => `${i ? 'L' : 'M'}${x(p.rpm).toFixed(1)},${yT(p.torqueNm).toFixed(1)}`).join('');
   const powerPath = curve.map((p, i) => `${i ? 'L' : 'M'}${x(p.rpm).toFixed(1)},${yP(p.powerKw).toFixed(1)}`).join('');
-  const torqueArea = `${torquePath}L${x(redlineRpm)},${PAD.top + ih}L${x(idleRpm)},${PAD.top + ih}Z`;
+  const first = curve[0]?.rpm ?? idleRpm;
+  const last = curve.at(-1)?.rpm ?? redlineRpm;
+  const torqueArea = `${torquePath}L${x(last)},${PAD.top + ih}L${x(first)},${PAD.top + ih}Z`;
 
   const rpmTicks: number[] = [];
   for (let r = Math.ceil(idleRpm / 1000) * 1000; r <= redlineRpm; r += w < 520 ? 1000 : 500) rpmTicks.push(r);
   const gridRows = 5;
 
-  const peakP = curve.reduce((a, b) => (b.powerKw > a.powerKw ? b : a));
+  const peakP = curve.reduce((a, b) => (b.powerKw > a.powerKw ? b : a), curve[0] ?? { rpm: 0, torqueNm: 0, powerKw: 0 });
   const hp = hover !== null ? curve[hover] : null;
 
   const onMove = (e: React.PointerEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const rpm = idleRpm + ((e.clientX - rect.left) / rect.width) * (redlineRpm - idleRpm);
-    const idx = Math.round((rpm - idleRpm) / 50);
-    setHover(Math.max(0, Math.min(curve.length - 1, idx)));
+    let best = 0;
+    curve.forEach((p, i) => {
+      if (Math.abs(p.rpm - rpm) < Math.abs(curve[best].rpm - rpm)) best = i;
+    });
+    setHover(curve.length ? best : null);
   };
 
   return (
@@ -68,7 +73,7 @@ export function ReferenceCurveChart({ engine }: { engine: EngineProfile }) {
         </span>
       </div>
       <div ref={wrapRef} className="w-full min-w-0 overflow-hidden">
-        <svg width={w} height={H} className="block select-none" role="img" aria-label={`Nominal full-load curve for ${engine.code}`}>
+        <svg width={w} height={H} className="block select-none" role="img" aria-label={`Simulated full-load curve for ${engine.code}`}>
           <defs>
             <linearGradient id="tl-torque-fill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="#2ee6ff" stopOpacity="0.22" />

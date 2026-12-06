@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { ModulePlaceholder } from '@/torquelab/components/common/ModulePlaceholder';
+import { SimulatorView } from '@/torquelab/components/simulator/SimulatorView';
 
 export const metadata: Metadata = { title: 'Engine Simulator' };
 
-export default function Page() {
-  return <ModulePlaceholder moduleId="simulator" />;
+export default function SimulatorPage() {
+  return <SimulatorView />;
 }
