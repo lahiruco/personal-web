@@ -17,6 +17,7 @@ import { DynoResults } from './DynoResults';
 import { RunComparisonPanel } from './RunComparisonPanel';
 import { MAX_OVERLAY, RunHistory } from './RunHistory';
 import { PointTable } from './PointTable';
+import { RelatedLessons } from '@/torquelab/components/learning/RelatedLessons';
 
 const PALETTE = ['#2ee6ff', '#ffb020', '#3ddc97', '#b78cff'];
 
@@ -241,6 +242,12 @@ function DynoBench() {
       />
 
       {mode === 'advanced' && focusRun && !live && <PointTable run={focusRun.result} />}
+
+      <RelatedLessons
+        lessonIds={['turbocharging', 'calibration-fundamentals', 'efi-fundamentals']}
+        links={[{ label: 'ECU Calibration', href: '/torquelab/calibration', text: 'Change a map, then come back and compare runs like for like.' }]}
+        note="Why does the curve rise and fall where it does? Boost, the smoke limiter and the torque limiter shape it."
+      />
     </div>
   );
 }

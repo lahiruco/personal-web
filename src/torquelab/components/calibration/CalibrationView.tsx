@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { TriangleAlert } from 'lucide-react';
 import type { CalibrationMaps, MapId } from '@/torquelab/types';
 import {
@@ -23,6 +24,7 @@ import {
 import { defaultTestConditions, type TestConditions } from '@/torquelab/engine/simulation';
 import { MAP_LABELS } from '@/torquelab/engine/analysis';
 import { MAP_INFO } from '@/torquelab/data/calibration/maps';
+import { LESSON_FOR_MAP, getLesson, lessonHref } from '@/torquelab/data/learning/lessons';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { useActiveCalibration } from '@/torquelab/hooks/useActiveCalibration';
 import { useMapHistory } from '@/torquelab/hooks/useMapHistory';
@@ -214,7 +216,10 @@ export function CalibrationView() {
             <div className="mb-4 grid gap-3 text-[13px] leading-relaxed md:grid-cols-[1fr_1fr]">
               <p className="text-tl-muted">
                 <span className="font-semibold text-tl-fg">{info.short}. </span>
-                {advanced ? info.advanced : info.beginner}
+                {advanced ? info.advanced : info.beginner}{' '}
+                <Link href={lessonHref(LESSON_FOR_MAP[mapId])} className="whitespace-nowrap text-tl-cyan hover:underline">
+                  Lesson: {getLesson(LESSON_FOR_MAP[mapId])?.title} →
+                </Link>
               </p>
               <p className="border-l-2 border-tl-amber/50 pl-3 text-tl-muted">
                 <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-amber">Raising it · </span>

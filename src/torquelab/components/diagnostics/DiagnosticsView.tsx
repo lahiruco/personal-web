@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { NO_FAULT_SETUP, type FaultSetup } from '@/torquelab/engine/diagnostics';
 import { engineConstants } from '@/torquelab/engine/simulation';
@@ -17,6 +17,7 @@ import { LiveDataPanel } from './LiveDataPanel';
 import { MonitorsPanel } from './MonitorsPanel';
 import { EcuPanel } from './EcuPanel';
 import { ScopePanel } from './ScopePanel';
+import { RelatedLessons } from '@/torquelab/components/learning/RelatedLessons';
 
 export function DiagnosticsView() {
   const { hydrated } = useTorqueLab();
@@ -76,6 +77,15 @@ function DiagnosticsBench() {
     applyScenario(sc);
     if (!sc.coldStart) ctl.setDriver({ ignition: true });
   };
+
+  // `?mystery=1` (from the Dashboard) starts a mystery fault straight away.
+  const autoMystery = useRef(false);
+  useEffect(() => {
+    if (autoMystery.current) return;
+    autoMystery.current = true;
+    if (new URLSearchParams(window.location.search).get('mystery') === '1') newMystery();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="space-y-5">
@@ -140,6 +150,11 @@ function DiagnosticsBench() {
           </div>
         </div>
       </div>
+
+      <RelatedLessons
+        lessonIds={['ecu-architecture', 'turbocharging', 'common-rail']}
+        note="How sensors report to the ECU, and how it spots a broken circuit, is covered in lesson 1. Lessons 3 and 4 explain the systems behind the rail and boost codes."
+      />
     </div>
   );
 }

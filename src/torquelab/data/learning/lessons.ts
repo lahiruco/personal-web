@@ -4,6 +4,7 @@
  * layer. Text may use **bold** for key terms.
  */
 import type { QuizQuestion } from '@/torquelab/engine/learning';
+import type { MapId } from '@/torquelab/types';
 import { TL_BASE } from '@/torquelab/lib/navigation';
 
 export type FigureId = 'ecuLoop' | 'mixture' | 'commonRail' | 'turbo' | 'timing' | 'mapLookup';
@@ -734,3 +735,15 @@ export const FIGURE_TITLE: Record<FigureId, string> = {
 
 export const LEARNING_DISCLAIMER =
   'Lessons explain general principles with simplified models. Figures show simulated estimates for one virtual engine — not data for any real vehicle.';
+
+/** The lesson that explains each calibration map. */
+export const LESSON_FOR_MAP: Record<MapId, string> = {
+  injectionQuantity: 'calibration-fundamentals',
+  boostTarget: 'turbocharging',
+  injectionTiming: 'injection-timing',
+  railPressure: 'common-rail',
+  torqueLimiter: 'calibration-fundamentals',
+  smokeLimiter: 'efi-fundamentals',
+};
+
+export const lessonHref = (id: string) => `${TL_BASE}/learning/${id}`;

@@ -107,14 +107,17 @@ export function useDiagnosticsSession(engine: EngineProfile, calibration: Calibr
   );
 
   // A different engine or calibration gets a fresh ECU (faults carry over).
-  const first = useRef(true);
+  // Compare with what the session was built from, so re-running the effect
+  // (React's dev double-run, or a re-created but identical calibration)
+  // doesn't wipe a session that just started.
+  const builtFrom = useRef<{ engine: EngineProfile; calibration: string } | null>(null);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    const cal = JSON.stringify(calibration.maps);
+    const prev = builtFrom.current;
+    builtFrom.current = { engine, calibration: cal };
+    if (!prev || (prev.engine === engine && prev.calibration === cal)) return;
     reset();
-  }, [reset]);
+  }, [reset, engine, calibration]);
 
   useEffect(() => {
     if (paused) return;
