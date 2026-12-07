@@ -11,7 +11,7 @@ import { SpecEditor } from './SpecEditor';
 import { DerivedFigures, SpecChecks } from './EngineAnalysis';
 
 export function GarageView() {
-  const { engines, engine, selectEngine, duplicateEngine, restoreEngine, deleteEngine, isModified, stockOf } =
+  const { engines, engine, selectEngine, duplicateEngine, restoreEngine, deleteEngine, isModified, stockOf, u } =
     useTorqueLab();
   const modified = isModified(engine);
   const d = deriveEngineFigures(engine);
@@ -84,7 +84,7 @@ export function GarageView() {
                     </div>
                     <div className="mt-0.5 truncate text-xs text-tl-muted">{e.name}</div>
                     <div className="tl-num mt-2 text-xs text-tl-dim">
-                      {fmt(ed.displacementL, 1)} L · {fmt(e.rated.powerKw)} kW · {fmt(e.rated.torqueNm)} N·m
+                      {fmt(ed.displacementL, 1)} L · {u.format('power', e.rated.powerKw)} · {u.format('torque', e.rated.torqueNm)}
                     </div>
                   </button>
                 </li>

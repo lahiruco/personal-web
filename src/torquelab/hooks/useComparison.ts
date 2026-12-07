@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Calibration, EngineProfile } from '@/torquelab/types';
 import {
   compareCalibrations,
@@ -9,6 +9,7 @@ import {
   type Finding,
   type TestConditions,
 } from '@/torquelab/engine';
+import { useTorqueLab } from './useTorqueLab';
 
 export interface ComparisonResult {
   cmp: CalibrationComparison;
@@ -18,21 +19,27 @@ export interface ComparisonResult {
 /**
  * Runs the stock-versus-modified comparison off the input path: it waits for
  * edits to pause, then runs (tens to a few hundred ms) and keeps showing the
- * previous result meanwhile.
+ * previous result meanwhile. The written findings follow the display units
+ * without re-running the comparison.
  */
 export function useComparison(engine: EngineProfile, reference: Calibration, candidate: Calibration, conditions: TestConditions, delayMs = 250, referenceLabel = 'stock') {
-  const [result, setResult] = useState<ComparisonResult | null>(null);
+  const { u } = useTorqueLab();
+  const [run, setRun] = useState<{ cmp: CalibrationComparison; engine: EngineProfile; reference: Calibration; candidate: Calibration } | null>(null);
   const [pending, setPending] = useState(true);
 
   useEffect(() => {
     setPending(true);
     const t = window.setTimeout(() => {
-      const cmp = compareCalibrations(engine, reference, candidate, conditions);
-      setResult({ cmp, findings: explainComparison(engine, reference, candidate, cmp, referenceLabel) });
+      setRun({ cmp: compareCalibrations(engine, reference, candidate, conditions), engine, reference, candidate });
       setPending(false);
     }, delayMs);
     return () => window.clearTimeout(t);
-  }, [engine, reference, candidate, conditions, delayMs, referenceLabel]);
+  }, [engine, reference, candidate, conditions, delayMs]);
+
+  const result = useMemo<ComparisonResult | null>(
+    () => (run ? { cmp: run.cmp, findings: explainComparison(run.engine, run.reference, run.candidate, run.cmp, referenceLabel, u) } : null),
+    [run, referenceLabel, u],
+  );
 
   return { result, pending };
 }

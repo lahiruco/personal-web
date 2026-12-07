@@ -8,9 +8,11 @@ import {
   CORRECTION_INFO,
   DRIVETRAIN_FIELDS,
   DRUM_FIELDS,
+  presetLabel,
   TEST_TYPE_INFO,
 } from '@/torquelab/data/dyno/explanations';
 import { fmt } from '@/torquelab/lib/format';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, Panel, Tag } from '@/torquelab/components/ui';
 import { NumberField, Segmented, Toggle } from './fields';
@@ -53,6 +55,7 @@ export function DynoSetupPanel({
   onRun: () => void;
   onStop: () => void;
 }) {
+  const { u } = useTorqueLab();
   const adv = mode === 'advanced';
   const set = (patch: Partial<DynoConfig>) => onChange({ ...config, ...patch });
   const preset = AMBIENT_PRESETS.find(
@@ -127,7 +130,7 @@ export function DynoSetupPanel({
         >
           {AMBIENT_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.label}
+              {presetLabel(p, u)}
             </option>
           ))}
           {!preset && <option value="custom">Custom</option>}
@@ -223,7 +226,7 @@ export function DynoSetupPanel({
             </div>
             <p className="tl-num mt-2 text-[11px] leading-relaxed text-tl-dim">
               At the crank: engine {fmt(J.engine, 2)} + driveline {fmt(J.driveline, 2)} + drum {fmt(J.drum, 2)} = {fmt(J.total, 2)} kg·m². Road speed at
-              {' '}{fmt(config.endRpm)} rpm ≈ {fmt(roadSpeedKmh(config.drivetrain, config.endRpm))} km/h.
+              {' '}{fmt(config.endRpm)} rpm ≈ {u.format('speed', roadSpeedKmh(config.drivetrain, config.endRpm))}.
             </p>
           </Section>
 

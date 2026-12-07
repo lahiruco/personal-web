@@ -5,16 +5,17 @@ import { Download, Pencil, Star, Trash2 } from 'lucide-react';
 import type { SavedDynoRun } from '@/torquelab/types';
 import type { PowerBasis } from '@/torquelab/engine/dyno';
 import { TEST_TYPE_INFO, ambientLabel } from '@/torquelab/data/dyno/explanations';
-import { MAX_DYNO_RUNS } from '@/torquelab/hooks/useTorqueLab';
+import { MAX_DYNO_RUNS, useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { csvFileName, dynoRunCsv } from '@/torquelab/lib/dynoCsv';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
+import type { UnitSystem } from '@/torquelab/lib/units';
 import { Panel } from '@/torquelab/components/ui';
 
 export const MAX_OVERLAY = 4;
 
-function downloadCsv(run: SavedDynoRun) {
-  const blob = new Blob([dynoRunCsv(run.name, run.result)], { type: 'text/csv;charset=utf-8' });
+function downloadCsv(run: SavedDynoRun, units: UnitSystem) {
+  const blob = new Blob([dynoRunCsv(run.name, run.result, units)], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -46,6 +47,7 @@ export function RunHistory({
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
 }) {
+  const { u } = useTorqueLab();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -102,13 +104,13 @@ export function RunHistory({
                     </span>
                   )}
                   <span className="block truncate text-[11px] text-tl-dim">
-                    {r.result.calibration.name} · {TEST_TYPE_INFO[r.result.config.testType].label} · {ambientLabel(r.result.config.ambient)}
+                    {r.result.calibration.name} · {TEST_TYPE_INFO[r.result.config.testType].label} · {ambientLabel(r.result.config.ambient, u)}
                     {r.result.config.noise.enabled && ' · noise'} · {new Date(r.createdAt).toLocaleString()}
                   </span>
                 </button>
                 <span className="tl-num ml-7 shrink-0 text-[12px] text-tl-fg sm:ml-0 sm:text-right">
-                  {fmt(f.peakPowerKw, 1)} kW
-                  <span className="block text-[11px] text-tl-dim">{fmt(f.peakTorqueNm)} N·m</span>
+                  {u.format('power', f.peakPowerKw, 1)}
+                  <span className="block text-[11px] text-tl-dim">{u.format('torque', f.peakTorqueNm)}</span>
                 </span>
                 <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:ml-0">
                   <IconBtn label={r.baseline ? 'Clear baseline' : 'Use as baseline'} onClick={() => onBaseline(r.baseline ? null : r.id)} active={r.baseline}>
@@ -123,7 +125,7 @@ export function RunHistory({
                   >
                     <Pencil size={13} />
                   </IconBtn>
-                  <IconBtn label="Export CSV" onClick={() => downloadCsv(r)}>
+                  <IconBtn label="Export CSV" onClick={() => downloadCsv(r, u.system)}>
                     <Download size={14} />
                   </IconBtn>
                   {confirm === r.id ? (

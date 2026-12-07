@@ -5,6 +5,7 @@
 import type { CorrectionStandard, DrivetrainSpec, DrumSpec, DynoAmbient, DynoTestType } from '@/torquelab/engine/dyno/types';
 import type { PowerBasis } from '@/torquelab/engine/dyno/compare';
 import { DYNO_LIMITS } from '@/torquelab/engine/dyno/config';
+import { METRIC, type Units } from '@/torquelab/lib/units';
 
 export const TEST_TYPE_INFO: Record<DynoTestType, { label: string; short: string; beginner: string; advanced: string }> = {
   ramp: {
@@ -51,19 +52,23 @@ export const CORRECTION_INFO: Record<CorrectionStandard, { label: string; explai
   none: { label: 'None', explain: 'Corrected figures equal raw figures.' },
 };
 
-export const AMBIENT_PRESETS: { id: string; label: string; ambient: DynoAmbient }[] = [
-  { id: 'standard', label: 'Standard · 25 °C · sea level', ambient: { ambientC: 25, ambientPressureBar: 1.01325, humidityPct: 50 } },
-  { id: 'hot', label: 'Hot day · 38 °C · sea level', ambient: { ambientC: 38, ambientPressureBar: 1.005, humidityPct: 40 } },
-  { id: 'cold', label: 'Cold day · 2 °C · sea level', ambient: { ambientC: 2, ambientPressureBar: 1.02, humidityPct: 70 } },
-  { id: 'altitude', label: 'Altitude · 18 °C · 1,500 m', ambient: { ambientC: 18, ambientPressureBar: 0.845, humidityPct: 40 } },
+export const AMBIENT_PRESETS: { id: string; name: string; place: string; ambient: DynoAmbient }[] = [
+  { id: 'standard', name: 'Standard', place: 'sea level', ambient: { ambientC: 25, ambientPressureBar: 1.01325, humidityPct: 50 } },
+  { id: 'hot', name: 'Hot day', place: 'sea level', ambient: { ambientC: 38, ambientPressureBar: 1.005, humidityPct: 40 } },
+  { id: 'cold', name: 'Cold day', place: 'sea level', ambient: { ambientC: 2, ambientPressureBar: 1.02, humidityPct: 70 } },
+  { id: 'altitude', name: 'Altitude', place: '1,500 m', ambient: { ambientC: 18, ambientPressureBar: 0.845, humidityPct: 40 } },
 ];
 
-export function ambientLabel(a: DynoAmbient): string {
+/** "Hot day · 100 °F · sea level" */
+export const presetLabel = (p: (typeof AMBIENT_PRESETS)[number], u: Units = METRIC): string =>
+  `${p.name} · ${u.format('temperature', p.ambient.ambientC)} · ${p.place}`;
+
+export function ambientLabel(a: DynoAmbient, u: Units = METRIC): string {
   const preset = AMBIENT_PRESETS.find(
     (p) =>
       p.ambient.ambientC === a.ambientC && p.ambient.ambientPressureBar === a.ambientPressureBar && p.ambient.humidityPct === a.humidityPct,
   );
-  return preset ? preset.label.split(' · ')[0] : `${a.ambientC} °C · ${a.ambientPressureBar.toFixed(3)} bar`;
+  return preset ? preset.name : `${u.format('temperature', a.ambientC)} · ${u.format('pressure', a.ambientPressureBar, 3)}`;
 }
 
 export interface NumberFieldMeta<K extends string> {

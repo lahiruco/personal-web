@@ -1,5 +1,10 @@
 import { MetadataRoute } from 'next'
 import { getAllArticles } from '@/lib/mdx'
+import { NAV_MODULES } from '@/torquelab/lib/navigation'
+import { LESSONS, lessonHref } from '@/torquelab/data/learning/lessons'
+
+/** TorqueLab pages that only show the visitor's own browser data stay out of the index. */
+const TL_PRIVATE = new Set(['projects', 'settings'])
  
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.lahirukumarasinghe.com'
@@ -10,6 +15,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: 'monthly',
     priority: 0.7,
   }))
+
+  const torquelabUrls: MetadataRoute.Sitemap = [
+    ...NAV_MODULES.filter((m) => !TL_PRIVATE.has(m.id)).map((m) => ({
+      url: `${baseUrl}${m.href}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: m.id === 'dashboard' ? 0.9 : 0.7,
+    })),
+    ...LESSONS.map((l) => ({
+      url: `${baseUrl}${lessonHref(l.id)}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ]
 
   return [
     {
@@ -61,5 +81,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     ...articleUrls,
+    ...torquelabUrls,
   ]
 }

@@ -14,7 +14,7 @@ const SHORT: Record<PowerBasis, string> = { rawEngine: 'Raw', correctedEngine: '
 
 /** Dashboard summary of the engine's latest dyno run and how it compares with the baseline. */
 export function DynoCard({ engine }: { engine: EngineProfile }) {
-  const { dynoRunsFor, hydrated } = useTorqueLab();
+  const { dynoRunsFor, hydrated, u } = useTorqueLab();
   const runs = dynoRunsFor(engine.id);
   const latest = runs[runs.length - 1] ?? null;
   const baseline = runs.find((r) => r.baseline) ?? null;
@@ -40,7 +40,7 @@ export function DynoCard({ engine }: { engine: EngineProfile }) {
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold text-tl-fg">{latest.name}</div>
             <div className="truncate text-[11.5px] text-tl-dim">
-              {latest.result.calibration.name} · {TEST_TYPE_INFO[latest.result.config.testType].label} · {ambientLabel(latest.result.config.ambient)}
+              {latest.result.calibration.name} · {TEST_TYPE_INFO[latest.result.config.testType].label} · {ambientLabel(latest.result.config.ambient, u)}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-px border border-tl-line bg-tl-line">
@@ -48,10 +48,10 @@ export function DynoCard({ engine }: { engine: EngineProfile }) {
               <div key={b} className="min-w-0 bg-tl-panel px-2.5 py-2">
                 <div title={BASIS_INFO[b].short} className="truncate text-[10px] font-semibold uppercase tracking-[0.1em] text-tl-dim">{SHORT[b]}</div>
                 <div className="tl-num mt-0.5 text-[17px] font-semibold text-tl-fg">
-                  {fmt(latest.result.summary[b].peakPowerKw, 1)}
-                  <span className="ml-1 text-[11px] font-normal text-tl-muted">kW</span>
+                  {u.value('power', latest.result.summary[b].peakPowerKw, 1)}
+                  <span className="ml-1 text-[11px] font-normal text-tl-muted">{u.label('power')}</span>
                 </div>
-                <div className="tl-num text-[11px] text-tl-muted">{fmt(latest.result.summary[b].peakTorqueNm)} N·m</div>
+                <div className="tl-num text-[11px] text-tl-muted">{u.format('torque', latest.result.summary[b].peakTorqueNm)}</div>
               </div>
             ))}
           </div>
@@ -59,8 +59,7 @@ export function DynoCard({ engine }: { engine: EngineProfile }) {
             <div className="flex flex-wrap items-center gap-2 text-[12px]">
               <span className="text-tl-muted">vs baseline (corrected)</span>
               <span className={cn('tl-num font-semibold', cmp.peakPower.deltaKw >= 0 ? 'text-tl-green' : 'text-tl-red')}>
-                {cmp.peakPower.deltaKw >= 0 ? '+' : '−'}
-                {fmt(Math.abs(cmp.peakPower.deltaKw), 1)} kW
+                {u.delta('power', cmp.peakPower.deltaKw, 1)}
               </span>
               <Tag tone={cmp.fair ? 'green' : 'amber'}>{cmp.fair ? 'Like for like' : 'Conditions differ'}</Tag>
             </div>

@@ -3,7 +3,7 @@
 
 .tl-root {
   --border: #2d3440;      /* feeds the site's scrollbar styles */
-  --text-muted: #5a6371;
+  --text-muted: #808997;
   color-scheme: dark;
   background: #0a0c0f;
   color: #e4e8ee;
@@ -67,8 +67,12 @@
 }
 
 .tl-root :focus-visible {
-  outline: 1px solid #2ee6ff;
+  outline: 2px solid #2ee6ff;
   outline-offset: 2px;
+}
+/* The skip link's target: focus lands here without ringing the whole page. */
+.tl-root main:focus-visible {
+  outline: none;
 }
 
 @keyframes tl-pulse {
@@ -81,6 +85,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tl-pulse { animation: none; }
+  /* Decorative transitions only; the simulator and dyno still update live. */
+  .tl-root *,
+  .tl-root *::before,
+  .tl-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Text inputs and selects in forms */
@@ -99,7 +112,7 @@
   border-color: #2ee6ff;
 }
 .tl-input::placeholder {
-  color: #5a6371;
+  color: #808997;
 }
 textarea.tl-input {
   resize: vertical;

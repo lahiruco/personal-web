@@ -14,6 +14,7 @@ import type { CalibrationComparison, ComparisonPoint } from '../simulation/compa
 import { engineConstants } from '../simulation/physics';
 import type { ConstraintId, Restriction } from '../simulation/types';
 import type { SweepPoint } from '../simulation/sweep';
+import { METRIC, type Units } from '@/torquelab/lib/units';
 
 export type FindingTone = 'gain' | 'loss' | 'blocked' | 'nochange' | 'risk' | 'info';
 
@@ -45,6 +46,20 @@ const r0 = (v: number) => Math.round(v).toString();
 const r1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
 const r2 = (v: number) => (Math.round(v * 100) / 100).toFixed(2);
 const signed = (v: number, f: (v: number) => string = r0) => (v >= 0 ? `+${f(v)}` : `−${f(-v)}`);
+/**
+ * Units for the sentences being written. Set for the duration of one
+ * synchronous explainComparison call, so the helpers below don't all need it
+ * passed through.
+ */
+let U: Units = METRIC;
+const T = (v: number) => U.format('torque', v);
+const dT$ = (v: number) => U.delta('torque', v);
+const C = (v: number) => U.format('temperature', v);
+const dC = (v: number) => U.delta('temperature', v);
+const B = (v: number, d = 2) => U.format('pressure', v, d);
+const Bv = (v: number, d = 2) => U.value('pressure', v, d);
+const dB = (v: number, d = 2) => U.delta('pressure', v, d);
+
 const range = (a: number, b: number) => (a === b ? `${a} rpm` : `${a}–${b} rpm`);
 
 const restriction = (p: SweepPoint, id: ConstraintId): Restriction | undefined => p.restrictions.find((r) => r.id === id);
@@ -71,7 +86,17 @@ function editUsed(diff: MapDiff, used: boolean[][]): boolean {
 }
 
 /** `ref` names the reference in the text: "stock", or e.g. "version 2". */
-export function explainComparison(p: EngineProfile, reference: Calibration, candidate: Calibration, cmp: CalibrationComparison, ref = 'stock'): Finding[] {
+export function explainComparison(p: EngineProfile, reference: Calibration, candidate: Calibration, cmp: CalibrationComparison, ref = 'stock', units: Units = METRIC): Finding[] {
+  const prev = U;
+  U = units;
+  try {
+    return explainIn(p, reference, candidate, cmp, ref);
+  } finally {
+    U = prev;
+  }
+}
+
+function explainIn(p: EngineProfile, reference: Calibration, candidate: Calibration, cmp: CalibrationComparison, ref: string): Finding[] {
   const c = engineConstants(p, cmp.conditions.environment);
   const diffs = diffCalibration(reference.maps, candidate.maps);
   const changed = MAP_IDS.filter((id) => diffs[id].changed > 0);
@@ -99,7 +124,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
     const dSmoke = Math.max(...g.pts.map((pt) => pt.modified.smokePct - pt.stock.smokePct));
     if (g.key === 'gain') {
       const costs: string[] = [];
-      if (dEgt > 10) costs.push(`exhaust temperature up to ${signed(dEgt)} °C`);
+      if (dEgt > 10) costs.push(`exhaust temperature up to ${dC(dEgt)}`);
       if (dSmoke > 2) costs.push(`smoke up to ${signed(dSmoke)} %`);
       findings.push({
         id: `gain-${g.pts[0].rpm}`,
@@ -107,7 +132,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
         ...span(g.pts),
         title: `More torque at ${range(g.pts[0].rpm, g.pts[g.pts.length - 1].rpm)}`,
         detail:
-          `Up to ${signed(dT)} N·m (${signed((dT / best.stock.torqueNm) * 100, r1)} %) at ${best.rpm} rpm.` +
+          `Up to ${dT$(dT)} (${signed((dT / best.stock.torqueNm) * 100, r1)} %) at ${best.rpm} rpm.` +
           (costs.length ? ` The cost: ${costs.join(' and ')}.` : ' No meaningful rise in exhaust temperature or smoke.'),
       });
     } else {
@@ -130,7 +155,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
     const got = Math.max(...g.pts.map((pt) => pt.modified.fuelMg - pt.stock.fuelMg));
     const dT = Math.max(...g.pts.map((pt) => pt.modified.torqueNm - pt.stock.torqueNm));
     const where = range(g.pts[0].rpm, g.pts[g.pts.length - 1].rpm);
-    const head = `You asked for up to ${signed(asked, r1)} mg more fuel per stroke, but only ${signed(Math.max(0, got), r1)} mg was injected, giving ${signed(dT)} N·m.`;
+    const head = `You asked for up to ${signed(asked, r1)} mg more fuel per stroke, but only ${signed(Math.max(0, got), r1)} mg was injected, giving ${dT$(dT)}.`;
     const mid = g.pts[Math.floor(g.pts.length / 2)];
     findings.push({ id: `blocked-${g.key}-${g.pts[0].rpm}`, tone: 'blocked', cause: g.key, ...span(g.pts), ...blockedText(g.key, where, head, mid, c) });
   }
@@ -159,7 +184,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
             cause: 'rich-mixture',
             ...span(g.pts),
             title: `Extra fuel is not burning efficiently at ${where}`,
-            detail: `At ${mid.rpm} rpm fuel rose ${signed(dFuelPct, r1)} % but torque only ${signed(dTPct, r1)} %. Lambda is down to ${r2(mid.modified.lambda)} — there is not enough air to burn the extra fuel completely, so much of it leaves as smoke (${r0(mid.modified.smokePct)} %) and heat (exhaust ${r0(mid.modified.egtC)} °C) instead of work.`,
+            detail: `At ${mid.rpm} rpm fuel rose ${signed(dFuelPct, r1)} % but torque only ${signed(dTPct, r1)} %. Lambda is down to ${r2(mid.modified.lambda)} — there is not enough air to burn the extra fuel completely, so much of it leaves as smoke (${r0(mid.modified.smokePct)} %) and heat (exhaust ${C(mid.modified.egtC)}) instead of work.`,
           }
         : {
             id: `timing-waste-${g.pts[0].rpm}`,
@@ -192,7 +217,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
       tone: 'risk',
       cause: 'egtProtection',
       title: 'Exhaust temperature at the protection limit',
-      detail: `Peak exhaust temperature reached ${r0(m.maxEgtC)} °C (limit ${r0(c.egtLimitC)} °C, ${ref} ${r0(s.maxEgtC)} °C). In service the ECU would pull fuel back here, and turbine and piston life suffer.`,
+      detail: `Peak exhaust temperature reached ${C(m.maxEgtC)} (limit ${C(c.egtLimitC)}, ${ref} ${C(s.maxEgtC)}). In service the ECU would pull fuel back here, and turbine and piston life suffer.`,
     });
   if (m.maxSmokePct > 8 && m.maxSmokePct > s.maxSmokePct + 3)
     findings.push({
@@ -208,7 +233,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
       tone: 'risk',
       cause: 'torque',
       title: 'Mechanical stress above the design limit',
-      detail: `Cylinder pressure reaches ${r0(m.maxMechanicalStress * 100)} % of what the engine is designed to sustain (${r0(c.designTorqueNm)} N·m design torque). Pistons, bearings and the driveline would wear far faster.`,
+      detail: `Cylinder pressure reaches ${r0(m.maxMechanicalStress * 100)} % of what the engine is designed to sustain (${T(c.designTorqueNm)} design torque). Pistons, bearings and the driveline would wear far faster.`,
     });
   if (m.maxTurboStress > 1 && m.maxTurboStress > s.maxTurboStress + 0.02)
     findings.push({
@@ -238,7 +263,7 @@ function frictionGuess(pt: SweepPoint) {
 function lossCause(pts: ComparisonPoint[], dT: number, best: ComparisonPoint): { title: string; detail: string; cause?: FindingCause } {
   const where = range(pts[0].rpm, pts[pts.length - 1].rpm);
   const pct = r1((Math.abs(dT) / best.stock.torqueNm) * 100);
-  const head = `Up to ${signed(dT)} N·m (−${pct} %) at ${best.rpm} rpm.`;
+  const head = `Up to ${dT$(dT)} (−${pct} %) at ${best.rpm} rpm.`;
   const extraCut = (id: ConstraintId) => (restriction(best.modified, id)?.torqueCutNm ?? 0) - (restriction(best.stock, id)?.torqueCutNm ?? 0);
   if (best.modified.demandFuelMg < best.stock.demandFuelMg - 0.3)
     return { cause: undefined, title: `Less torque at ${where}`, detail: `${head} The calibration now asks for less fuel here (${r1(best.modified.demandFuelMg)} vs ${r1(best.stock.demandFuelMg)} mg).` };
@@ -255,7 +280,7 @@ function lossCause(pts: ComparisonPoint[], dT: number, best: ComparisonPoint): {
   if (extraCut('timing') > 2)
     return { cause: 'timing', title: `Less torque at ${where} — timing`, detail: `${head} Injection now happens further from the optimum (${r1(best.modified.op.timingDeg)}° vs about ${r1(best.modified.op.timingOptimalDeg)}° BTDC), so less of the fuel's energy becomes work.` };
   if (fuelCut(best.modified, 'smoke') > fuelCut(best.stock, 'smoke') + 0.2)
-    return { cause: 'smoke', title: `Less torque at ${where} — less air`, detail: `${head} Boost is lower (${r2(best.modified.boostBar)} vs ${r2(best.stock.boostBar)} bar), so the smoke limiter allows less fuel.` };
+    return { cause: 'smoke', title: `Less torque at ${where} — less air`, detail: `${head} Boost is lower (${Bv(best.modified.boostBar)} vs ${B(best.stock.boostBar)}), so the smoke limiter allows less fuel.` };
   if (extraCut('torque') > 2)
     return { cause: 'torque', title: `Less torque at ${where} — torque limiter`, detail: `${head} The torque limiter is now lower than what the engine was making.` };
   return { title: `Less torque at ${where}`, detail: head };
@@ -267,7 +292,7 @@ function blockedText(id: ConstraintId, where: string, head: string, pt: Comparis
     case 'smoke': {
       const turbo = restriction(mod, 'turboCapacity');
       const air = turbo
-        ? ` Raising the boost target will not help here: the turbo is already asked for ${r2(turbo.requested)} bar but can only make ${r2(turbo.allowed)} bar at this speed.`
+        ? ` Raising the boost target will not help here: the turbo is already asked for ${B(turbo.requested)} but can only make ${B(turbo.allowed)} at this speed.`
         : ` More air would let more fuel burn cleanly — a higher boost target, if the turbo can deliver it.`;
       return {
         title: `Smoke limiter blocked the extra fuel at ${where}`,
@@ -277,7 +302,7 @@ function blockedText(id: ConstraintId, where: string, head: string, pt: Comparis
     case 'torque':
       return {
         title: `Torque limiter blocked the extra fuel at ${where}`,
-        detail: `${head} The ECU's torque limiter caps output at ${r0(mod.op.torqueLimitNm)} N·m here, so the extra fuel was removed. Raising the torque limiter would release it — but the hardware is designed for ${r0(c.designTorqueNm)} N·m.`,
+        detail: `${head} The ECU's torque limiter caps output at ${T(mod.op.torqueLimitNm)} here, so the extra fuel was removed. Raising the torque limiter would release it — but the hardware is designed for ${T(c.designTorqueNm)}.`,
       };
     case 'injector':
       return {
@@ -287,7 +312,7 @@ function blockedText(id: ConstraintId, where: string, head: string, pt: Comparis
     case 'egtProtection':
       return {
         title: `EGT protection removed the extra fuel at ${where}`,
-        detail: `${head} The exhaust reached ${r0(mod.egtC)} °C, past the ${r0(c.egtLimitC)} °C protection limit, so the ECU derated fuel. Rich mixtures and late timing both heat the exhaust.`,
+        detail: `${head} The exhaust reached ${C(mod.egtC)}, past the ${C(c.egtLimitC)} protection limit, so the ECU derated fuel. Rich mixtures and late timing both heat the exhaust.`,
       };
     case 'revLimiter':
       return { title: `Rev limiter at ${where}`, detail: `${head} The engine is at its redline, where the ECU cuts fuel.` };
@@ -332,7 +357,7 @@ function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType
           tone: 'nochange',
           cause: 'turboCapacity',
           title: 'Higher boost target, but boost did not rise',
-          detail: `At ${pt.rpm} rpm the target is ${r2(tc.requested)} bar but the turbo can only produce ${r2(tc.allowed)} bar${tc.kind === 'hardware' ? ' — the compressor hardware limit' : ' with the exhaust energy available'}. A target the turbo cannot reach changes nothing.`,
+          detail: `At ${pt.rpm} rpm the target is ${B(tc.requested)} but the turbo can only produce ${B(tc.allowed)}${tc.kind === 'hardware' ? ' — the compressor hardware limit' : ' with the exhaust energy available'}. A target the turbo cannot reach changes nothing.`,
         };
       }
       if (dBoost >= 0.03 && maxAbsDT < 0.015) {
@@ -342,7 +367,7 @@ function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType
           tone: 'nochange',
           cause: 'air-only',
           title: 'More boost, but no more torque',
-          detail: `Boost rose by up to ${signed(dBoost, r2)} bar, but a diesel's torque comes from the fuel it burns, not the air. With fuel unchanged, the extra air just makes the mixture leaner (λ ${r2(pt.stock.lambda)} → ${r2(pt.modified.lambda)}): exhaust ${signed(pt.modified.egtC - pt.stock.egtC)} °C and less smoke. Extra air only adds torque when the smoke limiter was holding fuel back.`,
+          detail: `Boost rose by up to ${dB(dBoost)}, but a diesel's torque comes from the fuel it burns, not the air. With fuel unchanged, the extra air just makes the mixture leaner (λ ${r2(pt.stock.lambda)} → ${r2(pt.modified.lambda)}): exhaust ${dC(pt.modified.egtC - pt.stock.egtC)} and less smoke. Extra air only adds torque when the smoke limiter was holding fuel back.`,
         };
       }
       return null;
@@ -382,7 +407,7 @@ function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType
         cause: clipped ? 'railCapacity' : 'beyond-optimum',
         title: 'Higher rail pressure, almost no gain',
         detail: clipped
-          ? `Part of the request is above the pump's ${r0(c.maxRailBar)} bar maximum and is capped. Below it, once the fuel is finely atomised, extra pressure brings under 1 % — and costs pump work and injector wear.`
+          ? `Part of the request is above the pump's ${B(c.maxRailBar, 0)} maximum and is capped. Below it, once the fuel is finely atomised, extra pressure brings under 1 % — and costs pump work and injector wear.`
           : 'Once the fuel is finely atomised, extra pressure brings under 1 %. Rail pressure mostly affects smoke and noise, not peak torque.',
       };
     }

@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { TorqueLabProvider } from '@/torquelab/hooks/useTorqueLab';
 import { AccountProvider } from '@/torquelab/hooks/useAccount';
+import { recordStartVisit } from '@/torquelab/hooks/useStartChecklist';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { ModeSwitch } from './ModeSwitch';
@@ -13,20 +14,63 @@ import { ModeSwitch } from './ModeSwitch';
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const pathname = usePathname();
+  const drawerRef = useRef<HTMLElement>(null);
+  /** Where focus was before the drawer opened (the menu button); it goes back there on close. */
+  const returnFocus = useRef<HTMLElement | null>(null);
 
-  useEffect(() => setDrawer(false), [pathname]);
+  const openDrawer = () => {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setDrawer(true);
+  };
 
   useEffect(() => {
+    setDrawer(false);
+    recordStartVisit(pathname);
+  }, [pathname]);
+
+  // The open drawer is a modal: focus moves in, Tab stays inside, Escape closes, focus returns.
+  useEffect(() => {
     if (!drawer) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+    const focusables = () =>
+      [...(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, [tabindex]:not([tabindex="-1"])') ?? [])];
+    const t = window.setTimeout(() => focusables()[0]?.focus(), 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawer(false);
+      if (e.key !== 'Tab') return;
+      const els = focusables();
+      if (!els.length) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      const inside = drawerRef.current?.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('keydown', onKey);
+      const back = returnFocus.current;
+      returnFocus.current = null;
+      if (back?.isConnected) back.focus();
+    };
   }, [drawer]);
 
   return (
     <AccountProvider>
       <TorqueLabProvider>
+      <MotionConfig reducedMotion="user">
       <div className="tl-root fixed inset-0 flex font-sans antialiased">
+        <a
+          href="#tl-main"
+          className="sr-only z-[60] border border-tl-cyan bg-tl-panel text-[13px] font-semibold text-tl-fg focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:px-4 focus:py-2.5"
+        >
+          Skip to content
+        </a>
         <aside className="hidden w-[248px] shrink-0 lg:block">
           <Sidebar />
         </aside>
@@ -43,7 +87,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setDrawer(false)}
               />
               <motion.aside
+                ref={drawerRef}
                 key="drawer"
+                role="dialog"
+                aria-modal="true"
                 className="fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] lg:hidden"
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
@@ -66,8 +113,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <Topbar onMenu={() => setDrawer(true)} />
-          <main className="tl-grid-bg flex-1 overflow-y-auto">
+          <Topbar onMenu={openDrawer} />
+          <main id="tl-main" tabIndex={-1} className="tl-grid-bg flex-1 overflow-y-auto">
             <div className="border-b border-tl-line bg-tl-panel/60 px-4 py-2 sm:hidden">
               <ModeSwitch layoutId="tl-mode-mobile" className="w-full [&>button]:flex-1 [&>button]:justify-center" />
             </div>
@@ -75,6 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      </MotionConfig>
       </TorqueLabProvider>
     </AccountProvider>
   );

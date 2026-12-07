@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Rajdhani } from 'next/font/google';
+import { TL_DESCRIPTION, TL_SITE_NAME, TL_TITLE } from '@/torquelab/lib/seo';
 import { AppShell } from '@/torquelab/components/shell/AppShell';
 import '@/torquelab/styles/torquelab.css';
 
@@ -11,14 +12,16 @@ const rajdhani = Rajdhani({
   weight: ['500', '600', '700'],
 });
 
+// Each page sets its own canonical URL and share fields (lib/seo); these are the fallbacks.
 export const metadata: Metadata = {
   title: {
-    absolute: 'TorqueLab — ECU Calibration & Engine Simulation',
+    absolute: TL_TITLE,
     template: '%s · TorqueLab',
   },
-  description:
-    'TorqueLab — Understand. Calibrate. Simulate. Optimise. An educational ECU calibration and engine performance simulator.',
-  alternates: { canonical: '/torquelab' },
+  description: TL_DESCRIPTION,
+  applicationName: TL_SITE_NAME,
+  openGraph: { type: 'website', siteName: TL_SITE_NAME, title: TL_TITLE, description: TL_DESCRIPTION, locale: 'en_US' },
+  twitter: { card: 'summary_large_image', title: TL_TITLE, description: TL_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

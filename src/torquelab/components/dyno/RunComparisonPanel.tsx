@@ -7,8 +7,15 @@ import { BASIS_INFO } from '@/torquelab/data/dyno/explanations';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Panel, Tag } from '@/torquelab/components/ui';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
+import type { Quantity } from '@/torquelab/lib/units';
 
-function Delta({ label, a, b, unit, decimals }: { label: string; a: number; b: number; unit: string; decimals: number }) {
+function Delta({ label, q, a: am, b: bm, decimals: md }: { label: string; q: Quantity; a: number; b: number; decimals: number }) {
+  const { u } = useTorqueLab();
+  const a = u.convert(q, am);
+  const b = u.convert(q, bm);
+  const unit = u.label(q);
+  const decimals = u.decimals(q, md);
   const d = b - a;
   const pct = a !== 0 ? (d / a) * 100 : 0;
   return (
@@ -65,8 +72,8 @@ export function RunComparisonPanel({ baseline, focus, basis }: { baseline: Saved
         )}
       </p>
       <div className="grid gap-px border border-tl-line bg-tl-line sm:grid-cols-2">
-        <Delta label="Peak power" a={c.peakPower.a} b={c.peakPower.b} unit="kW" decimals={1} />
-        <Delta label="Peak torque" a={c.peakTorque.a} b={c.peakTorque.b} unit="N·m" decimals={0} />
+        <Delta label="Peak power" q="power" a={c.peakPower.a} b={c.peakPower.b} decimals={1} />
+        <Delta label="Peak torque" q="torque" a={c.peakTorque.a} b={c.peakTorque.b} decimals={0} />
       </div>
 
       {c.fair ? (

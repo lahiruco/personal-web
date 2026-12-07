@@ -5,6 +5,7 @@ import type { EngineProfile } from '@/torquelab/types';
 import { kwToHp, type CurvePoint } from '@/torquelab/engine';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
 import { fmt } from '@/torquelab/lib/format';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 
 const H = 280;
 const PAD = { top: 16, right: 52, bottom: 30, left: 48 };
@@ -20,8 +21,13 @@ function niceMax(v: number, step: number) {
 export function FullLoadChart({ engine, points }: { engine: EngineProfile; points: CurvePoint[] }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
+  const { u } = useTorqueLab();
+  const imperial = u.system === 'imperial';
+  const tUnit = u.label('torque');
+  const pUnit = u.label('power');
 
-  const curve = points;
+  // Plotted in the display unit; `kw` keeps the metric power for the hover readout.
+  const curve = points.map((p) => ({ rpm: p.rpm, torqueNm: u.convert('torque', p.torqueNm), powerKw: u.convert('power', p.powerKw), kw: p.powerKw }));
   const { idleRpm, redlineRpm } = engine.limits;
 
   const tMax = niceMax(Math.max(1, ...curve.map((p) => p.torqueNm)), 50);
@@ -44,7 +50,7 @@ export function FullLoadChart({ engine, points }: { engine: EngineProfile; point
   for (let r = Math.ceil(idleRpm / 1000) * 1000; r <= redlineRpm; r += w < 520 ? 1000 : 500) rpmTicks.push(r);
   const gridRows = 5;
 
-  const peakP = curve.reduce((a, b) => (b.powerKw > a.powerKw ? b : a), curve[0] ?? { rpm: 0, torqueNm: 0, powerKw: 0 });
+  const peakP = curve.reduce((a, b) => (b.powerKw > a.powerKw ? b : a), curve[0] ?? { rpm: 0, torqueNm: 0, powerKw: 0, kw: 0 });
   const hp = hover !== null ? curve[hover] : null;
 
   const onMove = (e: React.PointerEvent<SVGRectElement>) => {
@@ -61,15 +67,15 @@ export function FullLoadChart({ engine, points }: { engine: EngineProfile; point
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
         <span className="flex items-center gap-2 text-tl-fg">
-          <span className="h-[2px] w-5 bg-tl-cyan" /> Torque <span className="text-tl-dim">N·m</span>
+          <span className="h-[2px] w-5 bg-tl-cyan" /> Torque <span className="text-tl-dim">{tUnit}</span>
         </span>
         <span className="flex items-center gap-2 text-tl-fg">
-          <span className="h-[2px] w-5 border-t-2 border-dashed border-tl-amber" /> Power <span className="text-tl-dim">kW</span>
+          <span className="h-[2px] w-5 border-t-2 border-dashed border-tl-amber" /> Power <span className="text-tl-dim">{pUnit}</span>
         </span>
         <span className="tl-num ml-auto text-tl-muted normal-case tracking-normal text-xs">
           {hp
-            ? `${fmt(hp.rpm)} rpm · ${fmt(hp.torqueNm)} N·m · ${fmt(hp.powerKw)} kW (${fmt(kwToHp(hp.powerKw))} hp)`
-            : `Peak ${fmt(peakP.powerKw)} kW @ ${fmt(peakP.rpm)} rpm`}
+            ? `${fmt(hp.rpm)} rpm · ${fmt(hp.torqueNm)} ${tUnit} · ${fmt(hp.powerKw)} ${pUnit} (${imperial ? `${fmt(hp.kw)} kW` : `${fmt(kwToHp(hp.kw))} hp`})`
+            : `Peak ${fmt(peakP.powerKw)} ${pUnit} @ ${fmt(peakP.rpm)} rpm`}
         </span>
       </div>
       <div ref={wrapRef} className="w-full min-w-0 overflow-hidden">
@@ -133,9 +139,9 @@ export function FullLoadChart({ engine, points }: { engine: EngineProfile; point
         </svg>
       </div>
       <div className="mt-1 flex justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-tl-dim">
-        <span>Torque · N·m</span>
+        <span>Torque · {tUnit}</span>
         <span>Engine speed · rpm</span>
-        <span>Power · kW</span>
+        <span>Power · {pUnit}</span>
       </div>
     </div>
   );

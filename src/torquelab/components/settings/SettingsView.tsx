@@ -7,10 +7,13 @@ import type { OperatingMode } from '@/torquelab/types';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, PageHeader, Panel, Tag } from '@/torquelab/components/ui';
 import { AccountPanel } from '@/torquelab/components/account/AccountPanel';
+import { UNIT_SYSTEMS, UNIT_SYSTEM_INFO } from '@/torquelab/lib/units';
+import { showStartChecklist } from '@/torquelab/hooks/useStartChecklist';
 
 export function SettingsView() {
-  const { mode, setMode, engines, resetWorkspace } = useTorqueLab();
+  const { mode, setMode, units, setUnits, engines, resetWorkspace } = useTorqueLab();
   const [done, setDone] = useState(false);
+  const [checklistShown, setChecklistShown] = useState(false);
   const variants = engines.filter((e) => !e.builtIn).length;
 
   return (
@@ -49,16 +52,33 @@ export function SettingsView() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Units" code="UNT">
-          <div className="flex items-center justify-between text-[13px]">
-            <span className="text-tl-muted">Measurement system</span>
-            <span className="text-tl-fg">Metric (kW · N·m · bar · °C)</span>
+          <div role="radiogroup" aria-label="Display units" className="grid grid-cols-2 gap-2">
+            {UNIT_SYSTEMS.map((id) => {
+              const active = units === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setUnits(id)}
+                  className={cn('border px-3 py-2.5 text-left transition-colors', active ? 'border-tl-cyan/50 bg-tl-cyan/[0.05]' : 'border-tl-line hover:border-tl-line2')}
+                >
+                  <span className={cn('block font-tech text-lg font-bold uppercase tracking-[0.04em]', active && 'text-tl-cyan')}>{UNIT_SYSTEM_INFO[id].label}</span>
+                  <span className="tl-num block text-[11.5px] text-tl-dim">{UNIT_SYSTEM_INFO[id].summary}</span>
+                </button>
+              );
+            })}
           </div>
-          <p className="mt-3 text-xs text-tl-dim">Imperial units and psi boost display are planned.</p>
+          <p className="mt-3 text-xs leading-relaxed text-tl-dim">
+            Changes how results are shown: simulator, dyno, diagnostics and comparisons. ECU maps, engine specifications and lesson maths stay metric, the
+            units the virtual ECU works in.
+          </p>
         </Panel>
 
         <Panel title="Local workspace" code="DAT">
           <p className="text-[13px] leading-relaxed text-tl-muted">
-            Resets the operating mode, removes {variants} engine variant{variants === 1 ? '' : 's'} and restores every
+            Resets the operating mode and units, removes {variants} engine variant{variants === 1 ? '' : 's'} and restores every
             built-in engine to stock.
           </p>
           <div className="mt-4 flex items-center gap-3">
@@ -74,6 +94,18 @@ export function SettingsView() {
               Reset workspace
             </Button>
             {done && <span className="text-xs text-tl-green">Workspace reset.</span>}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-tl-line pt-4">
+            <p className="text-[13px] text-tl-muted">The Dashboard’s “Start here” checklist.</p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                showStartChecklist();
+                setChecklistShown(true);
+              }}
+            >
+              {checklistShown ? 'Shown on the Dashboard' : 'Show it again'}
+            </Button>
           </div>
         </Panel>
       </div>

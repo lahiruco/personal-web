@@ -7,9 +7,12 @@ import { BUILT_IN_ENGINES, DEFAULT_ENGINE_ID, getBuiltInEngine } from '@/torquel
 import { clearWorkspace, loadWorkspace, saveWorkspace } from '@/torquelab/lib/storage';
 import { defaultHardwareLimits } from '@/torquelab/engine/models/hardware';
 import { specFingerprint } from '@/torquelab/engine/calibration/stock';
+import { isUnitSystem, unitsOf, type UnitSystem, type Units } from '@/torquelab/lib/units';
 
 interface Workspace {
   mode: OperatingMode;
+  /** Display units; every calculation stays metric */
+  units: UnitSystem;
   selectedEngineId: string;
   engines: EngineProfile[];
   /** User calibrations for all engines */
@@ -30,6 +33,9 @@ interface TorqueLabContextValue extends Workspace {
   hydrated: boolean;
   engine: EngineProfile;
   setMode: (mode: OperatingMode) => void;
+  setUnits: (units: UnitSystem) => void;
+  /** Formatting helpers for the chosen unit system */
+  u: Units;
   selectEngine: (id: string) => void;
   updateEngine: (id: string, update: (e: EngineProfile) => EngineProfile) => void;
   restoreEngine: (id: string) => void;
@@ -66,6 +72,7 @@ interface TorqueLabContextValue extends Workspace {
 
 const DEFAULT_WORKSPACE: Workspace = {
   mode: 'beginner',
+  units: 'metric',
   selectedEngineId: DEFAULT_ENGINE_ID,
   engines: BUILT_IN_ENGINES.map((e) => structuredClone(e)),
   calibrations: [],
@@ -91,6 +98,7 @@ function normalise(ws: Partial<Workspace> | null): Workspace {
     ? (ws.selectedEngineId as string)
     : DEFAULT_ENGINE_ID;
   const mode: OperatingMode = ws.mode === 'advanced' ? 'advanced' : 'beginner';
+  const units: UnitSystem = isUnitSystem(ws.units) ? ws.units : 'metric';
   const engineIds = new Set(engines.map((e) => e.id));
   const calibrations = (Array.isArray(ws.calibrations) ? ws.calibrations : []).filter(
     (c) => c && engineIds.has(c.engineId) && c.maps && typeof c.id === 'string',
@@ -105,7 +113,7 @@ function normalise(ws: Partial<Workspace> | null): Workspace {
   const dynoConfig = Object.fromEntries(
     Object.entries(ws.dynoConfig ?? {}).filter(([eid, c]) => engineIds.has(eid) && c && typeof c === 'object'),
   );
-  return { mode, selectedEngineId, engines, calibrations, activeCalibration, dynoRuns, dynoConfig };
+  return { mode, units, selectedEngineId, engines, calibrations, activeCalibration, dynoRuns, dynoConfig };
 }
 
 /** Keeps at most MAX_DYNO_RUNS per engine, dropping the oldest non-baseline runs. */
@@ -148,6 +156,7 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setMode = useCallback((mode: OperatingMode) => setWs((s) => ({ ...s, mode })), []);
+  const setUnits = useCallback((units: UnitSystem) => setWs((s) => ({ ...s, units })), []);
   const selectEngine = useCallback(
     (id: string) => setWs((s) => ({ ...s, selectedEngineId: id })),
     [],
@@ -330,6 +339,8 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       hydrated,
       engine,
       setMode,
+      setUnits,
+      u: unitsOf(ws.units),
       selectEngine,
       updateEngine,
       restoreEngine,
@@ -355,7 +366,7 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       setDynoConfig,
     }),
     [
-      ws, hydrated, engine, setMode, selectEngine, updateEngine, restoreEngine, duplicateEngine, addEngine, deleteEngine, isModified, stockOf, resetWorkspace,
+      ws, hydrated, engine, setMode, setUnits, selectEngine, updateEngine, restoreEngine, duplicateEngine, addEngine, deleteEngine, isModified, stockOf, resetWorkspace,
       calibrationsFor, activeCalibrationFor, setActiveCalibration, createCalibration, linkCalibration, updateCalibrationMaps, renameCalibration, deleteCalibration,
       dynoRunsFor, addDynoRun, renameDynoRun, deleteDynoRun, setDynoBaseline, setDynoConfig,
     ],

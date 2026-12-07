@@ -28,7 +28,7 @@ export function SignInForm({ compact = false }: { compact?: boolean }) {
           <div>Check your inbox — a sign-in link is on its way.</div>
           <div className="mt-1 text-tl-muted">
             Open it in this browser to finish signing in. It expires after a short time.{' '}
-            <button type="button" className="text-tl-cyan hover:underline" onClick={() => setState({ kind: 'idle' })}>
+            <button type="button" className="text-tl-cyan underline decoration-tl-cyan/40 underline-offset-2 hover:decoration-tl-cyan" onClick={() => setState({ kind: 'idle' })}>
               Use a different email
             </button>
           </div>

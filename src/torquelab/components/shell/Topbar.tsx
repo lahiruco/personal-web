@@ -27,8 +27,8 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <div className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em]">
         <span className="hidden text-tl-dim sm:inline">TorqueLab</span>
         <span className="hidden text-tl-line2 sm:inline">/</span>
-        <span className="tl-num text-tl-cyan">{mod.code}</span>
-        <span className="truncate text-tl-fg">{mod.label}</span>
+        <span className="tl-num text-tl-cyan">{mod?.code ?? '404'}</span>
+        <span className="truncate text-tl-fg">{mod?.label ?? 'Page not found'}</span>
       </div>
 
       <div className="ml-auto flex items-center gap-3">
