@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
 import { gridOf, inRange, normaliseRange, rowAxis, type AnyMap, type CellRange } from '@/torquelab/engine/calibration';
 import { heatCss } from '@/torquelab/lib/heat';
 import { fmt } from '@/torquelab/lib/format';
@@ -43,6 +43,8 @@ export function MapTable(p: MapTableProps) {
   const ys = rowAxis(map);
   const is2D = map.kind === '2d';
   const tableRef = useRef<HTMLDivElement>(null);
+  const uid = useId();
+  const cellId = (col: number, row: number) => `${uid}-cell-${col}-${row}`;
   const dragging = useRef<Cursor | null>(null);
 
   // Colour scale spans both stock and current values, so edits stay comparable.
@@ -142,13 +144,14 @@ export function MapTable(p: MapTableProps) {
       aria-label={`${map.label} table`}
       aria-rowcount={ys.length + 1}
       aria-colcount={xs.length + 1}
+      aria-activedescendant={cellId(cursor.col, cursor.row)}
       onKeyDown={onKeyDown}
-      className="relative max-h-[460px] overflow-auto border border-tl-line bg-tl-bg outline-none focus-visible:border-tl-cyan/60"
+      className="relative max-h-[460px] overflow-auto border border-tl-line bg-tl-bg outline-none focus-visible:border-tl-cyan"
     >
-      <table className="border-separate border-spacing-0 text-[12px]">
-        <thead>
-          <tr>
-            <th className="sticky left-0 top-0 z-30 h-8 min-w-[64px] border-b border-r border-tl-line bg-tl-raised px-2 text-left align-bottom">
+      <table role="presentation" className="border-separate border-spacing-0 text-[12px]">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" className="sticky left-0 top-0 z-30 h-8 min-w-[64px] border-b border-r border-tl-line bg-tl-raised px-2 text-left align-bottom">
               <div className="tl-num text-[9.5px] font-semibold uppercase leading-tight tracking-[0.08em] text-tl-dim">
                 {is2D ? `${(map as { y: { unit: string } }).y.unit} ↓` : map.unit}
                 <br />
@@ -158,6 +161,7 @@ export function MapTable(p: MapTableProps) {
             {xs.map((x, i) => (
               <th
                 key={i}
+                role="columnheader"
                 scope="col"
                 className={cn(
                   'tl-num sticky top-0 z-20 h-8 min-w-[50px] border-b border-tl-line bg-tl-raised px-1 text-center font-semibold',
@@ -169,10 +173,11 @@ export function MapTable(p: MapTableProps) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {grid.map((row, j) => (
-            <tr key={j}>
+            <tr key={j} role="row">
               <th
+                role="rowheader"
                 scope="row"
                 className={cn(
                   'tl-num sticky left-0 z-10 border-r border-tl-line bg-tl-raised px-2 text-right font-semibold',
@@ -191,6 +196,7 @@ export function MapTable(p: MapTableProps) {
                 return (
                   <td
                     key={i}
+                    id={cellId(i, j)}
                     data-cell={`${i},${j}`}
                     role="gridcell"
                     aria-selected={selected}

@@ -219,7 +219,7 @@ export function CalibrationView() {
               <p className="text-tl-muted">
                 <span className="font-semibold text-tl-fg">{info.short}. </span>
                 {advanced ? info.advanced : info.beginner}{' '}
-                <Link href={lessonHref(LESSON_FOR_MAP[mapId])} className="whitespace-nowrap text-tl-cyan hover:underline">
+                <Link href={lessonHref(LESSON_FOR_MAP[mapId])} className="whitespace-nowrap text-tl-cyan underline decoration-tl-cyan/40 underline-offset-2 hover:decoration-tl-cyan">
                   Lesson: {getLesson(LESSON_FOR_MAP[mapId])?.title} →
                 </Link>
               </p>

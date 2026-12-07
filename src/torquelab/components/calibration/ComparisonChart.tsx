@@ -6,14 +6,16 @@ import { CONSTRAINT_INFO } from '@/torquelab/data/simulator/explanations';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
+import type { Quantity, Units } from '@/torquelab/lib/units';
 
 export type CompareChannel = 'torque' | 'power' | 'boost' | 'egt' | 'smoke';
 
-const CHANNELS: Record<CompareChannel, { label: string; unit: string; decimals: number; get: (p: SweepPoint) => number; limit?: (ctx: Ctx) => number | null }> = {
-  torque: { label: 'Torque', unit: 'N·m', decimals: 0, get: (p) => p.torqueNm, limit: (c) => c.designTorqueNm },
-  power: { label: 'Power', unit: 'kW', decimals: 1, get: (p) => p.powerKw },
-  boost: { label: 'Boost', unit: 'bar', decimals: 2, get: (p) => p.boostBar, limit: (c) => c.turboMaxBoostBar },
-  egt: { label: 'EGT', unit: '°C', decimals: 0, get: (p) => p.egtC, limit: (c) => c.egtLimitC },
+const CHANNELS: Record<CompareChannel, { label: string; unit: string; q?: Quantity; decimals: number; get: (p: SweepPoint) => number; limit?: (ctx: Ctx) => number | null }> = {
+  torque: { label: 'Torque', unit: 'N·m', q: 'torque', decimals: 0, get: (p) => p.torqueNm, limit: (c) => c.designTorqueNm },
+  power: { label: 'Power', unit: 'kW', q: 'power', decimals: 1, get: (p) => p.powerKw },
+  boost: { label: 'Boost', unit: 'bar', q: 'pressure', decimals: 2, get: (p) => p.boostBar, limit: (c) => c.turboMaxBoostBar },
+  egt: { label: 'EGT', unit: '°C', q: 'temperature', decimals: 0, get: (p) => p.egtC, limit: (c) => c.egtLimitC },
   smoke: { label: 'Smoke', unit: '%', decimals: 0, get: (p) => p.smokePct },
 };
 
@@ -27,17 +29,27 @@ const H = 230;
 const PAD = { top: 14, right: 14, bottom: 28, left: 50 };
 
 /** Primary limiting factor at a point, if any costs torque. */
-function limitedBy(p: SweepPoint) {
+function limitedBy(p: SweepPoint, u: Units) {
   const r = p.restrictions.find((x) => x.torqueCutNm >= 1);
-  return r ? `${CONSTRAINT_INFO[r.id].label} −${fmt(r.torqueCutNm)} N·m` : null;
+  return r ? `${CONSTRAINT_INFO[r.id].label} −${u.format('torque', r.torqueCutNm)}` : null;
 }
 
 export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }: { points: ComparisonPoint[]; ctx: Ctx; labels?: [string, string] }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(600);
   const [channel, setChannel] = useState<CompareChannel>('torque');
   const [hover, setHover] = useState<number | null>(null);
-  const ch = CHANNELS[channel];
-  const limit = ch.limit?.(ctx) ?? null;
+  const { u } = useTorqueLab();
+  const base = CHANNELS[channel];
+  // Everything below works in the display unit.
+  const show = (v: number) => (base.q ? u.convert(base.q, v) : v);
+  const ch = {
+    ...base,
+    unit: base.q ? u.label(base.q) : base.unit,
+    decimals: base.q ? u.decimals(base.q, base.decimals) : base.decimals,
+    get: (p: SweepPoint) => show(base.get(p)),
+  };
+  const rawLimit = base.limit?.(ctx);
+  const limit = rawLimit === undefined || rawLimit === null ? null : show(rawLimit);
 
   const s = points.map((p) => ch.get(p.stock));
   const m = points.map((p) => ch.get(p.modified));
@@ -140,12 +152,12 @@ export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }:
             <span className="tl-num font-semibold text-tl-fg">{fmt(hp.rpm)} rpm</span>
             <span className="text-tl-steel">
               {labels[0]} <span className="tl-num text-tl-fg">{fmt(ch.get(hp.stock), ch.decimals)} {ch.unit}</span>
-              <span className="block text-tl-dim">{limitedBy(hp.stock) ?? 'No limiter active'}</span>
+              <span className="block text-tl-dim">{limitedBy(hp.stock, u) ?? 'No limiter active'}</span>
             </span>
             <span className="text-tl-cyan">
               {labels[1]} <span className="tl-num">{fmt(ch.get(hp.modified), ch.decimals)} {ch.unit}</span>
-              <span className={cn('block', limitedBy(hp.modified) ? 'text-tl-amber' : 'text-tl-dim')}>
-                {limitedBy(hp.modified) ? `Limited by ${limitedBy(hp.modified)}` : 'No limiter active'}
+              <span className={cn('block', limitedBy(hp.modified, u) ? 'text-tl-amber' : 'text-tl-dim')}>
+                {limitedBy(hp.modified, u) ? `Limited by ${limitedBy(hp.modified, u)}` : 'No limiter active'}
               </span>
             </span>
           </div>

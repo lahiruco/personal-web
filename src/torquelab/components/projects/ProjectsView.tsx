@@ -121,7 +121,7 @@ function ProjectsList({ store }: { store: ProjectStore }) {
           {store.kind === 'browser' && account.status === 'signedOut' && (
             <>
               {' '}
-              <Link href="/torquelab/settings#account" className="text-tl-cyan hover:underline">
+              <Link href="/torquelab/settings#account" className="text-tl-cyan underline decoration-tl-cyan/40 underline-offset-2 hover:decoration-tl-cyan">
                 Sign in to keep them in your account →
               </Link>
             </>

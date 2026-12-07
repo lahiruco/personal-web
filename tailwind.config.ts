@@ -38,7 +38,7 @@ module.exports = {
           line2:   '#2d3440',
           fg:      '#e4e8ee',
           muted:   '#8b94a3',
-          dim:     '#5a6371',
+          dim:     '#808997',
           steel:   '#9aa5b6',
           cyan:    '#2ee6ff',
           'cyan-dim': '#0e7a8a',

@@ -8,6 +8,8 @@ import { BASIS_INFO } from '@/torquelab/data/dyno/explanations';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
+import type { Quantity } from '@/torquelab/lib/units';
 
 export type DynoChannel = 'power' | 'torque' | 'boost' | 'egt' | 'smoke' | 'lambda';
 
@@ -26,11 +28,11 @@ interface Limits {
   egtLimitC: number;
 }
 
-const CHANNELS: Record<DynoChannel, { label: string; unit: string; decimals: number; basis: boolean; get?: (p: DynoPoint) => number; limit?: (l: Limits) => number }> = {
-  power: { label: 'Power', unit: 'kW', decimals: 1, basis: true },
-  torque: { label: 'Torque', unit: 'N·m', decimals: 0, basis: true, limit: (l) => l.designTorqueNm },
-  boost: { label: 'Boost', unit: 'bar', decimals: 2, basis: false, get: (p) => p.boostBar, limit: (l) => l.turboMaxBoostBar },
-  egt: { label: 'EGT', unit: '°C', decimals: 0, basis: false, get: (p) => p.egtC, limit: (l) => l.egtLimitC },
+const CHANNELS: Record<DynoChannel, { label: string; unit: string; q?: Quantity; decimals: number; basis: boolean; get?: (p: DynoPoint) => number; limit?: (l: Limits) => number }> = {
+  power: { label: 'Power', unit: 'kW', q: 'power', decimals: 1, basis: true },
+  torque: { label: 'Torque', unit: 'N·m', q: 'torque', decimals: 0, basis: true, limit: (l) => l.designTorqueNm },
+  boost: { label: 'Boost', unit: 'bar', q: 'pressure', decimals: 2, basis: false, get: (p) => p.boostBar, limit: (l) => l.turboMaxBoostBar },
+  egt: { label: 'EGT', unit: '°C', q: 'temperature', decimals: 0, basis: false, get: (p) => p.egtC, limit: (l) => l.egtLimitC },
   smoke: { label: 'Smoke', unit: '%', decimals: 0, basis: false, get: (p) => p.smokePct },
   lambda: { label: 'Lambda', unit: 'λ', decimals: 2, basis: false, get: (p) => (Number.isFinite(p.lambda) ? Math.min(p.lambda, 4) : 4) },
 };
@@ -79,12 +81,22 @@ export function DynoChart({
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(700);
   const [channel, setChannel] = useState<DynoChannel>('power');
   const [hoverRpm, setHoverRpm] = useState<number | null>(null);
-  const ch = CHANNELS[channel];
+  const { u } = useTorqueLab();
+  const base = CHANNELS[channel];
+  // Everything below works in the display unit.
+  const show = (v: number) => (base.q ? u.convert(base.q, v) : v);
+  const ch = {
+    ...base,
+    unit: base.q ? u.label(base.q) : base.unit,
+    decimals: base.q ? u.decimals(base.q, base.decimals) : base.decimals,
+    get: base.get && ((p: DynoPoint) => show(base.get!(p))),
+    limit: base.limit && ((l: Limits) => show(base.limit!(l))),
+  };
   const focus = runs.find((r) => r.key === focusKey) ?? runs[runs.length - 1] ?? null;
 
   // Lines to draw: per run on the chosen basis, or all three figures for the focus run.
   type Line = { id: string; run: ChartRun; dash?: string; width: number; get: (p: DynoPoint) => number; label: string };
-  const valueOf = (b: PowerBasis) => (p: DynoPoint) => (channel === 'power' ? p[b].powerKw : p[b].torqueNm);
+  const valueOf = (b: PowerBasis) => (p: DynoPoint) => show(channel === 'power' ? p[b].powerKw : p[b].torqueNm);
   const lines: Line[] = [];
   for (const run of runs) {
     if (ch.basis && allFigures && run === focus) {

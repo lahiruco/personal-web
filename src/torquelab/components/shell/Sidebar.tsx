@@ -13,7 +13,7 @@ import { Logo } from './Logo';
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const active = moduleForPath(pathname);
-  const { engine } = useTorqueLab();
+  const { engine, u } = useTorqueLab();
   const d = deriveEngineFigures(engine);
 
   return (
@@ -28,7 +28,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div className="px-4 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-tl-dim">Modules</div>
         <ul>
           {NAV_MODULES.map((m) => {
-            const isActive = m.id === active.id;
+            const isActive = m.id === active?.id;
             const Icon = m.icon;
             return (
               <li key={m.id}>
@@ -53,11 +53,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   </span>
                   <Icon size={16} className={cn(isActive ? 'text-tl-cyan' : 'text-tl-dim group-hover:text-tl-steel')} />
                   <span className="flex-1 truncate font-medium">{m.label}</span>
-                  {m.status === 'planned' && (
-                    <span className="tl-num text-[10px] font-semibold tracking-wider text-tl-dim" title={`Scheduled for milestone ${m.milestone}`}>
-                      M{m.milestone}
-                    </span>
-                  )}
                 </Link>
               </li>
             );
@@ -77,7 +72,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </div>
           <div className="tl-num mt-1 text-base font-semibold text-tl-fg">{engine.code}</div>
           <div className="tl-num text-xs text-tl-muted">
-            {fmt(d.displacementL, 1)} L · I{engine.geometry.cylinders} · {fmt(engine.rated.powerKw)} kW · {fmt(engine.rated.torqueNm)} N·m
+            {fmt(d.displacementL, 1)} L · I{engine.geometry.cylinders} · {u.format('power', engine.rated.powerKw)} · {u.format('torque', engine.rated.torqueNm)}
           </div>
         </Link>
         <p className="mt-3 text-[10.5px] leading-relaxed text-tl-dim">

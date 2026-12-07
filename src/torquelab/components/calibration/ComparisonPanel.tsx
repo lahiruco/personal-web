@@ -9,6 +9,8 @@ import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Panel, SimulatedTag } from '@/torquelab/components/ui';
 import { ComparisonChart } from './ComparisonChart';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
+import type { Quantity, Units } from '@/torquelab/lib/units';
 
 const TONE: Record<FindingTone, { icon: typeof Info; cls: string; label: string }> = {
   gain: { icon: TrendingUp, cls: 'border-tl-green/35 text-tl-green', label: 'Gain' },
@@ -23,13 +25,38 @@ const ORDER: FindingTone[] = ['gain', 'loss', 'blocked', 'nochange', 'risk', 'in
 
 const PEDALS = [25, 50, 75, 100];
 const AMBIENTS = [
-  { label: 'Standard · 25 °C · sea level', env: STANDARD_ENVIRONMENT },
-  { label: 'Hot day · 40 °C · sea level', env: { ambientC: 40, ambientPressureBar: 1.01325 } },
-  { label: 'Cold day · 0 °C · sea level', env: { ambientC: 0, ambientPressureBar: 1.01325 } },
-  { label: 'Altitude · 20 °C · 1,500 m', env: { ambientC: 20, ambientPressureBar: 0.845 } },
+  { name: 'Standard', place: 'sea level', env: STANDARD_ENVIRONMENT },
+  { name: 'Hot day', place: 'sea level', env: { ambientC: 40, ambientPressureBar: 1.01325 } },
+  { name: 'Cold day', place: 'sea level', env: { ambientC: 0, ambientPressureBar: 1.01325 } },
+  { name: 'Altitude', place: '1,500 m', env: { ambientC: 20, ambientPressureBar: 0.845 } },
 ];
+const ambientText = (a: (typeof AMBIENTS)[number], u: Units) => `${a.name} · ${u.format('temperature', a.env.ambientC)} · ${a.place}`;
 
-function Delta({ label, stock, mod, unit, decimals = 0, invert = false, refLabel }: { label: string; stock: number; mod: number; unit: string; decimals?: number; invert?: boolean; refLabel: string }) {
+function Delta({
+  label,
+  q,
+  stock: stockM,
+  mod: modM,
+  unit: unitM = '',
+  decimals: decM = 0,
+  invert = false,
+  refLabel,
+}: {
+  label: string;
+  /** Convert to the display unit; without it the values are shown as given */
+  q?: Quantity;
+  stock: number;
+  mod: number;
+  unit?: string;
+  decimals?: number;
+  invert?: boolean;
+  refLabel: string;
+}) {
+  const { u } = useTorqueLab();
+  const stock = q ? u.convert(q, stockM) : stockM;
+  const mod = q ? u.convert(q, modM) : modM;
+  const unit = q ? u.label(q) : unitM;
+  const decimals = q ? u.decimals(q, decM) : decM;
   const d = mod - stock;
   const rel = stock !== 0 ? (d / Math.abs(stock)) * 100 : 0;
   const small = Math.abs(rel) < 0.5;
@@ -89,6 +116,7 @@ export function ComparisonPanel({
   pending: boolean;
   hasEdits: boolean;
 }) {
+  const { u } = useTorqueLab();
   const c = engineConstants(engine, conditions.environment);
   const envIdx = AMBIENTS.findIndex(
     (a) => a.env.ambientC === conditions.environment.ambientC && Math.abs(a.env.ambientPressureBar - conditions.environment.ambientPressureBar) < 1e-6,
@@ -133,8 +161,8 @@ export function ComparisonPanel({
             className="mt-1.5 h-[34px] max-w-full border border-tl-line2 bg-tl-panel px-2 text-[13px] text-tl-fg outline-none"
           >
             {AMBIENTS.map((a, i) => (
-              <option key={a.label} value={i}>
-                {a.label}
+              <option key={a.name} value={i}>
+                {ambientText(a, u)}
               </option>
             ))}
           </select>
@@ -142,7 +170,8 @@ export function ComparisonPanel({
         <p className="min-w-[220px] flex-1 text-[11.5px] leading-relaxed text-tl-dim">
           Both calibrations run on the same virtual dyno: {fmt(conditions.rpms[0])}–{fmt(conditions.rpms[conditions.rpms.length - 1])} rpm in{' '}
           {conditions.rpms.length > 1 ? fmt(conditions.rpms[1] - conditions.rpms[0]) : '—'} rpm steps, {conditions.pedalPct} % pedal, warm engine,{' '}
-          {fmt(conditions.environment.ambientC)} °C and {fmt(conditions.environment.ambientPressureBar * 1000)} mbar, {result?.cmp.conditions.settleS ?? 6} s to settle at
+          {u.format('temperature', conditions.environment.ambientC)} and{' '}
+          {u.system === 'metric' ? `${fmt(conditions.environment.ambientPressureBar * 1000)} mbar` : u.format('pressure', conditions.environment.ambientPressureBar, 3)}, {result?.cmp.conditions.settleS ?? 6} s to settle at
           each speed. The calibration is the only difference.
         </p>
       </div>
@@ -152,9 +181,9 @@ export function ComparisonPanel({
       ) : (
         <div className={cn('transition-opacity', pending && 'opacity-60')}>
           <div className="mt-4 grid grid-cols-2 gap-px border border-tl-line bg-tl-line md:grid-cols-3 xl:grid-cols-5">
-            <Delta refLabel={labels[0].toLowerCase()} label="Peak torque" stock={result.cmp.stock.peakTorqueNm} mod={result.cmp.modified.peakTorqueNm} unit="N·m" />
-            <Delta refLabel={labels[0].toLowerCase()} label="Peak power" stock={result.cmp.stock.peakPowerKw} mod={result.cmp.modified.peakPowerKw} unit="kW" decimals={1} />
-            <Delta refLabel={labels[0].toLowerCase()} label="Max EGT" stock={result.cmp.stock.maxEgtC} mod={result.cmp.modified.maxEgtC} unit="°C" invert />
+            <Delta refLabel={labels[0].toLowerCase()} label="Peak torque" q="torque" stock={result.cmp.stock.peakTorqueNm} mod={result.cmp.modified.peakTorqueNm} />
+            <Delta refLabel={labels[0].toLowerCase()} label="Peak power" q="power" stock={result.cmp.stock.peakPowerKw} mod={result.cmp.modified.peakPowerKw} decimals={1} />
+            <Delta refLabel={labels[0].toLowerCase()} label="Max EGT" q="temperature" stock={result.cmp.stock.maxEgtC} mod={result.cmp.modified.maxEgtC} invert />
             <Delta refLabel={labels[0].toLowerCase()} label="Max smoke" stock={result.cmp.stock.maxSmokePct} mod={result.cmp.modified.maxSmokePct} unit="%" invert />
             <Delta
               refLabel={labels[0].toLowerCase()}

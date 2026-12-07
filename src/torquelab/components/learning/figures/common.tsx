@@ -131,20 +131,20 @@ export function LineChart({
       {yTicks.map((t) => (
         <g key={`y${t}`}>
           <line x1={P.l} x2={W - P.r} y1={sy(t)} y2={sy(t)} stroke="#222831" />
-          <text x={P.l - 6} y={sy(t) + 3} textAnchor="end" fontSize="10" fill="#5a6371">
+          <text x={P.l - 6} y={sy(t) + 3} textAnchor="end" fontSize="10" fill="#808997">
             {fmt(t, Math.abs(t) < 10 && t % 1 ? 1 : 0)}
           </text>
         </g>
       ))}
       {xTicks.map((t) => (
-        <text key={`x${t}`} x={sx(t)} y={H - P.b + 13} textAnchor="middle" fontSize="10" fill="#5a6371">
+        <text key={`x${t}`} x={sx(t)} y={H - P.b + 13} textAnchor="middle" fontSize="10" fill="#808997">
           {fmt(t, Math.abs(t) < 10 && t % 1 ? 1 : 0)}
         </text>
       ))}
-      <text x={P.l + pw / 2} y={H - 3} textAnchor="middle" fontSize="10" fill="#5a6371">
+      <text x={P.l + pw / 2} y={H - 3} textAnchor="middle" fontSize="10" fill="#808997">
         {xLabel}
       </text>
-      <text x={4} y={P.t - 3} fontSize="10" fill="#5a6371">
+      <text x={4} y={P.t - 3} fontSize="10" fill="#808997">
         {yLabel}
       </text>
       {vlines.filter((v) => inX(v.x)).map((v, i) => (

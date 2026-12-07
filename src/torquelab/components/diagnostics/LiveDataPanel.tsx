@@ -8,6 +8,12 @@ import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Panel, Tag } from '@/torquelab/components/ui';
 import { Toggle } from '@/torquelab/components/dyno/fields';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
+import type { Quantity } from '@/torquelab/lib/units';
+import type { SensorId } from '@/torquelab/engine/diagnostics';
+
+/** Sensors whose readings follow the display units (the rest are %, g/s or rpm). */
+const SENSOR_QUANTITY: Partial<Record<SensorId, Quantity>> = { map: 'pressure', rail: 'pressure', iat: 'temperature', ect: 'temperature', egt: 'temperature' };
 
 /**
  * What a scan tool's live-data screen shows: each sensor as the ECU reads it,
@@ -29,6 +35,7 @@ export function LiveDataPanel({
   /** A mystery fault is unsolved: no peeking */
   truthLocked: boolean;
 }) {
+  const { u } = useTorqueLab();
   const specs = sensorSpecs(c);
   const truth = mode === 'advanced' && showTrue && !truthLocked;
   return (
@@ -63,10 +70,12 @@ export function LiveDataPanel({
             {SENSOR_IDS.map((id) => {
               const r = s.sensors?.[id];
               const info = SENSOR_INFO[id];
-              const unit = id === 'map' ? 'bar boost' : specs[id].unit;
               // Show boost (gauge) rather than absolute pressure — easier to read.
               const shown = (v: number) => (id === 'map' ? v - c.ambientBar : v);
-              const dec = info.decimals;
+              const q = SENSOR_QUANTITY[id];
+              const unit = q ? `${u.label(q)}${id === 'map' ? ' boost' : ''}` : specs[id].unit;
+              const dec = q ? u.decimals(q, info.decimals) : info.decimals;
+              const display = (v: number) => fmt(q ? u.convert(q, shown(v)) : shown(v), dec);
               const off = truth && r && Math.abs(shown(r.value) - shown(r.trueValue)) > Math.max(0.02 * (specs[id].max - specs[id].min), 10 ** -dec);
               return (
                 <tr key={id} title={info.explain}>
@@ -76,7 +85,7 @@ export function LiveDataPanel({
                   <td className="tl-num whitespace-nowrap px-2 py-1.5 text-right">
                     {r ? (
                       <>
-                        <span className={cn(r.substituted ? 'text-tl-amber' : off ? 'text-tl-red' : 'text-tl-fg')}>{fmt(shown(r.value), dec)}</span>
+                        <span className={cn(r.substituted ? 'text-tl-amber' : off ? 'text-tl-red' : 'text-tl-fg')}>{display(r.value)}</span>
                         <span className="ml-1 text-[10.5px] text-tl-dim">{unit}</span>
                       </>
                     ) : (
@@ -84,7 +93,7 @@ export function LiveDataPanel({
                     )}
                   </td>
                   {truth && (
-                    <td className="tl-num whitespace-nowrap px-2 py-1.5 text-right text-tl-muted">{r ? fmt(shown(r.trueValue), dec) : '—'}</td>
+                    <td className="tl-num whitespace-nowrap px-2 py-1.5 text-right text-tl-muted">{r ? display(r.trueValue) : '—'}</td>
                   )}
                   <td className={cn('tl-num whitespace-nowrap px-2 py-1.5 text-right', r && r.circuit !== 'ok' ? 'text-tl-red' : 'text-tl-muted')}>
                     {r ? `${fmt(r.volts, 2)} V` : '—'}

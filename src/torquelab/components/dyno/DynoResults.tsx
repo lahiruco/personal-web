@@ -9,6 +9,7 @@ import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Panel, SimulatedTag, Tag } from '@/torquelab/components/ui';
 import { LIMITER_COLOR } from './DynoChart';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 
 const BASES: PowerBasis[] = ['rawEngine', 'correctedEngine', 'wheel'];
 
@@ -25,6 +26,7 @@ const BASIS_HINT = {
 } as const;
 
 export function DynoResults({ name, run, mode, basis }: { name: string; run: DynoRunResult; mode: OperatingMode; basis: PowerBasis }) {
+  const { u } = useTorqueLab();
   const adv = mode === 'advanced';
   const s = run.summary;
   const peak = run.points.reduce((a, b) => (b.rawEngine.powerKw > a.rawEngine.powerKw ? b : a), run.points[0]);
@@ -37,7 +39,7 @@ export function DynoResults({ name, run, mode, basis }: { name: string; run: Dyn
         <div className="min-w-0">
           <div className="truncate text-[14px] font-semibold text-tl-fg">{name}</div>
           <div className="text-[11.5px] text-tl-muted">
-            {run.calibration.name} · {TEST_TYPE_INFO[run.config.testType].label} · {ambientLabel(run.config.ambient)} · pedal {run.config.pedalPct}%
+            {run.calibration.name} · {TEST_TYPE_INFO[run.config.testType].label} · {ambientLabel(run.config.ambient, u)} · pedal {run.config.pedalPct}%
             {run.config.noise.enabled && ` · noise ±${run.config.noise.torquePct}%`}
           </div>
         </div>
@@ -64,12 +66,12 @@ export function DynoResults({ name, run, mode, basis }: { name: string; run: Dyn
                 </Tag>
               </div>
               <div className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="tl-num text-2xl font-semibold text-tl-fg">{fmt(f.peakPowerKw, 1)}</span>
-                <span className="text-xs text-tl-muted">kW</span>
+                <span className="tl-num text-2xl font-semibold text-tl-fg">{u.value('power', f.peakPowerKw, 1)}</span>
+                <span className="text-xs text-tl-muted">{u.label('power')}</span>
                 <span className="tl-num text-[11px] text-tl-dim">@ {fmt(f.peakPowerRpm)}</span>
               </div>
               <div className="tl-num mt-0.5 text-[12px] text-tl-muted">
-                {fmt(f.peakTorqueNm)} N·m @ {fmt(f.peakTorqueRpm)}
+                {u.format('torque', f.peakTorqueNm)} @ {fmt(f.peakTorqueRpm)}
               </div>
               <p className="mt-1.5 text-[11px] leading-snug text-tl-dim">{BASIS_INFO[b].short}</p>
             </div>
@@ -84,7 +86,7 @@ export function DynoResults({ name, run, mode, basis }: { name: string; run: Dyn
         </div>
         <div>
           <dt className="text-tl-dim">Mean power</dt>
-          <dd className="tl-num text-tl-fg">{fmt(s[basis].meanPowerKw, 1)} kW</dd>
+          <dd className="tl-num text-tl-fg">{u.format('power', s[basis].meanPowerKw, 1)}</dd>
         </div>
         <div>
           <dt className="text-tl-dim">Correction factor</dt>
@@ -96,7 +98,7 @@ export function DynoResults({ name, run, mode, basis }: { name: string; run: Dyn
         <div>
           <dt className="text-tl-dim">Max EGT · smoke</dt>
           <dd className="tl-num text-tl-fg">
-            {fmt(s.maxEgtC)} °C · {fmt(s.maxSmokePct)}%
+            {u.format('temperature', s.maxEgtC)} · {fmt(s.maxSmokePct)}%
           </dd>
         </div>
       </dl>
@@ -116,11 +118,11 @@ export function DynoResults({ name, run, mode, basis }: { name: string; run: Dyn
               { k: 'Drivetrain loss', v: peak.drivetrainLossKw, c: 'bg-tl-amber/70' },
               { k: 'Rotating parts', v: peak.inertiaPowerKw, c: 'bg-tl-steel/60' },
             ].map((x) => (
-              <div key={x.k} className={cn('h-full', x.c)} style={{ width: `${(Math.max(0, x.v) / Math.max(1e-6, peak.rawEngine.powerKw)) * 100}%` }} title={`${x.k}: ${fmt(x.v, 1)} kW`} />
+              <div key={x.k} className={cn('h-full', x.c)} style={{ width: `${(Math.max(0, x.v) / Math.max(1e-6, peak.rawEngine.powerKw)) * 100}%` }} title={`${x.k}: ${u.format('power', x.v, 1)}`} />
             ))}
           </div>
           <p className="tl-num mt-1.5 text-[11.5px] text-tl-muted">
-            Engine {fmt(peak.rawEngine.powerKw, 1)} kW = wheel {fmt(peak.wheel.powerKw, 1)} + drivetrain loss {fmt(peak.drivetrainLossKw, 1)} + accelerating rotating parts {fmt(peak.inertiaPowerKw, 1)} kW
+            Engine {u.format('power', peak.rawEngine.powerKw, 1)} = wheel {u.value('power', peak.wheel.powerKw, 1)} + drivetrain loss {u.value('power', peak.drivetrainLossKw, 1)} + accelerating rotating parts {u.format('power', peak.inertiaPowerKw, 1)}
             {run.config.testType === 'ramp' && ` (engine accelerating at ${fmt(peak.accelRpmS)} rpm/s)`}
           </p>
         </div>

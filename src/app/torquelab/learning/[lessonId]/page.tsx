@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { tlMetadata } from '@/torquelab/lib/seo';
 import { notFound } from 'next/navigation';
 import { LESSONS, getLesson } from '@/torquelab/data/learning/lessons';
 import { LessonView } from '@/torquelab/components/learning/LessonView';
@@ -13,7 +14,8 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const lesson = getLesson((await params).lessonId);
-  return { title: lesson ? `${lesson.title} · Learning Centre` : 'Learning Centre', description: lesson?.summary };
+  if (!lesson) return { title: 'Learning Centre' };
+  return tlMetadata({ path: `learning/${lesson.id}`, title: `${lesson.title} · Learning Centre`, description: lesson.summary });
 }
 
 export default async function Page({ params }: { params: Params }) {

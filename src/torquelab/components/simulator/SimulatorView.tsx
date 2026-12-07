@@ -21,7 +21,7 @@ const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
 export function SimulatorView() {
-  const { engine, mode, calibrationsFor, setActiveCalibration } = useTorqueLab();
+  const { engine, mode, calibrationsFor, setActiveCalibration, u } = useTorqueLab();
   const { active: calibration, saved, stock } = useActiveCalibration(engine);
   const calOptions = useMemo(
     () => [{ id: null, name: stock.name }, ...calibrationsFor(engine.id).map((c) => ({ id: c.id, name: c.name }))],
@@ -51,15 +51,47 @@ export function SimulatorView() {
   const maxBoost = engine.induction.maxBoostBar;
   const rpmMax = Math.ceil((engine.limits.redlineRpm + 400) / 1000) * 1000;
   const boostMax = Math.max(2, Math.ceil(maxBoost * 1.4 * 2) / 2);
+  const imperial = u.system === 'imperial';
+  // Boost gauge scale in the display unit: 0.5 bar steps, or 5 psi steps.
+  const boostScale = imperial
+    ? { max: Math.ceil(u.convert('pressure', boostMax) / 5) * 5, step: 5, minor: 5, decimals: 1, tickDecimals: 0 }
+    : { max: boostMax, step: 0.5, minor: 5, decimals: 2, tickDecimals: 1 };
 
   const lanes = useMemo<TrendLane[]>(
     () => [
       { channel: 'rpm', label: 'Engine speed', unit: 'rpm', color: '#2ee6ff', min: 0, max: rpmMax },
-      { channel: 'torque', label: 'Torque', unit: 'N·m', color: '#e4e8ee', min: 0, max: Math.ceil((engine.rated.torqueNm * 1.4) / 100) * 100 },
-      { channel: 'boost', label: 'Boost', unit: 'bar', color: '#9aa5b6', min: 0, max: boostMax, decimals: 2, limit: maxBoost },
-      { channel: 'egt', label: 'EGT', unit: '°C', color: '#ffb020', min: 0, max: 1000, limit: engine.limits.egtLimitC },
+      {
+        channel: 'torque',
+        label: 'Torque',
+        unit: u.label('torque'),
+        color: '#e4e8ee',
+        min: 0,
+        max: Math.ceil(u.convert('torque', engine.rated.torqueNm * 1.4) / 100) * 100,
+        toDisplay: (v) => u.convert('torque', v),
+      },
+      {
+        channel: 'boost',
+        label: 'Boost',
+        unit: u.label('pressure'),
+        color: '#9aa5b6',
+        min: 0,
+        max: boostScale.max,
+        decimals: boostScale.decimals,
+        limit: u.convert('pressure', maxBoost),
+        toDisplay: (v) => u.convert('pressure', v),
+      },
+      {
+        channel: 'egt',
+        label: 'EGT',
+        unit: u.label('temperature'),
+        color: '#ffb020',
+        min: 0,
+        max: imperial ? 1800 : 1000,
+        limit: u.convert('temperature', engine.limits.egtLimitC),
+        toDisplay: (v) => u.convert('temperature', v),
+      },
     ],
-    [rpmMax, boostMax, maxBoost, engine.rated.torqueNm, engine.limits.egtLimitC],
+    [rpmMax, boostScale.max, boostScale.decimals, maxBoost, engine.rated.torqueNm, engine.limits.egtLimitC, u, imperial],
   );
 
   const egtTone: Tone = out.egtC > engine.limits.egtLimitC ? 'red' : out.egtC > engine.limits.egtLimitC - 40 ? 'amber' : 'default';
@@ -124,31 +156,50 @@ export function SimulatorView() {
                 />
                 <ArcGauge
                   label="Boost"
-                  unit="bar"
-                  value={out.boostBar}
+                  unit={u.label('pressure')}
+                  value={u.convert('pressure', out.boostBar)}
                   min={0}
-                  max={boostMax}
-                  majorStep={0.5}
-                  minorPerMajor={5}
-                  redFrom={maxBoost * 1.05}
-                  decimals={2}
-                  tickDecimals={1}
+                  max={boostScale.max}
+                  majorStep={boostScale.step}
+                  minorPerMajor={boostScale.minor}
+                  redFrom={u.convert('pressure', maxBoost * 1.05)}
+                  decimals={boostScale.decimals}
+                  tickDecimals={boostScale.tickDecimals}
                   alert={out.limiters.overboost}
-                  sub={`Target ${fmt(out.op.boostTargetBar, 2)} bar`}
+                  sub={`Target ${u.format('pressure', out.op.boostTargetBar, 2)}`}
                 />
               </div>
               <div className="grid grid-cols-2 gap-px bg-tl-line sm:grid-cols-3 md:grid-cols-2 2xl:grid-cols-3 [&>*]:bg-tl-panel [&>*]:p-4">
-                <Readout label="Torque" hint={H.torque} value={fmt(out.torqueNm)} unit="N·m" tone="cyan" sub={`Limit ${fmt(out.op.torqueLimitNm)}`} />
-                <Readout label="Power" hint={H.power} value={fmt(Math.max(0, out.powerKw), 1)} unit="kW" sub={`${fmt(Math.max(0, kwToHp(out.powerKw)))} hp`} />
-                <Readout label="Fuel" hint={H.fuel} value={fmt(out.fuelLph, 1)} unit="L/h" sub={`${fmt(out.fuelMg, 1)} mg/stroke`} />
-                <Readout label="EGT" hint={H.egt} value={fmt(out.egtC)} unit="°C" tone={egtTone} sub={`Limit ${fmt(engine.limits.egtLimitC)} °C`} />
-                <Readout label="Coolant" hint={H.coolant} value={fmt(out.coolantC)} unit="°C" tone={coolTone} sub={out.coolantC < 60 ? 'Cold — idle raised' : 'Thermostat 88 °C'} />
+                <Readout label="Torque" hint={H.torque} value={u.value('torque', out.torqueNm)} unit={u.label('torque')} tone="cyan" sub={`Limit ${u.value('torque', out.op.torqueLimitNm)}`} />
+                <Readout
+                  label="Power"
+                  hint={H.power}
+                  value={u.value('power', Math.max(0, out.powerKw), 1)}
+                  unit={u.label('power')}
+                  sub={imperial ? `${fmt(Math.max(0, out.powerKw), 1)} kW` : `${fmt(Math.max(0, kwToHp(out.powerKw)))} hp`}
+                />
+                <Readout label="Fuel" hint={H.fuel} value={u.value('fuelRate', out.fuelLph, 1)} unit={u.label('fuelRate')} sub={`${fmt(out.fuelMg, 1)} mg/stroke`} />
+                <Readout label="EGT" hint={H.egt} value={u.value('temperature', out.egtC)} unit={u.label('temperature')} tone={egtTone} sub={`Limit ${u.format('temperature', engine.limits.egtLimitC)}`} />
+                <Readout
+                  label="Coolant"
+                  hint={H.coolant}
+                  value={u.value('temperature', out.coolantC)}
+                  unit={u.label('temperature')}
+                  tone={coolTone}
+                  sub={out.coolantC < 60 ? 'Cold — idle raised' : `Thermostat ${u.format('temperature', 88)}`}
+                />
                 <Readout label="AFR" hint={H.afr} value={afrStr} unit=": 1" tone={afrTone} sub={`λ ${lamStr}`} />
                 {advanced && (
                   <>
                     <Readout label="BSFC" hint={H.bsfc} value={out.bsfc ? fmt(out.bsfc) : '—'} unit="g/kWh" sub="Lower is better" />
                     <Readout label="Smoke" hint={H.smoke} value={fmt(out.smokePct)} unit="%" tone={out.smokePct > 20 ? 'amber' : 'default'} sub="Opacity estimate" />
-                    <Readout label="Rail" hint="Common-rail fuel pressure — actual vs map target." value={fmt(out.railBar)} unit="bar" sub={`Target ${fmt(out.op.railTargetBar)}`} />
+                    <Readout
+                      label="Rail"
+                      hint="Common-rail fuel pressure — actual vs map target."
+                      value={u.value('pressure', out.railBar)}
+                      unit={u.label('pressure')}
+                      sub={`Target ${u.value('pressure', out.op.railTargetBar)}`}
+                    />
                   </>
                 )}
               </div>

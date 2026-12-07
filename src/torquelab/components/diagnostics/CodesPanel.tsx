@@ -8,6 +8,7 @@ import { CODE_INFO, REACTION_LABEL, STATUS_INFO } from '@/torquelab/data/diagnos
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, Panel, Tag } from '@/torquelab/components/ui';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 
 const STATUS_TONE = { pending: 'amber', confirmed: 'red', history: 'muted' } as const;
 const STATUS_ORDER = { confirmed: 0, pending: 1, history: 2 } as const;
@@ -98,15 +99,16 @@ export function CodesPanel({ codes, mode, onClear }: { codes: DtcRecord[]; mode:
 }
 
 function FreezeFrameGrid({ f }: { f: FreezeFrame }) {
+  const { u } = useTorqueLab();
   const cells: [string, string][] = [
     ['Engine speed', `${fmt(f.rpm)} rpm`],
     ['Load', `${fmt(f.loadPct)} %`],
     ['Pedal', `${fmt(f.pedalPct)} %`],
-    ['Coolant', `${fmt(f.coolantC)} °C`],
-    ['Boost', `${fmt(f.boostBar, 2)} bar`],
-    ['Rail', `${fmt(f.railBar)} bar`],
-    ['Intake air', `${fmt(f.iatC)} °C`],
-    ['Exhaust', `${fmt(f.egtC)} °C`],
+    ['Coolant', u.format('temperature', f.coolantC)],
+    ['Boost', u.format('pressure', f.boostBar, 2)],
+    ['Rail', u.format('pressure', f.railBar)],
+    ['Intake air', u.format('temperature', f.iatC)],
+    ['Exhaust', u.format('temperature', f.egtC)],
   ];
   return (
     <div>

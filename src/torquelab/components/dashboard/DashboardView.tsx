@@ -17,11 +17,12 @@ import { DynoCard } from './DynoCard';
 import { DiagnosticsCard } from './DiagnosticsCard';
 import { LearningCard } from './LearningCard';
 import { RecentProjectsCard } from './RecentProjectsCard';
+import { StartHereCard } from './StartHereCard';
 
 const TAGLINE = ['Understand', 'Calibrate', 'Simulate', 'Optimise'];
 
 export function DashboardView() {
-  const { mode, setMode, engine, isModified } = useTorqueLab();
+  const { mode, setMode, engine, isModified, u } = useTorqueLab();
   const d = deriveEngineFigures(engine);
   const checks = checkEngineSpec(engine);
   const worst = worstSeverity(checks);
@@ -93,6 +94,8 @@ export function DashboardView() {
         </Panel>
       </div>
 
+      <StartHereCard />
+
       {/* ── Engine figures strip ────────────────────────────────── */}
       <section className="border border-tl-line bg-tl-panel/90">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tl-line px-4 py-2.5">
@@ -108,10 +111,15 @@ export function DashboardView() {
         </div>
         <div className="grid grid-cols-2 gap-px bg-tl-line md:grid-cols-3 xl:grid-cols-6 [&>*]:bg-tl-panel [&>*]:p-4">
           <Readout label="Displacement" value={fmt(d.displacementCc)} unit="cc" sub={`${fmt(engine.geometry.boreMm, 1)} × ${fmt(engine.geometry.strokeMm, 1)} mm`} />
-          <Readout label="Rated power" value={fmt(engine.rated.powerKw)} unit="kW" sub={`${fmt(d.powerHp)} hp @ ${fmt(engine.rated.powerRpm)} rpm`} />
-          <Readout label="Peak torque" value={fmt(engine.rated.torqueNm)} unit="N·m" tone="cyan" sub={`${fmt(engine.rated.torqueRpmFrom)}–${fmt(engine.rated.torqueRpmTo)} rpm`} />
-          <Readout label="Max boost" value={fmt(engine.induction.maxBoostBar, 2)} unit="bar" sub={LABELS.turbo[engine.induction.turbo]} />
-          <Readout label="Rail pressure" value={fmt(engine.fuelSystem.maxRailPressureBar)} unit="bar" sub={LABELS.injection[engine.fuelSystem.injection]} />
+          <Readout
+            label="Rated power"
+            value={u.value('power', engine.rated.powerKw)}
+            unit={u.label('power')}
+            sub={`${u.system === 'imperial' ? `${fmt(engine.rated.powerKw)} kW` : `${fmt(d.powerHp)} hp`} @ ${fmt(engine.rated.powerRpm)} rpm`}
+          />
+          <Readout label="Peak torque" value={u.value('torque', engine.rated.torqueNm)} unit={u.label('torque')} tone="cyan" sub={`${fmt(engine.rated.torqueRpmFrom)}–${fmt(engine.rated.torqueRpmTo)} rpm`} />
+          <Readout label="Max boost" value={u.value('pressure', engine.induction.maxBoostBar, 2)} unit={u.label('pressure')} sub={LABELS.turbo[engine.induction.turbo]} />
+          <Readout label="Rail pressure" value={u.value('pressure', engine.fuelSystem.maxRailPressureBar)} unit={u.label('pressure')} sub={LABELS.injection[engine.fuelSystem.injection]} />
           <Readout label="Redline" value={fmt(engine.limits.redlineRpm)} unit="rpm" sub={`Idle ${fmt(engine.limits.idleRpm)} rpm`} />
         </div>
       </section>
@@ -200,20 +208,17 @@ export function DashboardView() {
 
         <RecentProjectsCard />
 
-        <Panel title="Module status" code="SYS" bodyClassName="p-0">
+        <Panel title="Modules" code="SYS" bodyClassName="p-0">
           <ul className="divide-y divide-tl-line">
             {NAV_MODULES.filter((m) => m.id !== 'dashboard').map((m) => (
               <li key={m.id}>
-                <Link href={m.href} className="flex items-center gap-3 px-4 py-2.5 text-[13px] transition-colors hover:bg-tl-raised">
-                  <span className="tl-num w-5 text-[11px] text-tl-dim">{m.code}</span>
-                  <span className="flex-1 text-tl-fg">{m.label}</span>
-                  {m.status === 'live' ? (
-                    <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-green">
-                      <span className="tl-pulse h-1.5 w-1.5 rounded-full bg-tl-green" /> Online
-                    </span>
-                  ) : (
-                    <span className="tl-num text-[11px] font-semibold tracking-[0.1em] text-tl-dim">MILESTONE {m.milestone}</span>
-                  )}
+                <Link href={m.href} className="group flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-tl-raised">
+                  <span className="tl-num mt-px w-5 text-[11px] text-tl-dim">{m.code}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] text-tl-fg">{m.label}</span>
+                    <span className="block truncate text-[11.5px] text-tl-dim">{m.summary}</span>
+                  </span>
+                  <ArrowRight size={13} className="mt-1 shrink-0 text-tl-dim transition-colors group-hover:text-tl-cyan" />
                 </Link>
               </li>
             ))}

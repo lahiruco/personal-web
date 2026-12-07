@@ -7,6 +7,8 @@ import { SCOPE_LEN, SCOPE_SECONDS, type ScopeBuffer, type ScopeChannel } from '@
 import { fmt } from '@/torquelab/lib/format';
 import { Panel } from '@/torquelab/components/ui';
 import { Segmented } from '@/torquelab/components/dyno/fields';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
+import type { Quantity } from '@/torquelab/lib/units';
 
 type Group = 'boost' | 'rail' | 'coolant' | 'air' | 'speed';
 
@@ -19,10 +21,11 @@ interface Series {
   truth?: boolean;
 }
 
-const GROUPS: Record<Group, { label: string; unit: string; decimals: number; series: Series[]; range: (c: EngineConstants) => [number, number]; note: string }> = {
+const GROUPS: Record<Group, { label: string; unit: string; q?: Quantity; decimals: number; series: Series[]; range: (c: EngineConstants) => [number, number]; note: string }> = {
   boost: {
     label: 'Boost',
     unit: 'bar',
+    q: 'pressure',
     decimals: 2,
     series: [
       { ch: 'boostTarget', label: 'Target', color: '#9aa5b6', dash: '5 4' },
@@ -35,6 +38,7 @@ const GROUPS: Record<Group, { label: string; unit: string; decimals: number; ser
   rail: {
     label: 'Rail',
     unit: 'bar',
+    q: 'pressure',
     decimals: 0,
     series: [
       { ch: 'railTarget', label: 'Target', color: '#9aa5b6', dash: '5 4' },
@@ -46,6 +50,7 @@ const GROUPS: Record<Group, { label: string; unit: string; decimals: number; ser
   coolant: {
     label: 'Coolant',
     unit: '°C',
+    q: 'temperature',
     decimals: 0,
     series: [
       { ch: 'coolantModel', label: 'ECU warm-up model', color: '#9aa5b6', dash: '5 4' },
@@ -82,8 +87,12 @@ const PAD = { l: 44, r: 8, t: 8, b: 20 };
 
 export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; version: number; c: EngineConstants; showTruth: boolean }) {
   const [group, setGroup] = useState<Group>('boost');
-  const g = GROUPS[group];
-  const [lo, hi] = g.range(c);
+  const { u } = useTorqueLab();
+  const base = GROUPS[group];
+  // Plotted in the display unit.
+  const show = (v: number) => (base.q ? u.convert(base.q, v) : v);
+  const g = { ...base, unit: base.q ? u.label(base.q) : base.unit, decimals: base.q ? u.decimals(base.q, base.decimals) : base.decimals };
+  const [lo, hi] = base.range(c).map(show) as [number, number];
   const series = g.series.filter((s) => !s.truth || showTruth);
   const n = scope.length;
   const pw = W - PAD.l - PAD.r;
@@ -101,7 +110,7 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
         pen = false;
         continue;
       }
-      p += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+      p += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(show(v)).toFixed(1)}`;
       pen = true;
     }
     return p;
@@ -122,7 +131,7 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
                     <line x1="0" y1="3" x2="16" y2="3" stroke={s.color} strokeWidth="2" strokeDasharray={s.dash} />
                   </svg>
                   {s.label}
-                  <span className="tl-num text-tl-fg">{Number.isNaN(last) ? '—' : fmt(last, g.decimals)}</span>
+                  <span className="tl-num text-tl-fg">{Number.isNaN(last) ? '—' : fmt(show(last), g.decimals)}</span>
                 </span>
               );
             })}
@@ -132,7 +141,7 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="#222831" />
-              <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="#5a6371">
+              <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="#808997">
                 {fmt(t, g.decimals > 1 ? 1 : 0)}
               </text>
             </g>
@@ -140,12 +149,12 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
           {[0, 10, 20, 30].map((s) => {
             const xx = PAD.l + (s / SCOPE_SECONDS) * pw;
             return (
-              <text key={s} x={Math.min(xx, W - PAD.r - 12)} y={H - 5} textAnchor="middle" fontSize="10" fill="#5a6371">
+              <text key={s} x={Math.min(xx, W - PAD.r - 12)} y={H - 5} textAnchor="middle" fontSize="10" fill="#808997">
                 {s === SCOPE_SECONDS ? 'now' : `−${SCOPE_SECONDS - s}s`}
               </text>
             );
           })}
-          <text x={4} y={PAD.t + 9} fontSize="10" fill="#5a6371">
+          <text x={4} y={PAD.t + 9} fontSize="10" fill="#808997">
             {g.unit}
           </text>
           {series.map((s) => (

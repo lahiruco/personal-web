@@ -30,7 +30,7 @@ export function DynoView() {
 
 function DynoBench() {
   const tl = useTorqueLab();
-  const { engine, mode } = tl;
+  const { engine, mode, u } = tl;
   const stock = useStockCalibration(engine);
   const saved = tl.calibrationsFor(engine.id);
   const runs = tl.dynoRunsFor(engine.id);
@@ -172,7 +172,7 @@ function DynoBench() {
               live && lv ? (
                 <div className="flex items-center gap-3">
                   <span className="tl-num hidden text-[11px] text-tl-cyan sm:inline">
-                    {lv.rpm !== null ? `${fmt(lv.rpm)} rpm` : '—'} · {lv.wheelKw !== null ? `${fmt(lv.wheelKw, 1)} kW wheel` : '—'} · {lv.boostBar !== null ? `${fmt(lv.boostBar, 2)} bar` : '—'} · {fmt(lv.simS, 1)} s
+                    {lv.rpm !== null ? `${fmt(lv.rpm)} rpm` : '—'} · {lv.wheelKw !== null ? `${u.format('power', lv.wheelKw, 1)} wheel` : '—'} · {lv.boostBar !== null ? u.format('pressure', lv.boostBar, 2) : '—'} · {fmt(lv.simS, 1)} s
                   </span>
                   <Tag tone="cyan">
                     <span className="tl-pulse mr-1 inline-block h-1.5 w-1.5 rounded-full bg-tl-cyan" /> Running
@@ -209,7 +209,7 @@ function DynoBench() {
 
           {live && lv && mode === 'advanced' && live.result.config.testType === 'ramp' && (
             <p className="tl-num -mt-3 text-[11.5px] text-tl-dim sm:hidden">
-              {lv.rpm !== null ? `${fmt(lv.rpm)} rpm` : '—'} · {lv.wheelKw !== null ? `${fmt(lv.wheelKw, 1)} kW` : '—'} · {fmt(lv.simS, 1)} s
+              {lv.rpm !== null ? `${fmt(lv.rpm)} rpm` : '—'} · {lv.wheelKw !== null ? u.format('power', lv.wheelKw, 1) : '—'} · {fmt(lv.simS, 1)} s
             </p>
           )}
 

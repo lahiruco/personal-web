@@ -8,6 +8,7 @@ import { explainComparison } from '../analysis/explain';
 import { fullRange, offsetCells, scaleCells } from '../calibration/mapOps';
 import { compareCalibrations, defaultTestConditions, type TestConditions } from '../simulation/compare';
 import { engine, fill1D, stock, withMaps } from './helpers';
+import { IMPERIAL } from '@/torquelab/lib/units';
 
 const s = stock();
 const iq = s.maps.injectionQuantity;
@@ -123,5 +124,17 @@ describe('why a change did or did not help', () => {
     const gain = findings.find((f) => f.tone === 'gain')!;
     expect(gain.detail).toMatch(/exhaust temperature/);
     expect(cmp.modified.maxEgtC).toBeGreaterThan(cmp.stock.maxEgtC);
+  });
+
+  it('writes its findings in the chosen display units', () => {
+    const mod = withMaps(s, { injectionQuantity: scaleCells(iq, fullLoadRow, 30), torqueLimiter: scaleCells(s.maps.torqueLimiter, fullRange(s.maps.torqueLimiter), 30) });
+    const cmp = compareCalibrations(engine, s, mod, cond());
+    const metric = explainComparison(engine, s, mod, cmp).map((f) => `${f.title} ${f.detail}`).join(' ');
+    const imperial = explainComparison(engine, s, mod, cmp, 'stock', IMPERIAL).map((f) => `${f.title} ${f.detail}`).join(' ');
+    expect(metric).toMatch(/N·m|°C|bar/);
+    expect(imperial).not.toMatch(/N·m|°C|\bbar\b/);
+    expect(imperial).toMatch(/lb·ft|°F|psi/);
+    // The module-level unit state is restored afterwards.
+    expect(explainComparison(engine, s, mod, cmp).map((f) => `${f.title} ${f.detail}`).join(' ')).toBe(metric);
   });
 });

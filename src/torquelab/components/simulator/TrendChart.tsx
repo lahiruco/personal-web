@@ -13,6 +13,8 @@ export interface TrendLane {
   decimals?: number;
   /** Optional horizontal limit line */
   limit?: number;
+  /** Converts recorded (metric) values to the lane's display unit; min, max and limit are already in it */
+  toDisplay?: (v: number) => number;
 }
 
 const LANE_H = 64;
@@ -52,6 +54,7 @@ export function TrendChart({ trend, version, lanes }: { trend: TrendBuffers; ver
 
     lanes.forEach((lane, li) => {
       const top = li * (LANE_H + GAP);
+      const show = lane.toDisplay ?? ((v: number) => v);
       const yAt = (v: number) => top + LANE_H - ((Math.min(lane.max, Math.max(lane.min, v)) - lane.min) / (lane.max - lane.min)) * LANE_H;
 
       // lane frame & grid
@@ -88,28 +91,28 @@ export function TrendChart({ trend, version, lanes }: { trend: TrendBuffers; ver
         // area
         ctx.beginPath();
         ctx.moveTo(xAt(0), top + LANE_H);
-        for (let i = 0; i < n; i++) ctx.lineTo(xAt(i), yAt(data[i]));
+        for (let i = 0; i < n; i++) ctx.lineTo(xAt(i), yAt(show(data[i])));
         ctx.lineTo(xAt(n - 1), top + LANE_H);
         ctx.closePath();
         ctx.fillStyle = lane.color + '1f';
         ctx.fill();
         // line
         ctx.beginPath();
-        for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, xAt(i), yAt(data[i]));
+        for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, xAt(i), yAt(show(data[i])));
         ctx.strokeStyle = lane.color;
         ctx.lineWidth = 1.6;
         ctx.stroke();
       }
 
       // labels
-      const latest = n ? data[n - 1] : 0;
+      const latest = n ? show(data[n - 1]) : 0;
       ctx.fillStyle = '#8b94a3';
       ctx.font = `600 10px ${ui}`;
       ctx.fillText(lane.label.toUpperCase(), 0, top + 12);
       ctx.fillStyle = lane.color;
       ctx.font = `600 20px ${tech}`;
       ctx.fillText(latest.toFixed(lane.decimals ?? 0), 0, top + 36);
-      ctx.fillStyle = '#5a6371';
+      ctx.fillStyle = '#808997';
       ctx.font = `500 10px ${ui}`;
       ctx.fillText(lane.unit, 0, top + 50);
       ctx.textAlign = 'right';
@@ -119,7 +122,7 @@ export function TrendChart({ trend, version, lanes }: { trend: TrendBuffers; ver
     });
 
     // time axis
-    ctx.fillStyle = '#5a6371';
+    ctx.fillStyle = '#808997';
     ctx.font = `500 10px ${ui}`;
     ctx.textAlign = 'center';
     for (let s = 0; s <= TREND_SECONDS; s += 5) {

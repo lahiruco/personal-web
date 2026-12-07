@@ -21,7 +21,7 @@ export function RelatedLessons({ lessonIds, links = [], note }: { lessonIds: str
   return (
     <Panel title="Learn more" code="EDU">
       {note && <p className="mb-3 text-[12.5px] text-tl-muted">{note}</p>}
-      <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3">
         {lessons.map((l) => {
           const st = lessonStatus(lp.progress, l.id);
           return (
@@ -30,7 +30,7 @@ export function RelatedLessons({ lessonIds, links = [], note }: { lessonIds: str
                 <GraduationCap size={15} className="mt-0.5 shrink-0 text-tl-cyan" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[12.5px] font-semibold text-tl-fg group-hover:text-tl-cyan">
+                    <span className="min-w-0 text-[12.5px] font-semibold text-tl-fg group-hover:text-tl-cyan">
                       Lesson {l.number} · {l.title}
                     </span>
                     {lp.hydrated && st !== 'notStarted' && <Tag tone={STATUS_TAG[st].tone}>{STATUS_TAG[st].label}</Tag>}

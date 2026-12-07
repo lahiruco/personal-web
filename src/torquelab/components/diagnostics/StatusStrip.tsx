@@ -4,9 +4,11 @@ import { AlertTriangle, Gauge } from 'lucide-react';
 import { operatingMode, type DiagnosticSession } from '@/torquelab/engine/diagnostics';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
+import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 
 /** The dashboard-cluster view: warning light, operating mode and the key numbers. */
 export function StatusStrip({ session: s, speed }: { session: DiagnosticSession; speed: number }) {
+  const { u } = useTorqueLab();
   const mode = operatingMode(s);
   const out = s.out;
   const confirmed = s.codes.filter((c) => c.status === 'confirmed').length;
@@ -34,7 +36,7 @@ export function StatusStrip({ session: s, speed }: { session: DiagnosticSession;
         <span className="tl-num">{fmt(out?.rpm ?? 0)}</span> <Unit>rpm</Unit>
       </Cell>
       <Cell label="Torque">
-        <span className="tl-num">{fmt(Math.max(0, out?.torqueNm ?? 0))}</span> <Unit>N·m</Unit>
+        <span className="tl-num">{u.value('torque', Math.max(0, out?.torqueNm ?? 0))}</span> <Unit>{u.label('torque')}</Unit>
       </Cell>
       <Cell label="Stored codes">
         <span className="tl-num">{confirmed}</span> <Unit>confirmed</Unit>

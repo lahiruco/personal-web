@@ -45,7 +45,7 @@ export function LearningView() {
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {lp.hydrated &&
               (next ? (
-                <ButtonLink href={`${TL_BASE}/learning/${next.id}`} variant="primary">
+                <ButtonLink href={`${TL_BASE}/learning/${next.id}`} variant="primary" className="!h-auto min-h-9 !shrink !whitespace-normal py-2 text-left">
                   {sum.completed + sum.inProgress === 0 ? 'Start' : 'Continue'}: {next.title} <ArrowRight size={13} />
                 </ButtonLink>
               ) : (
