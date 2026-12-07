@@ -14,6 +14,8 @@ import { useActiveCalibration } from '@/torquelab/hooks/useActiveCalibration';
 import { useFullLoadCurve } from '@/torquelab/hooks/useFullLoadCurve';
 import { FullLoadChart } from './FullLoadChart';
 import { DynoCard } from './DynoCard';
+import { DiagnosticsCard } from './DiagnosticsCard';
+import { LearningCard } from './LearningCard';
 
 const TAGLINE = ['Understand', 'Calibrate', 'Simulate', 'Optimise'];
 
@@ -190,6 +192,10 @@ export function DashboardView() {
         </Panel>
 
         <DynoCard engine={engine} />
+
+        <DiagnosticsCard engine={engine} />
+
+        <LearningCard />
 
         <Panel title="Recent projects" code="PRJ">
           <div className="flex h-full flex-col items-center justify-center py-4 text-center">

@@ -75,6 +75,7 @@ export const CONSTRAINT_INFO: Record<ConstraintId, { label: string; explain: str
   turboLag: { label: 'Turbo lag', explain: 'Boost is still building towards its target.' },
   railCapacity: { label: 'Rail pump limit', explain: 'The map asks for more rail pressure than the pump can make.' },
   timing: { label: 'Timing off optimum', explain: 'Injection timing is away from the most efficient point.' },
+  limpMode: { label: 'Limp mode', explain: 'The ECU has detected a fault and capped torque and boost to protect the engine.' },
 };
 
 export const CONSTRAINT_KIND_LABEL: Record<ConstraintKind, string> = {

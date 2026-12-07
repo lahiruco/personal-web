@@ -17,7 +17,41 @@ export interface SimInputs {
   dynoRpm: number;
   /** Resisting torque at the crankshaft in `external` mode, N·m (reported only) */
   externalLoadNm?: number;
+  /** ECU limp-mode caps (diagnostics). `null`/absent = normal operation. */
+  derate?: EcuDerate | null;
 }
+
+/** Torque and boost caps the ECU applies in limp (reduced-power) mode. */
+export interface EcuDerate {
+  torqueCapNm: number;
+  boostCapBar: number;
+}
+
+/**
+ * Simulated mechanical faults, each a severity from 0 (healthy) to 1 (severe).
+ * These change the physics; sensor faults (in diagnostics) only change what
+ * the ECU sees.
+ */
+export interface ComponentFaults {
+  /** Charge-air leak after the compressor: less boost for the same exhaust energy */
+  boostLeak: number;
+  /** Variable-geometry vanes stuck open: weak boost at low speed */
+  vgtStuckOpen: number;
+  /** Weak rail pressure regulator / pump: lower maximum rail pressure */
+  railRegulatorWeak: number;
+  /** Partly blocked injector on cylinder 1: that cylinder delivers less fuel */
+  injectorBlocked: number;
+  /** Thermostat stuck open: coolant is cooled even before it reaches temperature */
+  thermostatStuckOpen: number;
+}
+
+export const NO_FAULTS: ComponentFaults = {
+  boostLeak: 0,
+  vgtStuckOpen: 0,
+  railRegulatorWeak: 0,
+  injectorBlocked: 0,
+  thermostatStuckOpen: 0,
+};
 
 /** Everything the simulation carries from one step to the next. */
 export interface SimState {
@@ -63,7 +97,8 @@ export type ConstraintId =
   | 'turboCapacity'
   | 'turboLag'
   | 'railCapacity'
-  | 'timing';
+  | 'timing'
+  | 'limpMode';
 
 /** `ecu` = calibration-controlled limiter, `hardware` = physical part limit, `physics` = combustion / air physics */
 export type ConstraintKind = 'ecu' | 'hardware' | 'physics';

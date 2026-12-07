@@ -1,0 +1,113 @@
+'use client';
+
+import type { OperatingMode as AppMode } from '@/torquelab/types/app';
+import { SENSOR_IDS, sensorSpecs, type DiagnosticSession } from '@/torquelab/engine/diagnostics';
+import type { EngineConstants } from '@/torquelab/engine/simulation/physics';
+import { SENSOR_INFO } from '@/torquelab/data/diagnostics/explanations';
+import { fmt } from '@/torquelab/lib/format';
+import { cn } from '@/torquelab/lib/cn';
+import { Panel, Tag } from '@/torquelab/components/ui';
+import { Toggle } from '@/torquelab/components/dyno/fields';
+
+/**
+ * What a scan tool's live-data screen shows: each sensor as the ECU reads it,
+ * with the signal voltage behind it. "True value" is a simulator-only extra.
+ */
+export function LiveDataPanel({
+  session: s,
+  c,
+  mode,
+  showTrue,
+  onShowTrue,
+  truthLocked,
+}: {
+  session: DiagnosticSession;
+  c: EngineConstants;
+  mode: AppMode;
+  showTrue: boolean;
+  onShowTrue: (v: boolean) => void;
+  /** A mystery fault is unsolved: no peeking */
+  truthLocked: boolean;
+}) {
+  const specs = sensorSpecs(c);
+  const truth = mode === 'advanced' && showTrue && !truthLocked;
+  return (
+    <Panel
+      title="Live data"
+      code="PID"
+      bodyClassName="p-0"
+      actions={
+        mode === 'advanced' && (
+          <Toggle
+            label="True values"
+            checked={showTrue && !truthLocked}
+            disabled={truthLocked}
+            onChange={onShowTrue}
+            hint={truthLocked ? 'Hidden while a mystery fault is unsolved' : 'Simulator only: show what each sensor should read'}
+          />
+        )
+      }
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[440px] text-[12px]">
+          <thead>
+            <tr className="border-b border-tl-line text-left text-[10px] uppercase tracking-[0.1em] text-tl-dim">
+              <th className="px-4 py-2 font-semibold">Sensor</th>
+              <th className="px-2 py-2 text-right font-semibold">ECU reads</th>
+              {truth && <th className="px-2 py-2 text-right font-semibold">True</th>}
+              <th className="px-2 py-2 text-right font-semibold">Signal</th>
+              <th className="px-4 py-2 font-semibold">Circuit</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-tl-line">
+            {SENSOR_IDS.map((id) => {
+              const r = s.sensors?.[id];
+              const info = SENSOR_INFO[id];
+              const unit = id === 'map' ? 'bar boost' : specs[id].unit;
+              // Show boost (gauge) rather than absolute pressure — easier to read.
+              const shown = (v: number) => (id === 'map' ? v - c.ambientBar : v);
+              const dec = info.decimals;
+              const off = truth && r && Math.abs(shown(r.value) - shown(r.trueValue)) > Math.max(0.02 * (specs[id].max - specs[id].min), 10 ** -dec);
+              return (
+                <tr key={id} title={info.explain}>
+                  <td className="px-4 py-1.5">
+                    <span className="text-tl-fg">{info.label}</span>
+                  </td>
+                  <td className="tl-num whitespace-nowrap px-2 py-1.5 text-right">
+                    {r ? (
+                      <>
+                        <span className={cn(r.substituted ? 'text-tl-amber' : off ? 'text-tl-red' : 'text-tl-fg')}>{fmt(shown(r.value), dec)}</span>
+                        <span className="ml-1 text-[10.5px] text-tl-dim">{unit}</span>
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                  {truth && (
+                    <td className="tl-num whitespace-nowrap px-2 py-1.5 text-right text-tl-muted">{r ? fmt(shown(r.trueValue), dec) : '—'}</td>
+                  )}
+                  <td className={cn('tl-num whitespace-nowrap px-2 py-1.5 text-right', r && r.circuit !== 'ok' ? 'text-tl-red' : 'text-tl-muted')}>
+                    {r ? `${fmt(r.volts, 2)} V` : '—'}
+                  </td>
+                  <td className="px-4 py-1.5">
+                    {!r ? (
+                      <span className="text-tl-dim">—</span>
+                    ) : r.circuit === 'ok' ? (
+                      <span className="text-tl-dim">OK</span>
+                    ) : (
+                      <Tag tone="red">{r.circuit === 'low' ? 'Too low' : 'Too high'} · default</Tag>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="border-t border-tl-line px-4 py-2 text-[11px] text-tl-dim">
+        Healthy sensors stay between 0.5 and 4.5 V. Outside 0.25–4.75 V the ECU knows the wiring is faulty and switches to a default value (amber).
+        {truth && ' Red: the sensor disagrees with the true value.'}
+      </p>
+    </Panel>
+  );
+}

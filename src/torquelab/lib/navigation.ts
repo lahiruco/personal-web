@@ -65,12 +65,12 @@ export const NAV_MODULES: NavModule[] = [
     planned: ['Power & torque vs RPM', 'Stock vs modified overlay', 'Performance summary'],
   },
   {
-    id: 'diagnostics', label: 'Diagnostics', code: '06', href: `${TL_BASE}/diagnostics`, icon: Stethoscope, status: 'planned', milestone: 5,
+    id: 'diagnostics', label: 'Diagnostics', code: '06', href: `${TL_BASE}/diagnostics`, icon: Stethoscope, status: 'live', milestone: 5,
     summary: 'Simulated fault codes, live sensors and actuator status.',
     planned: ['Virtual DTCs', 'Sensor monitoring', 'Actuator status', 'ECU operating information'],
   },
   {
-    id: 'learning', label: 'Learning Centre', code: '07', href: `${TL_BASE}/learning`, icon: GraduationCap, status: 'planned', milestone: 5,
+    id: 'learning', label: 'Learning Centre', code: '07', href: `${TL_BASE}/learning`, icon: GraduationCap, status: 'live', milestone: 5,
     summary: 'Guided lessons on ECUs, diesel systems and calibration.',
     planned: [
       'ECU architecture',

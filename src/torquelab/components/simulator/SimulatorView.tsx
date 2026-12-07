@@ -15,6 +15,7 @@ import { LimiterPanel } from './LimiterPanel';
 import { EventLog } from './EventLog';
 import { OperatingPointPanel } from './OperatingPointPanel';
 import { LimitingFactors } from './LimitingFactors';
+import { RelatedLessons } from '@/torquelab/components/learning/RelatedLessons';
 
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
@@ -169,6 +170,12 @@ export function SimulatorView() {
           </div>
         </div>
       </div>
+
+      <RelatedLessons
+        lessonIds={['efi-fundamentals', 'turbocharging', 'injection-timing']}
+        links={[{ label: 'Diagnostics', href: '/torquelab/diagnostics', text: 'Drive the engine with faults and read the codes the ECU sets.' }]}
+        note="The readouts above — lambda, boost, timing, EGT — are explained step by step in these lessons."
+      />
 
       <p className="border-t border-tl-line pt-4 text-xs leading-relaxed text-tl-dim">
         TorqueLab uses a simplified, educational engine model. Values are internally consistent estimates for learning how
