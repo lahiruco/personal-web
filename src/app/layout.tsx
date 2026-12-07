@@ -3,6 +3,7 @@ import { Inter, Noto_Sans_Sinhala } from 'next/font/google';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import SiteChrome from '@/components/layout/SiteChrome';
 import './globals.css';
 
 const inter = Inter({
@@ -75,11 +76,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
+          <SiteChrome header={<Header />} footer={<Footer />}>
+            {children}
+          </SiteChrome>
         </ThemeProvider>
       </body>
     </html>

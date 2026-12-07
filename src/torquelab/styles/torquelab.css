@@ -1,0 +1,84 @@
+/* TorqueLab — scoped styles. Everything here lives under .tl-root so the
+   personal-site pages are unaffected. Colours mirror the `tl` Tailwind tokens. */
+
+.tl-root {
+  --border: #2d3440;      /* feeds the site's scrollbar styles */
+  --text-muted: #5a6371;
+  color-scheme: dark;
+  background: #0a0c0f;
+  color: #e4e8ee;
+}
+
+.tl-root ::selection {
+  background: rgba(46, 230, 255, 0.3);
+  color: #ffffff;
+}
+
+/* Faint engineering grid behind the workspace */
+.tl-grid-bg {
+  background-image:
+    linear-gradient(rgba(154, 165, 182, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(154, 165, 182, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+/* Numeric readouts: technical face + fixed-width digits */
+.tl-num {
+  font-family: var(--font-rajdhani), var(--font-inter), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Registration marks on panel corners */
+.tl-corners {
+  position: relative;
+}
+.tl-corners::before,
+.tl-corners::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  border-color: rgba(46, 230, 255, 0.55);
+  border-style: solid;
+}
+.tl-corners::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+.tl-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+/* Hide native number spinners — TorqueLab uses its own steppers */
+.tl-root input[type='number']::-webkit-outer-spin-button,
+.tl-root input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.tl-root input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.tl-root :focus-visible {
+  outline: 1px solid #2ee6ff;
+  outline-offset: 2px;
+}
+
+@keyframes tl-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.tl-pulse {
+  animation: tl-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-pulse { animation: none; }
+}

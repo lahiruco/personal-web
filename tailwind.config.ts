@@ -5,6 +5,7 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/torquelab/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
@@ -27,6 +28,24 @@ module.exports = {
           border:  '#e5e5e5',
           'border-dark': '#2a2a2a',
         },
+        // TorqueLab — automotive engineering palette (scoped to /torquelab)
+        tl: {
+          bg:      '#0a0c0f',
+          panel:   '#111419',
+          raised:  '#161a20',
+          hover:   '#1c2129',
+          line:    '#222831',
+          line2:   '#2d3440',
+          fg:      '#e4e8ee',
+          muted:   '#8b94a3',
+          dim:     '#5a6371',
+          steel:   '#9aa5b6',
+          cyan:    '#2ee6ff',
+          'cyan-dim': '#0e7a8a',
+          amber:   '#ffb020',
+          red:     '#ff4d4f',
+          green:   '#3ddc97',
+        },
         ink: {
           DEFAULT: '#111111',
           muted:   '#666666',
@@ -37,6 +56,7 @@ module.exports = {
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         sinhala: ['var(--font-noto-sinhala)', 'sans-serif'],
+        tech: ['var(--font-rajdhani)', 'var(--font-inter)', 'sans-serif'],
       },
       borderRadius: {
         'card': '16px',
