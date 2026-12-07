@@ -9,7 +9,7 @@ export default function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-heading">
       <div className="container hero__field">
-        <PointCloud label="A car drawn as a cloud of points, turning slowly while a sweep passes along it" />
+        <PointCloud label="A Porsche 911 GT3 RS drawn as a cloud of points, turning slowly while a sweep passes along it" />
       </div>
 
       <div className="container hero__base">
@@ -30,7 +30,7 @@ export default function Hero() {
           </div>
         </div>
         <p className="meta hero__side">
-          A car as about 18,000 points, turning once every seventy seconds. Based in Sri Lanka.
+          A 911 GT3 RS as about 20,000 points, turning once every seventy seconds. Based in Sri Lanka.
         </p>
       </div>
     </section>
