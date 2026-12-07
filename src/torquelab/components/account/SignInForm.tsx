@@ -47,7 +47,7 @@ export function SignInForm({ compact = false }: { compact?: boolean }) {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
           aria-label="Email address"
-          className="tl-input min-w-0 flex-1"
+          className={compact ? 'tl-input min-w-0 flex-1' : 'tl-input min-w-0 sm:flex-1'}
         />
         <Button type="submit" variant="primary" disabled={state.kind === 'sending' || !email.trim()}>
           <Send size={13} /> {state.kind === 'sending' ? 'Sending…' : 'Email me a link'}

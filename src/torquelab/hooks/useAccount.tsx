@@ -1,8 +1,8 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { getSupabase } from '@/torquelab/lib/supabase';
+import { loadSupabase, needsSupabaseNow, supabaseConfigured } from '@/torquelab/lib/supabase';
 
 export type AccountStatus = 'unavailable' | 'loading' | 'signedOut' | 'signedIn';
 
@@ -43,48 +43,72 @@ function takeLinkError(): string | null {
 }
 
 export function AccountProvider({ children }: { children: React.ReactNode }) {
-  const [client] = useState(() => getSupabase());
+  const [client, setClient] = useState<SupabaseClient | null>(null);
   const [status, setStatus] = useState<AccountStatus>('loading');
   const [user, setUser] = useState<AccountUser | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const unsubscribe = useRef<(() => void) | null>(null);
+
+  /** Load the client (once) and follow its sign-in state. */
+  const connect = useCallback(async (): Promise<SupabaseClient | null> => {
+    const db = await loadSupabase();
+    if (db && !unsubscribe.current) {
+      setClient(db);
+      const { data } = db.auth.onAuthStateChange((_event, session) => {
+        const u = session?.user;
+        setUser(u ? { id: u.id, email: u.email ?? '' } : null);
+        setStatus(u ? 'signedIn' : 'signedOut');
+      });
+      unsubscribe.current = () => data.subscription.unsubscribe();
+    }
+    return db;
+  }, []);
 
   useEffect(() => {
-    const db = getSupabase();
-    if (!db) {
+    if (!supabaseConfigured()) {
       setStatus('unavailable');
       return;
     }
     setLinkError(takeLinkError());
-    const { data } = db.auth.onAuthStateChange((_event, session) => {
-      const u = session?.user;
-      setUser(u ? { id: u.id, email: u.email ?? '' } : null);
-      setStatus(u ? 'signedIn' : 'signedOut');
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
+    // Nothing to restore and no link being opened: signed out, and the library stays unloaded.
+    if (!needsSupabaseNow()) setStatus('signedOut');
+    else
+      void connect().then((db) => {
+        if (!db) setStatus('signedOut');
+      });
+    return () => {
+      unsubscribe.current?.();
+      unsubscribe.current = null;
+    };
+  }, [connect]);
 
   const sendSignInLink = useCallback<AccountValue['sendSignInLink']>(
     async (email, returnPath) => {
-      const db = getSupabase();
-      if (!db) return { ok: false, error: 'Accounts aren’t available on this site.' };
+      if (!supabaseConfigured()) return { ok: false, error: 'Accounts aren’t available on this site.' };
       const address = email.trim();
       if (!EMAIL.test(address)) return { ok: false, error: 'Enter a valid email address.' };
+      const db = await connect();
+      if (!db) return { ok: false, error: 'Couldn’t load sign-in. Check your connection and try again.' };
       const path = returnPath.startsWith('/torquelab') ? returnPath : '/torquelab';
-      const { error } = await db.auth.signInWithOtp({
-        email: address,
-        options: { emailRedirectTo: `${window.location.origin}${path}`, shouldCreateUser: true },
-      });
-      if (!error) return { ok: true };
-      if (error.status === 429 || /rate limit/i.test(error.message))
-        return { ok: false, error: 'Too many sign-in emails were sent. Wait a few minutes, then try again.' };
-      return { ok: false, error: error.message || 'Couldn’t send the sign-in link.' };
+      try {
+        const { error } = await db.auth.signInWithOtp({
+          email: address,
+          options: { emailRedirectTo: `${window.location.origin}${path}`, shouldCreateUser: true },
+        });
+        if (!error) return { ok: true };
+        if (error.status === 429 || /rate limit/i.test(error.message))
+          return { ok: false, error: 'Too many sign-in emails were sent. Wait a few minutes, then try again.' };
+        return { ok: false, error: error.message || 'Couldn’t send the sign-in link.' };
+      } catch {
+        return { ok: false, error: 'Couldn’t reach the sign-in service. Check your connection and try again.' };
+      }
     },
-    [],
+    [connect],
   );
 
   const signOut = useCallback(async () => {
-    await getSupabase()?.auth.signOut();
-  }, []);
+    await client?.auth.signOut();
+  }, [client]);
 
   const value = useMemo<AccountValue>(
     () => ({ status, user, client, linkError, clearLinkError: () => setLinkError(null), sendSignInLink, signOut }),
