@@ -6,7 +6,6 @@ import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } fro
 import { ArrowRight, MessageCircle, Zap } from 'lucide-react';
 import ParticleField from '@/components/home/hero/ParticleField';
 import TypingRoles from '@/components/home/hero/TypingRoles';
-import RevGauge from '@/components/home/hero/RevGauge';
 
 const FIRST_NAME = 'Lahiru';
 const LAST_NAME = 'Kumarasinghe';
@@ -31,11 +30,9 @@ export default function Hero() {
   const smoothX = useSpring(mx, { stiffness: 120, damping: 20 });
   const smoothY = useSpring(my, { stiffness: 120, damping: 20 });
 
-  // 3D tilt for the name, opposite drift for the gauge (parallax)
+  // 3D tilt for the name
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [10, -10]);
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
-  const gaugeX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const gaugeY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = sectionRef.current;
@@ -79,9 +76,8 @@ export default function Hero() {
         <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full bg-sky-400/10 dark:bg-sky-400/5 blur-3xl" />
       </div>
 
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-8 items-center">
-        {/* Left: text */}
-        <div className="text-center lg:text-left">
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="max-w-3xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -122,7 +118,7 @@ export default function Hero() {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            className="max-w-xl mx-auto lg:mx-0 text-base sm:text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed mb-10"
+            className="max-w-xl mx-auto text-base sm:text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed mb-10"
           >
             I blend <strong className="text-ink-DEFAULT dark:text-ink-dark font-semibold">hands-on automotive expertise</strong> with
             digital product thinking — designing interfaces, building embedded systems, and crafting the brand of the modern vehicle technician.
@@ -133,7 +129,7 @@ export default function Hero() {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3"
+            className="flex flex-col sm:flex-row items-center justify-center gap-3"
           >
             <Link href="/projects" id="hero-cta-projects" className="btn-primary group">
               View Projects
@@ -150,7 +146,7 @@ export default function Hero() {
             variants={fadeUp}
             initial="hidden"
             animate="show"
-            className="mt-12 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-ink-muted dark:text-ink-muted-dark"
+            className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-ink-muted dark:text-ink-muted-dark"
           >
             {['3+ Years Automotive', 'ESP32 & Embedded', 'UI/UX Figma'].map((label) => (
               <span key={label} className="flex items-center gap-1.5">
@@ -163,16 +159,6 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right: interactive rev gauge with parallax */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          style={reduceMotion ? undefined : { x: gaugeX, y: gaugeY }}
-          className="flex justify-center"
-        >
-          <RevGauge />
-        </motion.div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Hero from '@/components/home/Hero';
+import TorqueLabSection from '@/components/home/TorqueLabSection';
 import FeaturedArticles from '@/components/home/FeaturedArticles';
 import FeaturedProjects from '@/components/home/FeaturedProjects';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
@@ -21,6 +22,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <TorqueLabSection />
       <FeaturedArticles articles={articles} />
       <FeaturedProjects projects={featuredProjects} />
       <FeaturedProducts products={products} />
