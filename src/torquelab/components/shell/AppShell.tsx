@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { TorqueLabProvider } from '@/torquelab/hooks/useTorqueLab';
+import { AccountProvider } from '@/torquelab/hooks/useAccount';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { ModeSwitch } from './ModeSwitch';
@@ -23,7 +24,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [drawer]);
 
   return (
-    <TorqueLabProvider>
+    <AccountProvider>
+      <TorqueLabProvider>
       <div className="tl-root fixed inset-0 flex font-sans antialiased">
         <aside className="hidden w-[248px] shrink-0 lg:block">
           <Sidebar />
@@ -73,6 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
-    </TorqueLabProvider>
+      </TorqueLabProvider>
+    </AccountProvider>
   );
 }

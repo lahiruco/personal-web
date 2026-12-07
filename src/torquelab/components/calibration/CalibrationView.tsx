@@ -32,6 +32,7 @@ import { useComparison } from '@/torquelab/hooks/useComparison';
 import { PageHeader, Panel, SimulatedTag, Tag } from '@/torquelab/components/ui';
 import { cn } from '@/torquelab/lib/cn';
 import { CalibrationBar } from './CalibrationBar';
+import { ProjectBar } from './ProjectBar';
 import { MapList } from './MapList';
 import { MapTable, type Cursor } from './MapTable';
 import { MapToolbar, type MapToolbarHandle } from './MapToolbar';
@@ -172,6 +173,7 @@ export function CalibrationView() {
       />
 
       <CalibrationBar engine={engine} stockMaps={stock.maps} saved={saved} editedCells={editedCells} />
+      <ProjectBar engine={engine} saved={saved} />
 
       {specChanged && (
         <div className="flex items-start gap-2.5 border border-tl-amber/40 bg-tl-amber/[0.06] px-4 py-3 text-[13px] text-tl-amber">

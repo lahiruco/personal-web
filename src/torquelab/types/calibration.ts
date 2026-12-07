@@ -66,4 +66,12 @@ export interface SavedCalibration extends Calibration {
   updatedAt: number;
   /** Engine specification the calibration was created against (see `specFingerprint`) */
   specFingerprint: string;
+  /** The project version this calibration was opened from or last saved as */
+  project?: CalibrationProjectLink;
+}
+
+export interface CalibrationProjectLink {
+  projectId: string;
+  projectName: string;
+  version: number;
 }

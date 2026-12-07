@@ -29,7 +29,7 @@ const AMBIENTS = [
   { label: 'Altitude · 20 °C · 1,500 m', env: { ambientC: 20, ambientPressureBar: 0.845 } },
 ];
 
-function Delta({ label, stock, mod, unit, decimals = 0, invert = false }: { label: string; stock: number; mod: number; unit: string; decimals?: number; invert?: boolean }) {
+function Delta({ label, stock, mod, unit, decimals = 0, invert = false, refLabel }: { label: string; stock: number; mod: number; unit: string; decimals?: number; invert?: boolean; refLabel: string }) {
   const d = mod - stock;
   const rel = stock !== 0 ? (d / Math.abs(stock)) * 100 : 0;
   const small = Math.abs(rel) < 0.5;
@@ -46,7 +46,7 @@ function Delta({ label, stock, mod, unit, decimals = 0, invert = false }: { labe
           {d >= 0 ? '+' : '−'}
           {fmt(Math.abs(d), decimals)} {unit}
         </span>
-        <span className="text-tl-dim"> · stock {fmt(stock, decimals)}</span>
+        <span className="text-tl-dim"> · {refLabel} {fmt(stock, decimals)}</span>
       </div>
     </div>
   );
@@ -76,7 +76,12 @@ export function ComparisonPanel({
   result,
   pending,
   hasEdits,
+  title = 'Stock vs modified',
+  labels = ['Stock', 'Modified'],
 }: {
+  title?: string;
+  /** Names of the reference and candidate runs */
+  labels?: [string, string];
   engine: EngineProfile;
   conditions: TestConditions;
   onConditions: (c: TestConditions) => void;
@@ -92,7 +97,7 @@ export function ComparisonPanel({
 
   return (
     <Panel
-      title="Stock vs modified"
+      title={title}
       code="CMP"
       actions={
         <>
@@ -147,11 +152,12 @@ export function ComparisonPanel({
       ) : (
         <div className={cn('transition-opacity', pending && 'opacity-60')}>
           <div className="mt-4 grid grid-cols-2 gap-px border border-tl-line bg-tl-line md:grid-cols-3 xl:grid-cols-5">
-            <Delta label="Peak torque" stock={result.cmp.stock.peakTorqueNm} mod={result.cmp.modified.peakTorqueNm} unit="N·m" />
-            <Delta label="Peak power" stock={result.cmp.stock.peakPowerKw} mod={result.cmp.modified.peakPowerKw} unit="kW" decimals={1} />
-            <Delta label="Max EGT" stock={result.cmp.stock.maxEgtC} mod={result.cmp.modified.maxEgtC} unit="°C" invert />
-            <Delta label="Max smoke" stock={result.cmp.stock.maxSmokePct} mod={result.cmp.modified.maxSmokePct} unit="%" invert />
+            <Delta refLabel={labels[0].toLowerCase()} label="Peak torque" stock={result.cmp.stock.peakTorqueNm} mod={result.cmp.modified.peakTorqueNm} unit="N·m" />
+            <Delta refLabel={labels[0].toLowerCase()} label="Peak power" stock={result.cmp.stock.peakPowerKw} mod={result.cmp.modified.peakPowerKw} unit="kW" decimals={1} />
+            <Delta refLabel={labels[0].toLowerCase()} label="Max EGT" stock={result.cmp.stock.maxEgtC} mod={result.cmp.modified.maxEgtC} unit="°C" invert />
+            <Delta refLabel={labels[0].toLowerCase()} label="Max smoke" stock={result.cmp.stock.maxSmokePct} mod={result.cmp.modified.maxSmokePct} unit="%" invert />
             <Delta
+              refLabel={labels[0].toLowerCase()}
               label="Mech. stress"
               stock={result.cmp.stock.maxMechanicalStress * 100}
               mod={result.cmp.modified.maxMechanicalStress * 100}
@@ -164,6 +170,7 @@ export function ComparisonPanel({
             <ComparisonChart
               points={result.cmp.points}
               ctx={{ designTorqueNm: c.designTorqueNm, turboMaxBoostBar: c.turboMaxBoostBar, egtLimitC: c.egtLimitC }}
+              labels={labels}
             />
             <div className="min-w-0">
               <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-tl-steel">

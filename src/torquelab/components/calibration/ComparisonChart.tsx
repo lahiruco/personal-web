@@ -32,7 +32,7 @@ function limitedBy(p: SweepPoint) {
   return r ? `${CONSTRAINT_INFO[r.id].label} −${fmt(r.torqueCutNm)} N·m` : null;
 }
 
-export function ComparisonChart({ points, ctx }: { points: ComparisonPoint[]; ctx: Ctx }) {
+export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }: { points: ComparisonPoint[]; ctx: Ctx; labels?: [string, string] }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(600);
   const [channel, setChannel] = useState<CompareChannel>('torque');
   const [hover, setHover] = useState<number | null>(null);
@@ -86,10 +86,10 @@ export function ComparisonChart({ points, ctx }: { points: ComparisonPoint[]; ct
         </div>
         <div className="flex items-center gap-3 text-[11px]">
           <span className="flex items-center gap-1.5 text-tl-steel">
-            <span className="h-0 w-4 border-t border-dashed border-tl-steel" /> Stock
+            <span className="h-0 w-4 border-t border-dashed border-tl-steel" /> {labels[0]}
           </span>
           <span className="flex items-center gap-1.5 text-tl-cyan">
-            <span className="h-0.5 w-4 bg-tl-cyan" /> Modified
+            <span className="h-0.5 w-4 bg-tl-cyan" /> {labels[1]}
           </span>
           {limit !== null && (
             <span className="flex items-center gap-1.5 text-tl-red/80">
@@ -99,7 +99,7 @@ export function ComparisonChart({ points, ctx }: { points: ComparisonPoint[]; ct
         </div>
       </div>
 
-      <svg width={w} height={H} className="block touch-none" role="img" aria-label={`${ch.label}: stock vs modified`}>
+      <svg width={w} height={H} className="block touch-none" role="img" aria-label={`${ch.label}: ${labels[0]} vs ${labels[1]}`}>
         {yTicks.map((t, i) => (
           <g key={i}>
             <line x1={PAD.left} x2={w - PAD.right} y1={Y(t)} y2={Y(t)} className="stroke-tl-line" strokeWidth={1} />
@@ -139,11 +139,11 @@ export function ComparisonChart({ points, ctx }: { points: ComparisonPoint[]; ct
           <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr_1fr]">
             <span className="tl-num font-semibold text-tl-fg">{fmt(hp.rpm)} rpm</span>
             <span className="text-tl-steel">
-              Stock <span className="tl-num text-tl-fg">{fmt(ch.get(hp.stock), ch.decimals)} {ch.unit}</span>
+              {labels[0]} <span className="tl-num text-tl-fg">{fmt(ch.get(hp.stock), ch.decimals)} {ch.unit}</span>
               <span className="block text-tl-dim">{limitedBy(hp.stock) ?? 'No limiter active'}</span>
             </span>
             <span className="text-tl-cyan">
-              Modified <span className="tl-num">{fmt(ch.get(hp.modified), ch.decimals)} {ch.unit}</span>
+              {labels[1]} <span className="tl-num">{fmt(ch.get(hp.modified), ch.decimals)} {ch.unit}</span>
               <span className={cn('block', limitedBy(hp.modified) ? 'text-tl-amber' : 'text-tl-dim')}>
                 {limitedBy(hp.modified) ? `Limited by ${limitedBy(hp.modified)}` : 'No limiter active'}
               </span>

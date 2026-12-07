@@ -82,3 +82,25 @@
 @media (prefers-reduced-motion: reduce) {
   .tl-pulse { animation: none; }
 }
+
+/* Text inputs and selects in forms */
+.tl-input {
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+  border: 1px solid #2d3440;
+  background: #0a0c0f;
+  padding: 0 0.625rem;
+  font-size: 13px;
+  color: #e4e8ee;
+  outline: none;
+}
+.tl-input:focus {
+  border-color: #2ee6ff;
+}
+.tl-input::placeholder {
+  color: #5a6371;
+}
+textarea.tl-input {
+  resize: vertical;
+}

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { ModulePlaceholder } from '@/torquelab/components/common/ModulePlaceholder';
+import { ProjectsView } from '@/torquelab/components/projects/ProjectsView';
 
 export const metadata: Metadata = { title: 'My Projects' };
 
 export default function Page() {
-  return <ModulePlaceholder moduleId="projects" />;
+  return <ProjectsView />;
 }

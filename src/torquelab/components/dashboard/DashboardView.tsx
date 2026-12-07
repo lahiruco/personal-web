@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, FolderOpen, Play, TriangleAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Play, TriangleAlert } from 'lucide-react';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { checkEngineSpec, deriveEngineFigures, worstSeverity } from '@/torquelab/engine';
 import { NAV_MODULES } from '@/torquelab/lib/navigation';
@@ -16,6 +16,7 @@ import { FullLoadChart } from './FullLoadChart';
 import { DynoCard } from './DynoCard';
 import { DiagnosticsCard } from './DiagnosticsCard';
 import { LearningCard } from './LearningCard';
+import { RecentProjectsCard } from './RecentProjectsCard';
 
 const TAGLINE = ['Understand', 'Calibrate', 'Simulate', 'Optimise'];
 
@@ -197,15 +198,7 @@ export function DashboardView() {
 
         <LearningCard />
 
-        <Panel title="Recent projects" code="PRJ">
-          <div className="flex h-full flex-col items-center justify-center py-4 text-center">
-            <FolderOpen size={26} className="text-tl-dim" />
-            <div className="mt-3 text-sm font-medium text-tl-fg">No calibration projects yet</div>
-            <p className="mt-1 max-w-xs text-xs leading-relaxed text-tl-muted">
-              Saved calibrations and version history will appear here once project storage is enabled.
-            </p>
-          </div>
-        </Panel>
+        <RecentProjectsCard />
 
         <Panel title="Module status" code="SYS" bodyClassName="p-0">
           <ul className="divide-y divide-tl-line">
