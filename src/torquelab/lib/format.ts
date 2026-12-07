@@ -1,4 +1,6 @@
 export function fmt(value: number, decimals = 0): string {
+  // Avoid "-0" for tiny negatives that round to zero.
+  if (Math.abs(value) < 0.5 * 10 ** -decimals) value = 0;
   return value.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,

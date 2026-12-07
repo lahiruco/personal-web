@@ -10,3 +10,5 @@ export * from './calculations/geometry';
 export * from './models/derived';
 export * from './models/referenceCurve';
 export * from './constraints/specChecks';
+export * from './calibration';
+export * from './simulation';

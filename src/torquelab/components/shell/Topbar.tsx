@@ -5,6 +5,7 @@ import { Menu } from 'lucide-react';
 import { moduleForPath } from '@/torquelab/lib/navigation';
 import { ModeSwitch } from './ModeSwitch';
 import { LogoMark } from './Logo';
+import { SimStatusChip } from './SimStatusChip';
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname();
@@ -30,13 +31,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       </div>
 
       <div className="ml-auto flex items-center gap-3">
-        <div
-          className="hidden items-center gap-2 border border-tl-line px-2.5 h-9 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-tl-dim md:flex"
-          title="The engine simulation runtime arrives in milestone 2"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-tl-dim" aria-hidden />
-          Sim offline
-        </div>
+        <SimStatusChip className="hidden md:flex" />
         <ModeSwitch className="hidden sm:inline-flex" />
       </div>
     </header>

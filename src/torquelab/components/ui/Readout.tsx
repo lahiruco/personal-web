@@ -18,13 +18,15 @@ interface ReadoutProps {
   sub?: React.ReactNode;
   tone?: Tone;
   size?: 'sm' | 'md' | 'lg';
+  /** Tooltip explaining the channel */
+  hint?: string;
   className?: string;
 }
 
 /** An instrument-style numeric readout. */
-export function Readout({ label, value, unit, sub, tone = 'default', size = 'md', className }: ReadoutProps) {
+export function Readout({ label, value, unit, sub, tone = 'default', size = 'md', hint, className }: ReadoutProps) {
   return (
-    <div className={cn('min-w-0', className)}>
+    <div className={cn('min-w-0', className)} title={hint}>
       <div className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-tl-dim">{label}</div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span

@@ -10,7 +10,9 @@ import { fmt, LABELS } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, ButtonLink, Panel, Readout, SimulatedTag, Tag } from '@/torquelab/components/ui';
 import { EngineSchematic } from '@/torquelab/components/garage/EngineSchematic';
-import { ReferenceCurveChart } from './ReferenceCurveChart';
+import { useStockCalibration } from '@/torquelab/hooks/useStockCalibration';
+import { useFullLoadCurve } from '@/torquelab/hooks/useFullLoadCurve';
+import { FullLoadChart } from './FullLoadChart';
 
 const TAGLINE = ['Understand', 'Calibrate', 'Simulate', 'Optimise'];
 
@@ -22,6 +24,8 @@ export function DashboardView() {
   const info = MODE_INFO[mode];
   const other = MODE_INFO[mode === 'beginner' ? 'advanced' : 'beginner'];
   const modified = isModified(engine);
+  const calibration = useStockCalibration(engine);
+  const curve = useFullLoadCurve(engine, calibration);
 
   return (
     <div className="space-y-5">
@@ -110,11 +114,11 @@ export function DashboardView() {
 
       {/* ── Performance + engine ────────────────────────────────── */}
       <div className="grid gap-5 xl:grid-cols-[1fr_400px]">
-        <Panel title="Engine performance overview" code="PWR" actions={<SimulatedTag label="Nominal estimate" />}>
-          <ReferenceCurveChart engine={engine} />
+        <Panel title="Engine performance overview" code="PWR" actions={<SimulatedTag label="Simulated estimate" />}>
+          <FullLoadChart engine={engine} points={curve} />
           <p className="mt-4 border-t border-tl-line pt-3 text-xs leading-relaxed text-tl-dim">
-            Full-load curve shaped from the engine&apos;s rated figures. It is a simulated estimate, not a dyno
-            measurement — the physics-based simulator (milestone 2) will replace it and respond to calibration changes.
+            Steady-state full-load sweep from the engine simulator on the stock calibration ({calibration.name}). A
+            simulated estimate, not a dyno measurement — it responds to the engine specification in the Virtual Garage.
           </p>
         </Panel>
 
@@ -166,8 +170,8 @@ export function DashboardView() {
       <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
         <Panel title="Simulation" code="SIM">
           <div className="flex items-center gap-4">
-            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center border border-tl-line2 bg-tl-bg">
-              <Play size={22} className="text-tl-dim" />
+            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center border border-tl-cyan/50 bg-tl-cyan/[0.06]">
+              <Play size={22} className="text-tl-cyan" />
             </div>
             <div>
               <div className="font-tech text-xl font-bold uppercase tracking-[0.04em]">Engine Simulator</div>
@@ -177,10 +181,10 @@ export function DashboardView() {
             </div>
           </div>
           <div className="mt-5 flex items-center gap-3">
-            <Button variant="primary" disabled>
-              <Play size={13} /> Start engine
-            </Button>
-            <span className="text-xs text-tl-dim">Runtime arrives in milestone 2</span>
+            <ButtonLink href="/torquelab/simulator" variant="primary">
+              <Play size={13} /> Open simulator
+            </ButtonLink>
+            <span className="text-xs text-tl-dim">Stock calibration</span>
           </div>
         </Panel>
 
