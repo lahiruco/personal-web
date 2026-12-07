@@ -1,8 +1,4 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import { TimelineItem } from '@/types';
-import Badge from '@/components/ui/Badge';
 
 const journey: TimelineItem[] = [
   {
@@ -33,41 +29,23 @@ const journey: TimelineItem[] = [
 
 export default function Timeline() {
   return (
-    <section className="mb-16">
-      <div className="mb-8">
-        <p className="section-label mb-2">Milestones</p>
-        <h2 className="section-title">My Journey</h2>
-      </div>
-
-      <div className="relative border-l-2 border-surface-border dark:border-surface-border-dark ml-4 md:ml-6 space-y-8">
-        {journey.map((item, i) => (
-          <motion.div
-            key={item.year + item.title}
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1, duration: 0.4 }}
-            className="relative pl-6 md:pl-8 group"
-          >
-            {/* Timeline node dot */}
-            <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-surface-DEFAULT dark:bg-surface-dark border-2 border-brand-coral group-hover:scale-125 transition-transform duration-200" />
-
-            <div className="gum-card p-5">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-xs font-black tracking-wider text-brand-coral uppercase">
-                  {item.year}
-                </span>
-                <Badge variant="accent">{item.type}</Badge>
+    <section className="sec band" aria-labelledby="journey-heading">
+      <div className="container grid12">
+        <h2 id="journey-heading" className="cols-1-4">My journey</h2>
+        <ol className="rows years cols-5-12">
+          {journey.map((item) => (
+            <li key={item.year + item.title} className="row">
+              <div className="row__title">
+                <span className="year">{item.year}</span>
               </div>
-              <h3 className="font-bold text-base text-ink-DEFAULT dark:text-ink-dark mb-1">
-                {item.title}
-              </h3>
-              <p className="text-sm text-ink-muted dark:text-ink-muted-dark leading-relaxed">
-                {item.description}
-              </p>
-            </div>
-          </motion.div>
-        ))}
+              <div className="row__body">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+              <p className="row__meta meta">{item.type}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

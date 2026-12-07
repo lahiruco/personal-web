@@ -25,12 +25,10 @@ export default function ReadingProgress() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label="Reading progress"
-      className="fixed top-0 left-0 right-0 z-[100] h-0.5"
+      className="progress"
     >
-      <div
-        className="h-full bg-gradient-to-r from-brand-coral to-brand-pink transition-[width] duration-100 ease-out"
-        style={{ width: `${progress}%` }}
-      />
+      {/* scaled, never resized */}
+      <div style={{ transform: `scaleX(${progress / 100})` }} />
     </div>
   );
 }

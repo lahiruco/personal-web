@@ -10,22 +10,21 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-      <div className="max-w-3xl mb-12">
-        <p className="section-label mb-2">Portfolio</p>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-ink-DEFAULT dark:text-ink-dark mb-4">
-          Featured Work & Side Projects
-        </h1>
-        <p className="text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed">
+    <>
+      <header className="container page-head">
+        <h1>Featured work and side projects</h1>
+        <p className="lead">
           A collection of software tools, automotive dashboard concepts, and brand identity projects built with focus on utility and craft.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
-      </div>
-    </div>
+      <section className="sec--top page-end" aria-label="All projects">
+        <div className="container rows">
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
