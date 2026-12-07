@@ -13,6 +13,7 @@ import { EngineSchematic } from '@/torquelab/components/garage/EngineSchematic';
 import { useActiveCalibration } from '@/torquelab/hooks/useActiveCalibration';
 import { useFullLoadCurve } from '@/torquelab/hooks/useFullLoadCurve';
 import { FullLoadChart } from './FullLoadChart';
+import { DynoCard } from './DynoCard';
 
 const TAGLINE = ['Understand', 'Calibrate', 'Simulate', 'Optimise'];
 
@@ -167,7 +168,7 @@ export function DashboardView() {
       </div>
 
       {/* ── Quick access / projects / modules ───────────────────── */}
-      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Simulation" code="SIM">
           <div className="flex items-center gap-4">
             <div className="relative flex h-16 w-16 shrink-0 items-center justify-center border border-tl-cyan/50 bg-tl-cyan/[0.06]">
@@ -188,6 +189,8 @@ export function DashboardView() {
           </div>
         </Panel>
 
+        <DynoCard engine={engine} />
+
         <Panel title="Recent projects" code="PRJ">
           <div className="flex h-full flex-col items-center justify-center py-4 text-center">
             <FolderOpen size={26} className="text-tl-dim" />
@@ -198,7 +201,7 @@ export function DashboardView() {
           </div>
         </Panel>
 
-        <Panel title="Module status" code="SYS" className="lg:col-span-2 xl:col-span-1" bodyClassName="p-0">
+        <Panel title="Module status" code="SYS" bodyClassName="p-0">
           <ul className="divide-y divide-tl-line">
             {NAV_MODULES.filter((m) => m.id !== 'dashboard').map((m) => (
               <li key={m.id}>

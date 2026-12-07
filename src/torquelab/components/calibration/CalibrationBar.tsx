@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Copy, FilePlus2, Pencil, Trash2, Check, X, Play } from 'lucide-react';
+import { Activity, Copy, FilePlus2, Pencil, Trash2, Check, X, Play } from 'lucide-react';
 import type { CalibrationMaps, EngineProfile, SavedCalibration } from '@/torquelab/types';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { Button, ButtonLink, Tag } from '@/torquelab/components/ui';
 import { cn } from '@/torquelab/lib/cn';
+import { dynoHref } from '@/torquelab/lib/navigation';
 
 /** Pick, create, rename, duplicate and delete the engine's calibrations. */
 export function CalibrationBar({ engine, stockMaps, saved, editedCells }: { engine: EngineProfile; stockMaps: CalibrationMaps; saved: SavedCalibration | null; editedCells: number }) {
@@ -102,6 +103,9 @@ export function CalibrationBar({ engine, stockMaps, saved, editedCells }: { engi
         )}
         <ButtonLink href="/torquelab/simulator" variant="secondary">
           <Play size={13} /> Run in simulator
+        </ButtonLink>
+        <ButtonLink href={dynoHref(saved?.id ?? null)} variant="secondary">
+          <Activity size={13} /> Run on dyno
         </ButtonLink>
       </div>
     </div>

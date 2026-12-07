@@ -60,8 +60,8 @@ export const NAV_MODULES: NavModule[] = [
     ],
   },
   {
-    id: 'dyno', label: 'Virtual Dyno', code: '05', href: `${TL_BASE}/dyno`, icon: Activity, status: 'planned', milestone: 4,
-    summary: 'Full-load power and torque sweeps, stock vs modified.',
+    id: 'dyno', label: 'Virtual Dyno', code: '05', href: `${TL_BASE}/dyno`, icon: Activity, status: 'live', milestone: 4,
+    summary: 'Step and inertia-ramp dyno tests: raw, corrected and wheel power, stock vs modified.',
     planned: ['Power & torque vs RPM', 'Stock vs modified overlay', 'Performance summary'],
   },
   {
@@ -103,4 +103,9 @@ export function moduleForPath(pathname: string): NavModule {
     .filter((m) => m.href !== TL_BASE)
     .find((m) => pathname === m.href || pathname.startsWith(`${m.href}/`));
   return match ?? NAV_MODULES[0];
+}
+
+/** Dyno page with a calibration preselected (`null` = the engine's stock calibration). */
+export function dynoHref(calibrationId: string | null): string {
+  return `${TL_BASE}/dyno?calibration=${encodeURIComponent(calibrationId ?? 'stock')}`;
 }

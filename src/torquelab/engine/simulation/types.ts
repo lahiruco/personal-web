@@ -1,4 +1,10 @@
-export type LoadMode = 'neutral' | 'road' | 'heavy' | 'dyno';
+/**
+ * `dyno` holds the engine at `dynoRpm` (a speed-controlled absorber).
+ * `external` leaves engine speed to the caller, which integrates it against
+ * its own inertia and load — used by the inertia dyno, where engine,
+ * drivetrain and drum accelerate together.
+ */
+export type LoadMode = 'neutral' | 'road' | 'heavy' | 'dyno' | 'external';
 
 export type EnginePhase = 'off' | 'cranking' | 'running';
 
@@ -9,6 +15,8 @@ export interface SimInputs {
   load: LoadMode;
   /** Speed the dyno holds the engine at in `dyno` mode, rpm */
   dynoRpm: number;
+  /** Resisting torque at the crankshaft in `external` mode, N·m (reported only) */
+  externalLoadNm?: number;
 }
 
 /** Everything the simulation carries from one step to the next. */

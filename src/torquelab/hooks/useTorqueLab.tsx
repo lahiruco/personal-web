@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { CalibrationMaps, EngineProfile, OperatingMode, SavedCalibration } from '@/torquelab/types';
+import type { CalibrationMaps, EngineProfile, OperatingMode, SavedCalibration, SavedDynoRun } from '@/torquelab/types';
+import type { DynoConfig, DynoRunResult } from '@/torquelab/engine/dyno/types';
 import { BUILT_IN_ENGINES, DEFAULT_ENGINE_ID, getBuiltInEngine } from '@/torquelab/data/engines';
 import { clearWorkspace, loadWorkspace, saveWorkspace } from '@/torquelab/lib/storage';
 import { defaultHardwareLimits } from '@/torquelab/engine/models/hardware';
@@ -15,7 +16,14 @@ interface Workspace {
   calibrations: SavedCalibration[];
   /** Active calibration per engine id; missing = stock */
   activeCalibration: Record<string, string>;
+  /** Dyno run history for all engines, oldest first */
+  dynoRuns: SavedDynoRun[];
+  /** Last dyno set-up used per engine id */
+  dynoConfig: Record<string, DynoConfig>;
 }
+
+/** Runs kept per engine; the oldest non-baseline run is dropped beyond this */
+export const MAX_DYNO_RUNS = 16;
 
 interface TorqueLabContextValue extends Workspace {
   /** False until the saved workspace has been read from the browser */
@@ -41,6 +49,15 @@ interface TorqueLabContextValue extends Workspace {
   updateCalibrationMaps: (id: string, maps: CalibrationMaps) => void;
   renameCalibration: (id: string, name: string) => void;
   deleteCalibration: (id: string) => void;
+  // Dyno
+  dynoRunsFor: (engineId: string) => SavedDynoRun[];
+  /** Save a finished run and return its id */
+  addDynoRun: (engineId: string, result: DynoRunResult, name: string) => string;
+  renameDynoRun: (id: string, name: string) => void;
+  deleteDynoRun: (id: string) => void;
+  /** Make a run the engine's baseline, or clear the baseline with null */
+  setDynoBaseline: (engineId: string, id: string | null) => void;
+  setDynoConfig: (engineId: string, config: DynoConfig) => void;
 }
 
 const DEFAULT_WORKSPACE: Workspace = {
@@ -49,6 +66,8 @@ const DEFAULT_WORKSPACE: Workspace = {
   engines: BUILT_IN_ENGINES.map((e) => structuredClone(e)),
   calibrations: [],
   activeCalibration: {},
+  dynoRuns: [],
+  dynoConfig: {},
 };
 
 /** Make sure every built-in engine exists and the selection is valid. */
@@ -76,7 +95,29 @@ function normalise(ws: Partial<Workspace> | null): Workspace {
   const activeCalibration = Object.fromEntries(
     Object.entries(ws.activeCalibration ?? {}).filter(([eid, cid]) => engineIds.has(eid) && calIds.has(cid)),
   );
-  return { mode, selectedEngineId, engines, calibrations, activeCalibration };
+  const dynoRuns = (Array.isArray(ws.dynoRuns) ? ws.dynoRuns : []).filter(
+    (r) => r && typeof r.id === 'string' && engineIds.has(r.engineId) && Array.isArray(r.result?.points) && r.result.config,
+  );
+  const dynoConfig = Object.fromEntries(
+    Object.entries(ws.dynoConfig ?? {}).filter(([eid, c]) => engineIds.has(eid) && c && typeof c === 'object'),
+  );
+  return { mode, selectedEngineId, engines, calibrations, activeCalibration, dynoRuns, dynoConfig };
+}
+
+/** Keeps at most MAX_DYNO_RUNS per engine, dropping the oldest non-baseline runs. */
+function capRuns(runs: SavedDynoRun[], engineId: string): SavedDynoRun[] {
+  const mine = runs.filter((r) => r.engineId === engineId);
+  let excess = mine.length - MAX_DYNO_RUNS;
+  if (excess <= 0) return runs;
+  const drop = new Set<string>();
+  for (const r of mine) {
+    if (excess <= 0) break;
+    if (!r.baseline) {
+      drop.add(r.id);
+      excess--;
+    }
+  }
+  return runs.filter((r) => !drop.has(r.id));
 }
 
 const specOf = (e: EngineProfile) =>
@@ -156,7 +197,9 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
         const selectedEngineId = s.selectedEngineId === id ? DEFAULT_ENGINE_ID : s.selectedEngineId;
         const { [id]: _removed, ...activeCalibration } = s.activeCalibration;
         const calibrations = s.calibrations.filter((c) => c.engineId !== id);
-        return { ...s, engines, selectedEngineId, calibrations, activeCalibration };
+        const dynoRuns = s.dynoRuns.filter((r) => r.engineId !== id);
+        const { [id]: _cfg, ...dynoConfig } = s.dynoConfig;
+        return { ...s, engines, selectedEngineId, calibrations, activeCalibration, dynoRuns, dynoConfig };
       }),
     [],
   );
@@ -230,6 +273,32 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  // ── Dyno ──────────────────────────────────────────────────────────────
+  const dynoRunsFor = useCallback((engineId: string) => ws.dynoRuns.filter((r) => r.engineId === engineId), [ws.dynoRuns]);
+  const addDynoRun = useCallback((engineId: string, result: DynoRunResult, name: string) => {
+    const id = `run-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    setWs((s) => {
+      const run: SavedDynoRun = { id, name: name.trim().slice(0, 80) || 'Dyno run', engineId, createdAt: Date.now(), baseline: false, result: { ...result, trace: [] } };
+      return { ...s, dynoRuns: capRuns([...s.dynoRuns, run], engineId) };
+    });
+    return id;
+  }, []);
+  const renameDynoRun = useCallback(
+    (id: string, name: string) =>
+      setWs((s) => ({ ...s, dynoRuns: s.dynoRuns.map((r) => (r.id === id && name.trim() ? { ...r, name: name.trim().slice(0, 80) } : r)) })),
+    [],
+  );
+  const deleteDynoRun = useCallback((id: string) => setWs((s) => ({ ...s, dynoRuns: s.dynoRuns.filter((r) => r.id !== id) })), []);
+  const setDynoBaseline = useCallback(
+    (engineId: string, id: string | null) =>
+      setWs((s) => ({ ...s, dynoRuns: s.dynoRuns.map((r) => (r.engineId === engineId ? { ...r, baseline: r.id === id } : r)) })),
+    [],
+  );
+  const setDynoConfig = useCallback(
+    (engineId: string, config: DynoConfig) => setWs((s) => ({ ...s, dynoConfig: { ...s.dynoConfig, [engineId]: config } })),
+    [],
+  );
+
   const engine = ws.engines.find((e) => e.id === ws.selectedEngineId) ?? ws.engines[0];
 
   const value = useMemo<TorqueLabContextValue>(
@@ -253,10 +322,17 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       updateCalibrationMaps,
       renameCalibration,
       deleteCalibration,
+      dynoRunsFor,
+      addDynoRun,
+      renameDynoRun,
+      deleteDynoRun,
+      setDynoBaseline,
+      setDynoConfig,
     }),
     [
       ws, hydrated, engine, setMode, selectEngine, updateEngine, restoreEngine, duplicateEngine, deleteEngine, isModified, stockOf, resetWorkspace,
       calibrationsFor, activeCalibrationFor, setActiveCalibration, createCalibration, updateCalibrationMaps, renameCalibration, deleteCalibration,
+      dynoRunsFor, addDynoRun, renameDynoRun, deleteDynoRun, setDynoBaseline, setDynoConfig,
     ],
   );
 

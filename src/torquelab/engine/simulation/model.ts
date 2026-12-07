@@ -63,7 +63,7 @@ export function initialState(opts: { warm?: boolean; ambientC?: number } = {}): 
 
 // ── Vehicle / load models ─────────────────────────────────────────────────
 /** Reflected inertia (kg·m²) and resisting torque (N·m) for each load mode. */
-const LOADS: Record<Exclude<LoadMode, 'dyno'>, { inertia: number; torque: (rpm: number) => number }> = {
+const LOADS: Record<Exclude<LoadMode, 'dyno' | 'external'>,{ inertia: number; torque: (rpm: number) => number }> = {
   neutral: { inertia: 0.2, torque: () => 0 },
   road: { inertia: 3.5, torque: (rpm) => 12 + 5.5e-6 * rpm * rpm },
   heavy: { inertia: 5, torque: (rpm) => 25 + 1.3e-5 * rpm * rpm },
@@ -196,8 +196,11 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
     const step = DYNO_SLEW_RPM_S * dt;
     nextRpm = rpm + clamp(target - rpm, -step, step);
     loadTorque = brake; // the dyno absorbs whatever the engine makes
+  } else if (input.load === 'external' && phase === 'running') {
+    nextRpm = rpm; // the caller integrates speed against its own inertia
+    loadTorque = input.externalLoadNm ?? 0;
   } else {
-    const load = LOADS[input.load === 'dyno' || phase !== 'running' ? 'neutral' : input.load];
+    const load = LOADS[input.load === 'dyno' || input.load === 'external' || phase !== 'running' ? 'neutral' : input.load];
     loadTorque = phase === 'running' ? load.torque(rpm) : 0;
     const net = brake + starter - loadTorque;
     nextRpm = Math.max(0, rpm + (net / load.inertia) * dt * RPM_PER_RAD_S);

@@ -7,6 +7,7 @@
  *  calibration/   virtual ECU maps: stock generation, lookups, editing, checks
  *  simulation/    time-stepped engine simulation and comparisons
  *  analysis/      plain-language explanations of simulated results
+ *  dyno/          virtual dyno: step and inertia-ramp tests, correction, run comparison
  */
 export * from './calculations/geometry';
 export * from './models/derived';
@@ -16,3 +17,4 @@ export * from './constraints/specChecks';
 export * from './calibration';
 export * from './simulation';
 export * from './analysis';
+export * from './dyno';

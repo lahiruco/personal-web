@@ -62,14 +62,14 @@ export function toSweepPoint(out: SimOutputs): SweepPoint {
 }
 
 /** Sweep engine speeds at a fixed pedal position (1 = full load). */
-export function fullLoadSweep(model: EngineModel, rpms: number[], pedal = 1): SweepPoint[] {
+export function fullLoadSweep(model: EngineModel, rpms: number[], pedal = 1, settleS = SWEEP_SETTLE_S): SweepPoint[] {
   // Start and warm up at idle.
   const start = initialState({ warm: true, ambientC: model.c.ambientC });
   let state = runFor(model, start, { ignition: true, pedal: 0, load: 'neutral', dynoRpm: 0 }, SWEEP_WARMUP_S).state;
   const points: SweepPoint[] = [];
   for (const rpm of [...rpms].sort((a, b) => a - b)) {
     const input: SimInputs = { ignition: true, pedal, load: 'dyno', dynoRpm: rpm };
-    ({ state } = runFor(model, state, input, SWEEP_SETTLE_S));
+    ({ state } = runFor(model, state, input, settleS));
     const { out } = runFor(model, state, input, DT);
     points.push(toSweepPoint(out));
   }
