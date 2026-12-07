@@ -41,16 +41,16 @@ export default async function ArticlePage({ params }: PageProps) {
   return (
     <>
       <ReadingProgress />
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+      <article className="container article">
         <ArticleHeader article={frontmatter} />
 
-        <div className={`prose prose-lg dark:prose-invert max-w-none ${isSinhala ? 'sinhala-text' : ''}`}>
+        <div className={`article-body ${isSinhala ? 'sinhala-text' : ''}`}>
           <MDXRemote source={content} components={MDXComponents} />
         </div>
 
-        <div className="mt-16 pt-8 border-t border-surface-border dark:border-surface-border-dark">
+        <aside className="article-foot" aria-label="Newsletter">
           <NewsletterBlock />
-        </div>
+        </aside>
       </article>
     </>
   );

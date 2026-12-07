@@ -10,18 +10,19 @@ export const metadata: Metadata = {
 
 export default function ProductsPage() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-      <div className="max-w-3xl mb-12 text-center mx-auto">
-        <p className="section-label mb-2">Store</p>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-ink-DEFAULT dark:text-ink-dark mb-4">
-          Guides & Digital Resources
-        </h1>
-        <p className="text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed">
+    <>
+      <header className="container page-head">
+        <h1>Guides and digital resources</h1>
+        <p className="lead">
           Study guides and tools for automotive technicians and learners. More products are on the way.
         </p>
-      </div>
+      </header>
 
-      <ProductsClient products={products} />
-    </div>
+      <section className="sec--top page-end" aria-label="Products">
+        <div className="container">
+          <ProductsClient products={products} />
+        </div>
+      </section>
+    </>
   );
 }

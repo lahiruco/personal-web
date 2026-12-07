@@ -2,9 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Resource, ResourceCategory } from '@/types';
-import { ExternalLink, Search } from 'lucide-react';
-import Badge from '@/components/ui/Badge';
-import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
 
 interface ResourcesClientProps {
   resources: Resource[];
@@ -36,80 +34,73 @@ export default function ResourcesClient({ resources }: ResourcesClientProps) {
 
   return (
     <div>
-      {/* Category Pills + Search */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center mb-10 pb-6 border-b border-surface-border dark:border-surface-border-dark">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="filters">
+        <div className="cluster" role="group" aria-label="Filter by category">
           {categories.map((cat) => (
             <button
               key={cat.value}
+              type="button"
               id={`resource-cat-${cat.value}`}
               onClick={() => setSelectedCat(cat.value)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                selectedCat === cat.value
-                  ? 'bg-ink-DEFAULT dark:bg-ink-dark text-surface-DEFAULT dark:text-ink-DEFAULT border-ink-DEFAULT dark:border-ink-dark'
-                  : 'bg-transparent border-surface-border dark:border-surface-border-dark text-ink-muted dark:text-ink-muted-dark hover:border-ink-muted dark:hover:border-ink-muted-dark'
-              }`}
+              aria-pressed={selectedCat === cat.value}
+              className="chip"
             >
               {cat.label}
             </button>
           ))}
         </div>
 
-        <div className="relative w-full md:w-64">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" />
+        <div className="search">
+          <Search size={16} aria-hidden />
           <input
             id="resources-search"
+            name="q"
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tools..."
-            className="w-full pl-9 pr-4 py-2 rounded-btn border border-surface-border dark:border-surface-border-dark bg-surface-card dark:bg-surface-card-dark text-ink-DEFAULT dark:text-ink-dark text-xs focus:outline-none focus:ring-2 focus:ring-brand-pink"
+            placeholder="Search tools…"
+            aria-label="Search tools"
+            className="input"
           />
         </div>
       </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((item, i) => (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04 }}
-            whileHover={{ y: -3 }}
-            className="gum-card p-5 flex flex-col justify-between group"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="font-bold text-base text-ink-DEFAULT dark:text-ink-dark group-hover:text-brand-coral transition-colors">
-                  {item.name}
-                </h3>
-                <Badge variant={item.free ? 'success' : 'outline'}>
-                  {item.free ? 'Free' : 'Paid'}
-                </Badge>
-              </div>
-              <p className="text-xs text-ink-muted dark:text-ink-muted-dark leading-relaxed mb-4">
-                {item.description}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between pt-3 border-t border-surface-border dark:border-surface-border-dark mt-auto">
-              <span className="text-[11px] font-medium capitalize text-ink-muted dark:text-ink-muted-dark">
-                {item.category}
-              </span>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Visit ${item.name}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-coral hover:underline"
-              >
-                Visit <ExternalLink size={12} />
-              </a>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      {filtered.length === 0 ? (
+        <p className="empty" role="status">No tools match that search.</p>
+      ) : (
+        <table className="table">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">What it is</th>
+              <th scope="col">Category</th>
+              <th scope="col">Price</th>
+              <th scope="col"><span className="visually-hidden">Link</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((item) => (
+              <tr key={item.id}>
+                <td>{item.name}</td>
+                <td>{item.description}</td>
+                <td className="cap">{item.category}</td>
+                <td>{item.free ? 'Free' : 'Paid'}</td>
+                <td>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${item.name}`}
+                    className="link"
+                  >
+                    Visit
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

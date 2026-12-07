@@ -12,21 +12,18 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-      <div className="max-w-3xl mb-12">
-        <p className="section-label mb-2">About Me</p>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-ink-DEFAULT dark:text-ink-dark mb-4">
-          Automotive Technician & Digital Creator
-        </h1>
-        <p className="text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed">
+    <>
+      <header className="container page-head">
+        <h1>Automotive technician and digital creator</h1>
+        <p className="lead">
           I craft digital software interfaces, build embedded microcontroller systems, and diagnose automotive electronics.
         </p>
-      </div>
+      </header>
 
       <MyStory />
       <SkillsGrid />
       <Timeline />
       <Goals />
-    </div>
+    </>
   );
 }

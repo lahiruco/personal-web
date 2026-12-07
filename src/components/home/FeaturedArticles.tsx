@@ -1,52 +1,57 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import ArticleCard from '@/components/blog/ArticleCard';
 import { Article } from '@/types';
+import { formatDate } from '@/lib/utils';
 
 interface FeaturedArticlesProps {
   articles: Article[];
+  /** What sits beside the writing (the newsletter on the home page). */
+  aside?: React.ReactNode;
 }
 
-export default function FeaturedArticles({ articles }: FeaturedArticlesProps) {
+/** The latest writing, the newest piece set large, on the one quiet band. */
+export default function FeaturedArticles({ articles, aside }: FeaturedArticlesProps) {
   if (articles.length === 0) return null;
+  const [latest, ...rest] = articles.slice(0, 3);
+  const isSinhala = latest.language === 'si';
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <div className="flex items-end justify-between mb-8">
-        <div>
-          <p className="section-label mb-2">Writing</p>
-          <h2 className="section-title">Latest Articles</h2>
+    <section className="sec band" aria-labelledby="writing-heading">
+      <div className="container grid12">
+        <div className="cols-1-7 stack-xl">
+          <div className="head">
+            <h2 id="writing-heading">Latest articles</h2>
+            <p>
+              Automotive engineering, microcontrollers and UI design, in English and Sinhala.{' '}
+              <Link href="/blog" className="link">All articles</Link>
+            </p>
+          </div>
+
+          <Link href={`/blog/${latest.slug}`} id={`article-card-${latest.slug}`} className="latest">
+            <p className="meta">
+              <time dateTime={latest.date}>{formatDate(latest.date)}</time>, {latest.readingTime}
+              {isSinhala && <span className="font-sinhala">, සිංහල</span>}
+            </p>
+            <h3>{latest.title}</h3>
+            <p className={isSinhala ? 'latest__excerpt' : undefined}>{latest.excerpt}</p>
+          </Link>
+
+          {rest.length > 0 && (
+            <ul className="rows">
+              {rest.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/blog/${a.slug}`} id={`article-card-${a.slug}`} className="index-link index-link--dated">
+                    <span className="i-date meta num">
+                      <time dateTime={a.date}>{formatDate(a.date)}</time>
+                    </span>
+                    <h3 className="i-title">{a.title}</h3>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <Link
-          href="/blog"
-          className="hidden sm:flex items-center gap-1 text-sm font-medium text-ink-muted dark:text-ink-muted-dark hover:text-ink-DEFAULT dark:hover:text-ink-dark transition-colors group"
-        >
-          All articles
-          <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {articles.slice(0, 3).map((article, i) => (
-          <motion.div
-            key={article.slug}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ delay: i * 0.1, duration: 0.5 }}
-          >
-            <ArticleCard article={article} />
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="mt-6 sm:hidden text-center">
-        <Link href="/blog" className="btn-secondary text-sm">
-          All articles <ArrowRight size={14} />
-        </Link>
+        {aside && <div className="cols-9-12">{aside}</div>}
       </div>
     </section>
   );

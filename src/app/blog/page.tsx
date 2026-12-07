@@ -13,18 +13,19 @@ export default function BlogPage() {
   const categories = getAllCategories();
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-      <div className="max-w-3xl mb-10">
-        <p className="section-label mb-2">Writing</p>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-ink-DEFAULT dark:text-ink-dark mb-4">
-          Articles & Journal
-        </h1>
-        <p className="text-lg text-ink-muted dark:text-ink-muted-dark leading-relaxed">
+    <>
+      <header className="container page-head">
+        <h1>Articles and journal</h1>
+        <p className="lead">
           Thoughts on automotive engineering, microcontrollers, UI design, and building physical-digital products.
         </p>
-      </div>
+      </header>
 
-      <BlogClient articles={articles} categories={categories} />
-    </div>
+      <section className="sec--top page-end" aria-label="Articles">
+        <div className="container">
+          <BlogClient articles={articles} categories={categories} />
+        </div>
+      </section>
+    </>
   );
 }

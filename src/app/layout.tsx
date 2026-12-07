@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Noto_Sans_Sinhala } from 'next/font/google';
+import { Inter, Geologica, Noto_Sans_Sinhala } from 'next/font/google';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -10,6 +10,14 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+});
+
+// Vantage display and body face, with its sharpened-corner axis
+const geologica = Geologica({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-geologica',
+  axes: ['SHRP'],
 });
 
 const notoSinhala = Noto_Sans_Sinhala({
@@ -66,15 +74,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${notoSinhala.variable}`}
+      className={`${inter.variable} ${geologica.variable} ${notoSinhala.variable}`}
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased bg-surface-DEFAULT dark:bg-surface-dark text-ink-DEFAULT dark:text-ink-dark">
+      <body>
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange={false}
+          defaultTheme="dark"
+          forcedTheme="dark"
         >
           <SiteChrome header={<Header />} footer={<Footer />}>
             {children}

@@ -1,10 +1,12 @@
 import { Metadata } from 'next';
 import Hero from '@/components/home/Hero';
+import Trades from '@/components/home/Trades';
 import TorqueLabSection from '@/components/home/TorqueLabSection';
 import FeaturedArticles from '@/components/home/FeaturedArticles';
 import FeaturedProjects from '@/components/home/FeaturedProjects';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
 import NewsletterBlock from '@/components/home/NewsletterBlock';
+import ContactClose from '@/components/home/ContactClose';
 import { getAllArticles } from '@/lib/mdx';
 import { projects } from '@/data/projects';
 import { products } from '@/data/products';
@@ -17,16 +19,16 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const articles = getAllArticles();
-  const featuredProjects = projects.filter((p) => p.featured);
 
   return (
     <>
       <Hero />
+      <Trades />
       <TorqueLabSection />
-      <FeaturedArticles articles={articles} />
-      <FeaturedProjects projects={featuredProjects} />
+      <FeaturedProjects projects={projects} />
       <FeaturedProducts products={products} />
-      <NewsletterBlock />
+      <FeaturedArticles articles={articles} aside={<NewsletterBlock />} />
+      <ContactClose />
     </>
   );
 }
