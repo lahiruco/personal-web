@@ -82,13 +82,12 @@ export const NAV_MODULES: NavModule[] = [
     ],
   },
   {
-    id: 'projects', label: 'My Projects', code: '08', href: `${TL_BASE}/projects`, icon: FolderKanban, status: 'planned', milestone: 6,
-    summary: 'Saved calibrations and version history.',
-    planned: ['Save and reopen calibration projects', 'Calibration version management', 'Sign-in and cloud storage via Supabase'],
+    id: 'projects', label: 'My Projects', code: '08', href: `${TL_BASE}/projects`, icon: FolderKanban, status: 'live', milestone: 6,
+    summary: 'Calibration projects with version history, comparison and optional account sync.',
   },
   {
     id: 'settings', label: 'Settings', code: '09', href: `${TL_BASE}/settings`, icon: Settings, status: 'live',
-    summary: 'Operating mode and local workspace data.',
+    summary: 'Account, operating mode and local workspace data.',
   },
 ];
 

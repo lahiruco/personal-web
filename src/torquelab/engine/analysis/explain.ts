@@ -70,7 +70,8 @@ function editUsed(diff: MapDiff, used: boolean[][]): boolean {
   return diff.changedMask.some((row, j) => row.some((ch, i) => ch && used[j]?.[i]));
 }
 
-export function explainComparison(p: EngineProfile, reference: Calibration, candidate: Calibration, cmp: CalibrationComparison): Finding[] {
+/** `ref` names the reference in the text: "stock", or e.g. "version 2". */
+export function explainComparison(p: EngineProfile, reference: Calibration, candidate: Calibration, cmp: CalibrationComparison, ref = 'stock'): Finding[] {
   const c = engineConstants(p, cmp.conditions.environment);
   const diffs = diffCalibration(reference.maps, candidate.maps);
   const changed = MAP_IDS.filter((id) => diffs[id].changed > 0);
@@ -84,7 +85,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
         tone: 'info',
         cause: 'identical',
         title: 'No calibration changes yet',
-        detail: 'This calibration is identical to stock, so both runs give the same result. Edit a map to see what changes — and what does not.',
+        detail: `This calibration is identical to ${ref}, so both runs give the same result. Edit a map to see what changes — and what does not.`,
       },
     ];
   }
@@ -178,7 +179,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
       findings.push({ id: `unused-${id}`, tone: 'nochange', mapId: id, cause: 'unused', title: `${label} edits were not used by this test`, detail: unusedText(id, cmp) });
       continue;
     }
-    const note = mapNote(id, pts, diffs[id], c);
+    const note = mapNote(id, pts, diffs[id], c, ref);
     if (note) findings.push({ ...note, mapId: id });
   }
 
@@ -191,7 +192,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
       tone: 'risk',
       cause: 'egtProtection',
       title: 'Exhaust temperature at the protection limit',
-      detail: `Peak exhaust temperature reached ${r0(m.maxEgtC)} °C (limit ${r0(c.egtLimitC)} °C, stock ${r0(s.maxEgtC)} °C). In service the ECU would pull fuel back here, and turbine and piston life suffer.`,
+      detail: `Peak exhaust temperature reached ${r0(m.maxEgtC)} °C (limit ${r0(c.egtLimitC)} °C, ${ref} ${r0(s.maxEgtC)} °C). In service the ECU would pull fuel back here, and turbine and piston life suffer.`,
     });
   if (m.maxSmokePct > 8 && m.maxSmokePct > s.maxSmokePct + 3)
     findings.push({
@@ -199,7 +200,7 @@ export function explainComparison(p: EngineProfile, reference: Calibration, cand
       tone: 'risk',
       cause: 'smoke',
       title: 'Visible smoke',
-      detail: `Estimated smoke rises to ${r0(m.maxSmokePct)} % (stock ${r0(s.maxSmokePct)} %). This is unburnt fuel — wasted energy, a failed emissions test and a clogged particulate filter.`,
+      detail: `Estimated smoke rises to ${r0(m.maxSmokePct)} % (${ref} ${r0(s.maxSmokePct)} %). This is unburnt fuel — wasted energy, a failed emissions test and a clogged particulate filter.`,
     });
   if (m.maxMechanicalStress > 1 && m.maxMechanicalStress > s.maxMechanicalStress + 0.02)
     findings.push({
@@ -314,7 +315,7 @@ function unusedText(id: MapId, cmp: CalibrationComparison): string {
 }
 
 /** Explain the measured effect of an edited map whose cells the test did read. */
-function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType<typeof engineConstants>): Omit<Finding, 'mapId'> | null {
+function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType<typeof engineConstants>, ref: string): Omit<Finding, 'mapId'> | null {
   const maxAbsDT = Math.max(...pts.map((pt) => Math.abs(pt.modified.torqueNm - pt.stock.torqueNm) / Math.max(1, pt.stock.torqueNm)));
   const raised = diff.meanDelta > 0;
   const label = MAP_LABELS[id];
@@ -369,7 +370,7 @@ function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType
             tone: 'nochange',
             cause: 'not-limiting',
             title: 'Lowering the smoke limit changed nothing',
-            detail: 'At steady state the stock fuelling never reached the smoke limit, so allowing richer mixtures has no effect unless more fuel is also requested. (It does matter during turbo lag — try a tip-in in the simulator.)',
+            detail: `At steady state the ${ref} fuelling never reached the smoke limit, so allowing richer mixtures has no effect unless more fuel is also requested. (It does matter during turbo lag — try a tip-in in the simulator.)`,
           };
     }
     case 'railPressure': {

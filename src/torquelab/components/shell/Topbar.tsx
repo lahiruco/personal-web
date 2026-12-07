@@ -6,6 +6,7 @@ import { moduleForPath } from '@/torquelab/lib/navigation';
 import { ModeSwitch } from './ModeSwitch';
 import { LogoMark } from './Logo';
 import { SimStatusChip } from './SimStatusChip';
+import { AccountChip } from '@/torquelab/components/account/AccountChip';
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname();
@@ -33,6 +34,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <div className="ml-auto flex items-center gap-3">
         <SimStatusChip className="hidden md:flex" />
         <ModeSwitch className="hidden sm:inline-flex" />
+        <AccountChip className="flex" />
       </div>
     </header>
   );

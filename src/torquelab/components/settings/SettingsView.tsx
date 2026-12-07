@@ -6,6 +6,7 @@ import { MODE_INFO } from '@/torquelab/data/app/modes';
 import type { OperatingMode } from '@/torquelab/types';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, PageHeader, Panel, Tag } from '@/torquelab/components/ui';
+import { AccountPanel } from '@/torquelab/components/account/AccountPanel';
 
 export function SettingsView() {
   const { mode, setMode, engines, resetWorkspace } = useTorqueLab();
@@ -14,7 +15,9 @@ export function SettingsView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader code="09" eyebrow="Settings" title="Settings" description="Workspace preferences. Settings are stored in this browser until accounts are introduced." />
+      <PageHeader code="09" eyebrow="Settings" title="Settings" description="Your account and workspace preferences. Engines, calibrations and settings are stored in this browser; My Projects can also be kept in your account." />
+
+      <AccountPanel />
 
       <Panel title="Operating mode" code="MOD">
         <div className="grid gap-3 md:grid-cols-2">

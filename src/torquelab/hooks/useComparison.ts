@@ -20,7 +20,7 @@ export interface ComparisonResult {
  * edits to pause, then runs (tens to a few hundred ms) and keeps showing the
  * previous result meanwhile.
  */
-export function useComparison(engine: EngineProfile, reference: Calibration, candidate: Calibration, conditions: TestConditions, delayMs = 250) {
+export function useComparison(engine: EngineProfile, reference: Calibration, candidate: Calibration, conditions: TestConditions, delayMs = 250, referenceLabel = 'stock') {
   const [result, setResult] = useState<ComparisonResult | null>(null);
   const [pending, setPending] = useState(true);
 
@@ -28,11 +28,11 @@ export function useComparison(engine: EngineProfile, reference: Calibration, can
     setPending(true);
     const t = window.setTimeout(() => {
       const cmp = compareCalibrations(engine, reference, candidate, conditions);
-      setResult({ cmp, findings: explainComparison(engine, reference, candidate, cmp) });
+      setResult({ cmp, findings: explainComparison(engine, reference, candidate, cmp, referenceLabel) });
       setPending(false);
     }, delayMs);
     return () => window.clearTimeout(t);
-  }, [engine, reference, candidate, conditions, delayMs]);
+  }, [engine, reference, candidate, conditions, delayMs, referenceLabel]);
 
   return { result, pending };
 }

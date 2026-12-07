@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { CalibrationMaps, EngineProfile, OperatingMode, SavedCalibration, SavedDynoRun } from '@/torquelab/types';
+import type { CalibrationMaps, CalibrationProjectLink, EngineProfile, OperatingMode, SavedCalibration, SavedDynoRun } from '@/torquelab/types';
 import type { DynoConfig, DynoRunResult } from '@/torquelab/engine/dyno/types';
 import { BUILT_IN_ENGINES, DEFAULT_ENGINE_ID, getBuiltInEngine } from '@/torquelab/data/engines';
 import { clearWorkspace, loadWorkspace, saveWorkspace } from '@/torquelab/lib/storage';
@@ -34,6 +34,8 @@ interface TorqueLabContextValue extends Workspace {
   updateEngine: (id: string, update: (e: EngineProfile) => EngineProfile) => void;
   restoreEngine: (id: string) => void;
   duplicateEngine: (id: string) => string;
+  /** Add a complete engine profile (e.g. from a project) as a user variant */
+  addEngine: (engine: EngineProfile) => void;
   deleteEngine: (id: string) => void;
   isModified: (e: EngineProfile) => boolean;
   stockOf: (e: EngineProfile) => EngineProfile | undefined;
@@ -45,7 +47,9 @@ interface TorqueLabContextValue extends Workspace {
   activeCalibrationFor: (engineId: string) => SavedCalibration | null;
   setActiveCalibration: (engineId: string, calibrationId: string | null) => void;
   /** Create a calibration from the given maps, make it active and return its id */
-  createCalibration: (engine: EngineProfile, maps: CalibrationMaps, name?: string) => string;
+  createCalibration: (engine: EngineProfile, maps: CalibrationMaps, name?: string, project?: CalibrationProjectLink) => string;
+  /** Record (or clear) which project version a calibration belongs to */
+  linkCalibration: (id: string, project: CalibrationProjectLink | null) => void;
   updateCalibrationMaps: (id: string, maps: CalibrationMaps) => void;
   renameCalibration: (id: string, name: string) => void;
   deleteCalibration: (id: string) => void;
@@ -188,6 +192,12 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
     return newId;
   }, []);
 
+  const addEngine = useCallback(
+    (engine: EngineProfile) =>
+      setWs((s) => (s.engines.some((e) => e.id === engine.id) ? s : { ...s, engines: [...s.engines, { ...structuredClone(engine), builtIn: false }] })),
+    [],
+  );
+
   const deleteEngine = useCallback(
     (id: string) =>
       setWs((s) => {
@@ -231,7 +241,7 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       }),
     [],
   );
-  const createCalibration = useCallback((engine: EngineProfile, maps: CalibrationMaps, name?: string) => {
+  const createCalibration = useCallback((engine: EngineProfile, maps: CalibrationMaps, name?: string, project?: CalibrationProjectLink) => {
     const id = `cal-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     setWs((s) => {
       const n = s.calibrations.filter((c) => c.engineId === engine.id).length + 1;
@@ -245,11 +255,24 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
         createdAt: now,
         updatedAt: now,
         specFingerprint: specFingerprint(engine),
+        ...(project ? { project: { ...project } } : {}),
       };
       return { ...s, calibrations: [...s.calibrations, cal], activeCalibration: { ...s.activeCalibration, [engine.id]: id } };
     });
     return id;
   }, []);
+  const linkCalibration = useCallback(
+    (id: string, project: CalibrationProjectLink | null) =>
+      setWs((s) => ({
+        ...s,
+        calibrations: s.calibrations.map((c) => {
+          if (c.id !== id) return c;
+          const { project: _old, ...rest } = c;
+          return project ? { ...rest, project: { ...project } } : rest;
+        }),
+      })),
+    [],
+  );
   const updateCalibrationMaps = useCallback(
     (id: string, maps: CalibrationMaps) =>
       setWs((s) => ({ ...s, calibrations: s.calibrations.map((c) => (c.id === id ? { ...c, maps, updatedAt: Date.now() } : c)) })),
@@ -311,6 +334,7 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       updateEngine,
       restoreEngine,
       duplicateEngine,
+      addEngine,
       deleteEngine,
       isModified,
       stockOf,
@@ -319,6 +343,7 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       activeCalibrationFor,
       setActiveCalibration,
       createCalibration,
+      linkCalibration,
       updateCalibrationMaps,
       renameCalibration,
       deleteCalibration,
@@ -330,8 +355,8 @@ export function TorqueLabProvider({ children }: { children: React.ReactNode }) {
       setDynoConfig,
     }),
     [
-      ws, hydrated, engine, setMode, selectEngine, updateEngine, restoreEngine, duplicateEngine, deleteEngine, isModified, stockOf, resetWorkspace,
-      calibrationsFor, activeCalibrationFor, setActiveCalibration, createCalibration, updateCalibrationMaps, renameCalibration, deleteCalibration,
+      ws, hydrated, engine, setMode, selectEngine, updateEngine, restoreEngine, duplicateEngine, addEngine, deleteEngine, isModified, stockOf, resetWorkspace,
+      calibrationsFor, activeCalibrationFor, setActiveCalibration, createCalibration, linkCalibration, updateCalibrationMaps, renameCalibration, deleteCalibration,
       dynoRunsFor, addDynoRun, renameDynoRun, deleteDynoRun, setDynoBaseline, setDynoConfig,
     ],
   );
