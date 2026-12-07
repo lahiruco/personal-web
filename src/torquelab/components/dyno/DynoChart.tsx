@@ -48,6 +48,7 @@ export const LIMITER_COLOR: Record<ConstraintId, string> = {
   revLimiter: '#ff7a45',
   railCapacity: '#c9a227',
   timing: '#3ddc97',
+  limpMode: '#ff3d8b',
 };
 
 const H = 300;

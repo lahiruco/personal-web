@@ -35,15 +35,29 @@ import {
   timingEfficiency,
   type EngineConstants,
 } from './physics';
-import type { LoadMode, Restriction, SimInputs, SimOutputs, SimState } from './types';
+import { NO_FAULTS, type ComponentFaults, type LoadMode, type Restriction, type SimInputs, type SimOutputs, type SimState } from './types';
 
 export interface EngineModel {
   c: EngineConstants;
   cal: Calibration;
+  /** Simulated mechanical faults (diagnostics); all zero for a healthy engine */
+  faults: ComponentFaults;
 }
 
-export function createEngineModel(profile: EngineProfile, cal: Calibration, env: Environment = STANDARD_ENVIRONMENT): EngineModel {
-  return { c: engineConstants(profile, env), cal };
+export function createEngineModel(
+  profile: EngineProfile,
+  cal: Calibration,
+  env: Environment = STANDARD_ENVIRONMENT,
+  faults: ComponentFaults = NO_FAULTS,
+): EngineModel {
+  return { c: engineConstants(profile, env), cal, faults };
+}
+
+/** Share of boost capacity left with a VGT stuck open — worst at low speed, where the vanes should be closed. */
+export function vgtStuckFactor(rpm: number, severity: number, c: EngineConstants): number {
+  if (severity <= 0 || c.turbo !== 'variable-geometry') return 1;
+  const low = clamp(1 - (rpm - c.idleRpm) / Math.max(1, 0.75 * c.redlineRpm - c.idleRpm), 0.1, 1);
+  return 1 - 0.8 * severity * low;
 }
 
 export function initialState(opts: { warm?: boolean; ambientC?: number } = {}): SimState {
@@ -86,7 +100,12 @@ const RPM_PER_RAD_S = 60 / (2 * Math.PI);
 
 export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt: number): { state: SimState; out: SimOutputs } {
   const { c, cal } = model;
+  const faults = model.faults ?? NO_FAULTS;
+  const derate = input.derate ?? null;
   const m = cal.maps;
+  // A blocked injector on one cylinder removes part of that cylinder's share of the fuel.
+  const deliveredShare = 1 - (0.6 * clamp(faults.injectorBlocked, 0, 1)) / c.cylinders;
+  const maxRail = c.maxRailBar * (1 - 0.45 * clamp(faults.railRegulatorWeak, 0, 1));
   const pedal = clamp(input.pedal, 0, 1);
   const rpm = s.rpm;
 
@@ -113,10 +132,11 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   const combust = (f: number) => {
     const timing = lookup2D(m.injectionTiming, rpm, f);
     const timingOpt = optimalTimingDeg(rpm, f);
-    const lambda = lambdaOf(air, f);
+    const burnt = f * deliveredShare;
+    const lambda = lambdaOf(air, burnt);
     const timingEff = timingEfficiency(timing, timingOpt);
     const eff = baseEfficiency(rpm, c) * lambdaEfficiency(lambda) * timingEff * railEfficiency(s.railBar, optRail(f));
-    const indicated = indicatedTorqueNm(f, eff, c);
+    const indicated = indicatedTorqueNm(burnt, eff, c);
     return { timing, timingOpt, timingEff, lambda, indicated, brake: indicated - friction };
   };
 
@@ -168,6 +188,18 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
     torqueLimited = stage('torque', 'ecu', f, requestNm, torqueLimit, 'N·m');
   }
 
+  // ── Limp mode: the ECU's reduced-power cap after a serious fault ─────
+  if (derate && comb.brake > derate.torqueCapNm + 0.5 && fuel > 0) {
+    const requestNm = comb.brake;
+    let f = fuel;
+    let probe = comb;
+    for (let i = 0; i < 4 && probe.brake > derate.torqueCapNm + 0.5 && f > 0; i++) {
+      f *= (derate.torqueCapNm + friction) / Math.max(1e-6, probe.indicated);
+      probe = combust(f);
+    }
+    stage('limpMode', 'ecu', f, requestNm, derate.torqueCapNm, 'N·m');
+  }
+
   // ── EGT protection: derate fuel above the limit ──────────────────────
   const egtProtection =
     s.egtC > c.egtLimitC && fuel > 0 &&
@@ -208,8 +240,10 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   }
 
   // ── Air path: boost follows min(target, turbo capacity) ──────────────
-  const boostTarget = c.turbocharged ? lookup2D(m.boostTarget, rpm, fuel) : 0;
-  const capacity = boostCapacityBar(rpm, fuel, c);
+  const mapBoostTarget = c.turbocharged ? lookup2D(m.boostTarget, rpm, fuel) : 0;
+  const boostTarget = derate ? Math.min(mapBoostTarget, derate.boostCapBar) : mapBoostTarget;
+  const capacity =
+    boostCapacityBar(rpm, fuel, c) * (1 - 0.55 * clamp(faults.boostLeak, 0, 1)) * vgtStuckFactor(rpm, clamp(faults.vgtStuckOpen, 0, 1), c);
   // A fixed-geometry turbo has no boost control: it makes what exhaust energy allows.
   const boostSteady = c.turbo === 'fixed-geometry' ? capacity : Math.min(boostTarget, capacity);
   if (c.turbocharged && c.turbo !== 'fixed-geometry' && fuel > 0.5) {
@@ -235,9 +269,9 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
 
   // ── Rail pressure ────────────────────────────────────────────────────
   const railRequest = fuelEnabled || rpm > 0 ? lookup2D(m.railPressure, rpm, fuel) : 0;
-  const railTarget = Math.min(c.maxRailBar, railRequest);
-  if (railRequest > c.maxRailBar + 1 && fuel > 0.5) {
-    restrictions.push({ id: 'railCapacity', kind: 'hardware', torqueCutNm: 0, fuelCutMg: 0, requested: railRequest, allowed: c.maxRailBar, unit: 'bar' });
+  const railTarget = Math.min(maxRail, railRequest);
+  if (railRequest > maxRail + 1 && fuel > 0.5) {
+    restrictions.push({ id: 'railCapacity', kind: 'hardware', torqueCutNm: 0, fuelCutMg: 0, requested: railRequest, allowed: maxRail, unit: 'bar' });
   }
   const nextRail = s.railBar + ((railTarget - s.railBar) * dt) / RAIL_TAU_S;
 
@@ -257,7 +291,9 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   const heatIn = fuelGs * 1e-3 * DIESEL_LHV * 0.27;
   const fan = s.coolantC > FAN_ON_C ? 1.6 : 1;
   const radiator = s.coolantC > THERMOSTAT_C ? 6000 * (s.coolantC - THERMOSTAT_C) * fan : 0;
-  const ambientLoss = 15 * (s.coolantC - c.ambientC);
+  // A thermostat stuck open lets coolant reach the radiator before it is warm.
+  const bypass = 180 * clamp(faults.thermostatStuckOpen, 0, 1) * Math.max(0, s.coolantC - c.ambientC) * (s.coolantC > THERMOSTAT_C ? 0 : 1);
+  const ambientLoss = 15 * (s.coolantC - c.ambientC) + bypass;
   const nextCoolant = s.coolantC + ((heatIn - radiator - ambientLoss) * dt) / COOLANT_CAPACITY_J_K;
 
   // ── Derived outputs ──────────────────────────────────────────────────

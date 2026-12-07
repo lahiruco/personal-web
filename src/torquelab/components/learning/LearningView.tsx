@@ -1,0 +1,112 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Clock, RotateCcw } from 'lucide-react';
+import { lessonStatus, summarise } from '@/torquelab/engine/learning';
+import { LEARNING_DISCLAIMER, LESSONS, LESSON_IDS, getLesson } from '@/torquelab/data/learning/lessons';
+import { TL_BASE } from '@/torquelab/lib/navigation';
+import { useLearningProgress } from '@/torquelab/hooks/useLearningProgress';
+import { cn } from '@/torquelab/lib/cn';
+import { Button, ButtonLink, PageHeader, Panel, Tag } from '@/torquelab/components/ui';
+import { STATUS_TAG } from './status';
+
+export function LearningView() {
+  const lp = useLearningProgress();
+  const sum = summarise(lp.progress, LESSON_IDS);
+  const next = sum.nextId ? getLesson(sum.nextId) : null;
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        code="07"
+        eyebrow="Learning Centre"
+        title="Learning Centre"
+        description="Six short lessons on how a modern diesel and its ECU work. Each has interactive figures running on your virtual engine, and a quiz to check your understanding."
+      />
+
+      <Panel title="Your progress" code="PRG">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[13px] text-tl-muted">
+                <span className="tl-num text-[22px] font-semibold text-tl-fg">{lp.hydrated ? sum.completed : '–'}</span> / {sum.total} lessons completed
+              </span>
+              {sum.inProgress > 0 && <span className="text-[12px] text-tl-amber">{sum.inProgress} in progress</span>}
+            </div>
+            <div className="mt-2 flex h-2 gap-1" aria-hidden>
+              {LESSONS.map((l) => {
+                const st = lessonStatus(lp.progress, l.id);
+                return <div key={l.id} className={cn('flex-1', st === 'completed' ? 'bg-tl-green' : st === 'inProgress' ? 'bg-tl-amber/60' : 'bg-tl-line2')} />;
+              })}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {lp.hydrated &&
+              (next ? (
+                <ButtonLink href={`${TL_BASE}/learning/${next.id}`} variant="primary">
+                  {sum.completed + sum.inProgress === 0 ? 'Start' : 'Continue'}: {next.title} <ArrowRight size={13} />
+                </ButtonLink>
+              ) : (
+                <Tag tone="green">All lessons complete</Tag>
+              ))}
+            {sum.completed + sum.inProgress > 0 &&
+              (confirmReset ? (
+                <span className="flex items-center gap-1">
+                  <Button
+                    variant="danger"
+                    className="h-9"
+                    onClick={() => {
+                      lp.reset();
+                      setConfirmReset(false);
+                    }}
+                  >
+                    Reset all progress
+                  </Button>
+                  <Button variant="ghost" className="h-9" onClick={() => setConfirmReset(false)}>
+                    Cancel
+                  </Button>
+                </span>
+              ) : (
+                <Button variant="ghost" className="h-9" onClick={() => setConfirmReset(true)} title="Clear lesson progress and quiz scores in this browser">
+                  <RotateCcw size={13} /> Reset
+                </Button>
+              ))}
+          </div>
+        </div>
+      </Panel>
+
+      <ol className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        {LESSONS.map((l) => {
+          const st = lessonStatus(lp.progress, l.id);
+          const best = lp.progress[l.id]?.bestScore;
+          return (
+            <li key={l.id}>
+              <Link
+                href={`${TL_BASE}/learning/${l.id}`}
+                className="group flex h-full flex-col border border-tl-line bg-tl-panel p-4 transition-colors hover:border-tl-cyan/60 hover:bg-tl-hover"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="tl-num text-[12px] font-semibold tracking-[0.14em] text-tl-cyan">L{String(l.number).padStart(2, '0')}</span>
+                  {lp.hydrated && <Tag tone={STATUS_TAG[st].tone}>{STATUS_TAG[st].label}</Tag>}
+                </div>
+                <h2 className="mt-2 font-tech text-[20px] font-bold uppercase leading-tight tracking-[0.02em] text-tl-fg group-hover:text-tl-cyan">{l.title}</h2>
+                <p className="mt-1.5 flex-1 text-[12.5px] leading-relaxed text-tl-muted">{l.summary}</p>
+                <div className="mt-3 flex items-center gap-4 border-t border-tl-line pt-2.5 text-[11.5px] text-tl-dim">
+                  <span className="flex items-center gap-1.5">
+                    <Clock size={12} /> {l.minutes} min
+                  </span>
+                  <span>{l.sections.length} sections</span>
+                  <span>{l.quiz.length}-question quiz</span>
+                  {best != null && <span className="tl-num ml-auto text-tl-muted">Best {Math.round(best * 100)}%</span>}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-[11.5px] text-tl-dim">{LEARNING_DISCLAIMER} Progress is saved in this browser.</p>
+    </div>
+  );
+}

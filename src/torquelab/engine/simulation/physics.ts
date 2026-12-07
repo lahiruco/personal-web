@@ -120,10 +120,15 @@ export function volumetricEfficiency(rpm: number): number {
 export const COMPRESSOR_EFFICIENCY = 0.72;
 export const INTERCOOLER_EFFECTIVENESS = 0.72;
 
+/** Air temperature leaving the compressor, before any intercooler, K. */
+export function compressorOutletK(boostBar: number, c: Pick<EngineConstants, 'ambientBar' | 'ambientK'>): number {
+  const pr = (c.ambientBar + Math.max(0, boostBar)) / c.ambientBar;
+  return c.ambientK * (1 + (pr ** 0.2857 - 1) / COMPRESSOR_EFFICIENCY);
+}
+
 /** Charge-air temperature after the compressor (and intercooler, if fitted), K. */
 export function chargeTempK(boostBar: number, c: EngineConstants): number {
-  const pr = (c.ambientBar + Math.max(0, boostBar)) / c.ambientBar;
-  const compressorOut = c.ambientK * (1 + (pr ** 0.2857 - 1) / COMPRESSOR_EFFICIENCY);
+  const compressorOut = compressorOutletK(boostBar, c);
   const effectiveness = c.intercooled ? INTERCOOLER_EFFECTIVENESS : 0;
   return compressorOut - (compressorOut - c.ambientK) * effectiveness;
 }

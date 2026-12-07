@@ -9,6 +9,7 @@ import {
   diffCalibration,
   fillBilinear,
   fullRange,
+  isMapId,
   normaliseRange,
   offsetCells,
   replaceMap,
@@ -107,11 +108,14 @@ export function CalibrationView() {
   useEffect(() => {
     if (!hydrated || didInit.current) return;
     didInit.current = true;
+    // `?map=<id>` (from the Learning Centre) opens that map.
+    const wanted = new URLSearchParams(window.location.search).get('map');
+    if (wanted && isMapId(wanted)) return selectMap(wanted);
     const m = active.maps.injectionQuantity;
     const last = m.values.length - 1;
     setSelection({ x0: 0, x1: m.x.values.length - 1, y0: last, y1: last });
     setCursor({ col: 0, row: last });
-  }, [hydrated, active.maps]);
+  }, [hydrated, active.maps, selectMap]);
 
   const diffs = useMemo(() => diffCalibration(stock.maps, active.maps), [stock, active]);
   const editedCells = useMemo(() => Object.values(diffs).reduce((a, d) => a + d.changed, 0), [diffs]);

@@ -28,3 +28,29 @@ export function clearWorkspace(): void {
     /* ignore */
   }
 }
+
+/** Read a separate stored record (e.g. learning progress), or null. */
+export function loadRecord<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRecord<T>(key: string, data: T): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    /* storage unavailable — progress lasts for this visit only */
+  }
+}
+
+export function clearRecord(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
