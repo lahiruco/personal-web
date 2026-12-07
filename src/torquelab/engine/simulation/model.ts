@@ -14,6 +14,8 @@ import { lookup1D, lookup2D } from '../calibration/interpolate';
 import {
   AFR_STOICH,
   AMBIENT_C,
+  STANDARD_ENVIRONMENT,
+  type Environment,
   DIESEL_DENSITY,
   DIESEL_LHV,
   airMassMg,
@@ -33,26 +35,27 @@ import {
   timingEfficiency,
   type EngineConstants,
 } from './physics';
-import type { LoadMode, SimInputs, SimOutputs, SimState } from './types';
+import type { LoadMode, Restriction, SimInputs, SimOutputs, SimState } from './types';
 
 export interface EngineModel {
   c: EngineConstants;
   cal: Calibration;
 }
 
-export function createEngineModel(profile: EngineProfile, cal: Calibration): EngineModel {
-  return { c: engineConstants(profile), cal };
+export function createEngineModel(profile: EngineProfile, cal: Calibration, env: Environment = STANDARD_ENVIRONMENT): EngineModel {
+  return { c: engineConstants(profile, env), cal };
 }
 
-export function initialState(opts: { warm?: boolean } = {}): SimState {
-  const coolant = opts.warm === false ? AMBIENT_C : 85;
+export function initialState(opts: { warm?: boolean; ambientC?: number } = {}): SimState {
+  const ambient = opts.ambientC ?? AMBIENT_C;
+  const coolant = opts.warm === false ? ambient : 85;
   return {
     time: 0,
     phase: 'off',
     rpm: 0,
     boostBar: 0,
     railBar: 0,
-    egtC: AMBIENT_C + 10,
+    egtC: ambient + 10,
     coolantC: coolant,
     idleIntegralMg: 0,
   };
@@ -103,51 +106,84 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   else idleIntegral = 0;
   const idleFuel = fuelEnabled ? clamp(IDLE_KP * idleErr + idleIntegral, 0, IDLE_MAX_MG) : 0;
 
-  // ── Driver demand & rev limiter ──────────────────────────────────────
-  const pedalFuel = fuelEnabled ? lookup2D(m.injectionQuantity, rpm, pedal * 100) : 0;
-  let fuel = Math.max(pedalFuel, idleFuel);
-  const revFactor = clamp((c.redlineRpm + 80 - rpm) / 160, 0, 1);
-  const revLimiter = revFactor < 1 && pedalFuel > idleFuel && fuel > 0;
-  fuel *= revFactor;
-
-  // ── Smoke limiter: fuel capped by the air actually in the cylinder ───
-  const air = airMassMg(rpm, s.boostBar, c);
-  const lambdaMin = Math.max(0.5, lookup1D(m.smokeLimiter, rpm));
-  const smokeLimitFuel = air / (AFR_STOICH * lambdaMin);
-  const smokeLimited = fuel > smokeLimitFuel + 1e-9;
-  if (smokeLimited) fuel = smokeLimitFuel;
-
   // ── Combustion model for a candidate fuel quantity ───────────────────
+  const air = airMassMg(rpm, s.boostBar, c);
   const optRail = (f: number) => optimalRailBar(rpm, f, c);
   const friction = frictionTorqueNm(rpm, s.coolantC, c);
   const combust = (f: number) => {
     const timing = lookup2D(m.injectionTiming, rpm, f);
     const timingOpt = optimalTimingDeg(rpm, f);
     const lambda = lambdaOf(air, f);
-    const eff =
-      baseEfficiency(rpm, c) *
-      lambdaEfficiency(lambda) *
-      timingEfficiency(timing, timingOpt) *
-      railEfficiency(s.railBar, optRail(f));
+    const timingEff = timingEfficiency(timing, timingOpt);
+    const eff = baseEfficiency(rpm, c) * lambdaEfficiency(lambda) * timingEff * railEfficiency(s.railBar, optRail(f));
     const indicated = indicatedTorqueNm(f, eff, c);
-    return { timing, timingOpt, lambda, indicated, brake: indicated - friction };
+    return { timing, timingOpt, timingEff, lambda, indicated, brake: indicated - friction };
   };
+
+  // Each fuel-path stage records what it removed, so the UI can say which
+  // limiter is restricting torque and by how much.
+  const restrictions: Restriction[] = [];
+  let fuel = 0;
+  let comb = combust(0);
+  const stage = (id: Restriction['id'], kind: Restriction['kind'], allowedFuel: number, requested: number, allowed: number, unit: string) => {
+    if (!(allowedFuel < fuel - 1e-9)) return false;
+    const before = comb.brake;
+    const cut = fuel - allowedFuel;
+    fuel = Math.max(0, allowedFuel);
+    comb = combust(fuel);
+    restrictions.push({ id, kind, torqueCutNm: Math.max(0, before - comb.brake), fuelCutMg: cut, requested, allowed, unit });
+    return true;
+  };
+
+  // ── Driver demand ────────────────────────────────────────────────────
+  const pedalFuel = fuelEnabled ? lookup2D(m.injectionQuantity, rpm, pedal * 100) : 0;
+  const demandFuel = Math.max(pedalFuel, idleFuel);
+  fuel = demandFuel;
+  comb = combust(fuel);
+  const demandTorque = comb.brake;
+
+  // ── Rev limiter ──────────────────────────────────────────────────────
+  const revFactor = clamp((c.redlineRpm + 80 - rpm) / 160, 0, 1);
+  const revLimiter = pedalFuel > idleFuel && fuel > 0 && stage('revLimiter', 'ecu', fuel * revFactor, rpm, c.redlineRpm, 'rpm');
+
+  // ── Injector capacity (hardware) ─────────────────────────────────────
+  const injector = stage('injector', 'hardware', Math.min(fuel, c.injectorMaxMg), fuel, c.injectorMaxMg, 'mg');
+
+  // ── Smoke limiter: fuel capped by the air actually in the cylinder ───
+  const lambdaMin = Math.max(0.5, lookup1D(m.smokeLimiter, rpm));
+  const smokeLimitFuel = air / (AFR_STOICH * lambdaMin);
+  const smokeLimited = stage('smoke', 'ecu', Math.min(fuel, smokeLimitFuel), fuel, smokeLimitFuel, 'mg');
 
   // ── Torque limiter ───────────────────────────────────────────────────
   const torqueLimit = lookup1D(m.torqueLimiter, rpm);
-  let comb = combust(fuel);
   let torqueLimited = false;
-  for (let i = 0; i < 4 && comb.brake > torqueLimit + 0.5 && fuel > 0; i++) {
-    torqueLimited = true;
-    fuel *= (torqueLimit + friction) / Math.max(1e-6, comb.indicated);
-    comb = combust(fuel);
+  if (comb.brake > torqueLimit + 0.5 && fuel > 0) {
+    const requestNm = comb.brake;
+    let f = fuel;
+    let probe = comb;
+    for (let i = 0; i < 4 && probe.brake > torqueLimit + 0.5 && f > 0; i++) {
+      f *= (torqueLimit + friction) / Math.max(1e-6, probe.indicated);
+      probe = combust(f);
+    }
+    torqueLimited = stage('torque', 'ecu', f, requestNm, torqueLimit, 'N·m');
   }
 
   // ── EGT protection: derate fuel above the limit ──────────────────────
-  const egtProtection = s.egtC > c.egtLimitC && fuel > 0;
-  if (egtProtection) {
-    fuel *= clamp(1 - (s.egtC - c.egtLimitC) / 120, 0.55, 1);
-    comb = combust(fuel);
+  const egtProtection =
+    s.egtC > c.egtLimitC && fuel > 0 &&
+    stage('egtProtection', 'ecu', fuel * clamp(1 - (s.egtC - c.egtLimitC) / 120, 0.55, 1), s.egtC, c.egtLimitC, '°C');
+
+  // ── Timing away from optimum (combustion physics) ────────────────────
+  if (fuel > 0.5 && comb.timingEff < 0.99) {
+    restrictions.push({
+      id: 'timing',
+      kind: 'physics',
+      torqueCutNm: Math.max(0, comb.indicated * (1 / comb.timingEff - 1)),
+      fuelCutMg: 0,
+      requested: comb.timing,
+      allowed: comb.timingOpt,
+      unit: '°BTDC',
+    });
   }
 
   // ── Engine speed ─────────────────────────────────────────────────────
@@ -173,21 +209,42 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   const capacity = boostCapacityBar(rpm, fuel, c);
   // A fixed-geometry turbo has no boost control: it makes what exhaust energy allows.
   const boostSteady = c.turbo === 'fixed-geometry' ? capacity : Math.min(boostTarget, capacity);
+  if (c.turbocharged && c.turbo !== 'fixed-geometry' && fuel > 0.5) {
+    if (boostTarget > capacity + 0.02) {
+      const atHardwareMax = capacity >= c.turboMaxBoostBar - 1e-6;
+      restrictions.push({
+        id: 'turboCapacity',
+        kind: atHardwareMax ? 'hardware' : 'physics',
+        torqueCutNm: 0,
+        fuelCutMg: 0,
+        requested: boostTarget,
+        allowed: capacity,
+        unit: 'bar',
+      });
+    }
+    if (boostSteady - s.boostBar > 0.08) {
+      restrictions.push({ id: 'turboLag', kind: 'physics', torqueCutNm: 0, fuelCutMg: 0, requested: boostSteady, allowed: s.boostBar, unit: 'bar' });
+    }
+  }
   const boostTau = boostSteady > s.boostBar ? boostRiseTau(rpm, fuel, c) : BOOST_FALL_TAU_S;
   const nextBoost = Math.max(0, s.boostBar + ((boostSteady - s.boostBar) * dt) / boostTau);
   const overboost = c.turbocharged && s.boostBar > c.maxBoostBar * 1.05;
 
   // ── Rail pressure ────────────────────────────────────────────────────
-  const railTarget = fuelEnabled || rpm > 0 ? Math.min(c.maxRailBar, lookup2D(m.railPressure, rpm, fuel)) : 0;
+  const railRequest = fuelEnabled || rpm > 0 ? lookup2D(m.railPressure, rpm, fuel) : 0;
+  const railTarget = Math.min(c.maxRailBar, railRequest);
+  if (railRequest > c.maxRailBar + 1 && fuel > 0.5) {
+    restrictions.push({ id: 'railCapacity', kind: 'hardware', torqueCutNm: 0, fuelCutMg: 0, requested: railRequest, allowed: c.maxRailBar, unit: 'bar' });
+  }
   const nextRail = s.railBar + ((railTarget - s.railBar) * dt) / RAIL_TAU_S;
 
   // ── Exhaust gas temperature ──────────────────────────────────────────
   const running = rpm > 50;
   const egtTarget = running
     ? fuel > 0.05
-      ? egtSteadyC(comb.lambda, comb.timing - comb.timingOpt, rpm)
-      : 120 + 0.01 * rpm // motoring: pumping cool air
-    : AMBIENT_C + 10;
+      ? egtSteadyC(comb.lambda, comb.timing - comb.timingOpt, rpm, c.ambientC)
+      : 120 + (c.ambientC - AMBIENT_C) + 0.01 * rpm // motoring: pumping cool air
+    : c.ambientC + 10;
   const egtTau = running ? EGT_TAU_S : 20;
   const nextEgt = s.egtC + ((egtTarget - s.egtC) * dt) / egtTau;
 
@@ -197,7 +254,7 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   const heatIn = fuelGs * 1e-3 * DIESEL_LHV * 0.27;
   const fan = s.coolantC > FAN_ON_C ? 1.6 : 1;
   const radiator = s.coolantC > THERMOSTAT_C ? 6000 * (s.coolantC - THERMOSTAT_C) * fan : 0;
-  const ambientLoss = 15 * (s.coolantC - AMBIENT_C);
+  const ambientLoss = 15 * (s.coolantC - c.ambientC);
   const nextCoolant = s.coolantC + ((heatIn - radiator - ambientLoss) * dt) / COOLANT_CAPACITY_J_K;
 
   // ── Derived outputs ──────────────────────────────────────────────────
@@ -225,12 +282,15 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
     smokePct: smoke,
     loadTorqueNm: loadTorque,
     limiters: {
+      injector,
       smoke: smokeLimited && fuel > 0,
       torque: torqueLimited,
       egtProtection,
       revLimiter,
       overboost,
     },
+    restrictions: restrictions.sort((a, b) => b.torqueCutNm - a.torqueCutNm),
+    demandTorqueNm: phase === 'off' && rpm <= 0 ? 0 : demandTorque,
     stress: {
       mechanical,
       thermal: s.egtC / c.egtLimitC,
@@ -248,7 +308,9 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
       timingDeg: comb.timing,
       timingOptimalDeg: comb.timingOpt,
       railTargetBar: railTarget,
+      railRequestBar: railRequest,
       airMassMg: air,
+      demandFuelMg: demandFuel,
     },
   };
 

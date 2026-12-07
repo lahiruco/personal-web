@@ -40,6 +40,11 @@ export const TD20_CR: EngineProfile = {
     redlineRpm: 4600,
     egtLimitC: 780,
   },
+  hardware: {
+    designTorqueNm: 390,
+    turboMaxBoostBar: 2.0,
+    injectorMaxMg: 75,
+  },
   rated: {
     powerKw: 110,
     powerRpm: 4000,

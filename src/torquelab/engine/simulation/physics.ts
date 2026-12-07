@@ -9,10 +9,11 @@
  */
 import type { EngineProfile, TurboType } from '@/torquelab/types';
 import { displacementCc } from '../calculations/geometry';
+import { hardwareOf } from '../models/hardware';
 
 // ── Constants ─────────────────────────────────────────────────────────────
+/** Reference ambient temperature, °C */
 export const AMBIENT_C = 25;
-const AMBIENT_K = AMBIENT_C + 273.15;
 const AMBIENT_BAR = 1.01325;
 const R_AIR = 287; // J/(kg·K)
 /** Lower heating value of diesel, J/kg */
@@ -30,8 +31,23 @@ const smoothstep = (t: number) => {
   return x * x * (3 - 2 * x);
 };
 
+// ── Test environment ──────────────────────────────────────────────────────
+/** Air the engine breathes. Comparisons hold this identical for both runs. */
+export interface Environment {
+  /** Ambient air temperature, °C */
+  ambientC: number;
+  /** Ambient (barometric) pressure, bar absolute */
+  ambientPressureBar: number;
+}
+
+/** Reference conditions: 25 °C, sea-level pressure. */
+export const STANDARD_ENVIRONMENT: Environment = { ambientC: AMBIENT_C, ambientPressureBar: AMBIENT_BAR };
+
 // ── Engine constants derived from a profile ───────────────────────────────
 export interface EngineConstants {
+  ambientC: number;
+  ambientK: number;
+  ambientBar: number;
   cylinders: number;
   /** Swept volume of one cylinder, m³ */
   vCylM3: number;
@@ -51,6 +67,12 @@ export interface EngineConstants {
   fuelRefMg: number;
   /** BMEP the engine is designed to sustain, bar */
   designBmepBar: number;
+  /** Hardware: highest boost the compressor can produce, bar gauge */
+  turboMaxBoostBar: number;
+  /** Hardware: largest fuel quantity per stroke the injectors can deliver, mg */
+  injectorMaxMg: number;
+  /** Hardware: sustained brake-torque design limit, N·m */
+  designTorqueNm: number;
 }
 
 const SPOOL_RPM: Record<TurboType, number> = {
@@ -59,17 +81,22 @@ const SPOOL_RPM: Record<TurboType, number> = {
   'fixed-geometry': 2100,
 };
 
-export function engineConstants(p: EngineProfile): EngineConstants {
+export function engineConstants(p: EngineProfile, env: Environment = STANDARD_ENVIRONMENT): EngineConstants {
   const cc = displacementCc(p.geometry);
   const litres = cc / 1000;
+  const hw = hardwareOf(p);
+  const turbocharged = p.induction.type === 'turbocharged';
   return {
+    ambientC: env.ambientC,
+    ambientK: env.ambientC + 273.15,
+    ambientBar: env.ambientPressureBar,
     cylinders: p.geometry.cylinders,
     vCylM3: cc / p.geometry.cylinders / 1e6,
     displacementL: litres,
     compressionRatio: p.geometry.compressionRatio,
     idleRpm: p.limits.idleRpm,
     redlineRpm: p.limits.redlineRpm,
-    turbocharged: p.induction.type === 'turbocharged',
+    turbocharged,
     turbo: p.induction.turbo,
     intercooled: p.induction.intercooled,
     maxBoostBar: p.induction.type === 'turbocharged' ? p.induction.maxBoostBar : 0,
@@ -77,7 +104,10 @@ export function engineConstants(p: EngineProfile): EngineConstants {
     egtLimitC: p.limits.egtLimitC,
     spoolRpm: SPOOL_RPM[p.induction.turbo],
     fuelRefMg: 0.12 * (cc / p.geometry.cylinders),
-    designBmepBar: litres > 0 ? (4 * Math.PI * p.rated.torqueNm * 1.15) / (litres / 1000) / 1e5 : 20,
+    designBmepBar: litres > 0 ? (4 * Math.PI * hw.designTorqueNm) / (litres / 1000) / 1e5 : 20,
+    turboMaxBoostBar: turbocharged ? hw.turboMaxBoostBar : 0,
+    injectorMaxMg: hw.injectorMaxMg,
+    designTorqueNm: hw.designTorqueNm,
   };
 }
 
@@ -87,17 +117,20 @@ export function volumetricEfficiency(rpm: number): number {
   return 0.84 + 0.06 * Math.exp(-(((rpm - 2400) / 1400) ** 2)) - 0.02 * Math.max(0, (rpm - 4000) / 1000);
 }
 
+export const COMPRESSOR_EFFICIENCY = 0.72;
+export const INTERCOOLER_EFFECTIVENESS = 0.72;
+
 /** Charge-air temperature after the compressor (and intercooler, if fitted), K. */
 export function chargeTempK(boostBar: number, c: EngineConstants): number {
-  const pr = (AMBIENT_BAR + Math.max(0, boostBar)) / AMBIENT_BAR;
-  const compressorOut = AMBIENT_K * (1 + (pr ** 0.2857 - 1) / 0.72);
-  const effectiveness = c.intercooled ? 0.72 : 0;
-  return compressorOut - (compressorOut - AMBIENT_K) * effectiveness;
+  const pr = (c.ambientBar + Math.max(0, boostBar)) / c.ambientBar;
+  const compressorOut = c.ambientK * (1 + (pr ** 0.2857 - 1) / COMPRESSOR_EFFICIENCY);
+  const effectiveness = c.intercooled ? INTERCOOLER_EFFECTIVENESS : 0;
+  return compressorOut - (compressorOut - c.ambientK) * effectiveness;
 }
 
 /** Trapped air mass per cylinder per cycle, mg. */
 export function airMassMg(rpm: number, boostBar: number, c: EngineConstants): number {
-  const pPa = (AMBIENT_BAR + Math.max(0, boostBar)) * 1e5;
+  const pPa = (c.ambientBar + Math.max(0, boostBar)) * 1e5;
   return ((volumetricEfficiency(rpm) * pPa * c.vCylM3) / (R_AIR * chargeTempK(boostBar, c))) * 1e6;
 }
 
@@ -110,8 +143,7 @@ export function boostCapacityBar(rpm: number, fuelMg: number, c: EngineConstants
   if (!c.turbocharged) return 0;
   const spool = smoothstep((rpm - (c.spoolRpm - 800)) / 800);
   const energy = 0.2 + 0.8 * Math.min(1.2, Math.max(0, fuelMg) / c.fuelRefMg) ** 0.7;
-  const compressorLimit = c.maxBoostBar * 1.35;
-  return Math.min(compressorLimit, c.maxBoostBar * 1.3 * spool * energy);
+  return Math.min(c.turboMaxBoostBar, c.turboMaxBoostBar * 0.96 * spool * energy);
 }
 
 /** Time constant for boost to rise towards its steady value, s. */
@@ -177,12 +209,13 @@ export function lambdaOf(airMg: number, fuelMg: number): number {
  * Steady exhaust-gas temperature, °C. Rises with richer mixtures, with
  * retarded timing (combustion finishes later, in the exhaust) and with speed.
  */
-export function egtSteadyC(lambda: number, timingDeltaDeg: number, rpm: number): number {
-  if (!Number.isFinite(lambda) || lambda > 40) return 100 + 0.01 * rpm;
+export function egtSteadyC(lambda: number, timingDeltaDeg: number, rpm: number, ambientC = AMBIENT_C): number {
+  const amb = ambientC - AMBIENT_C;
+  if (!Number.isFinite(lambda) || lambda > 40) return 100 + amb + 0.01 * rpm;
   const mix = 770 / Math.max(0.6, lambda) ** 0.9;
   const retard = 8 * Math.max(0, -timingDeltaDeg);
   const advance = -2 * Math.max(0, timingDeltaDeg);
-  return 100 + mix + retard + advance + 0.02 * (rpm - 2000);
+  return 100 + amb + mix + retard + advance + 0.02 * (rpm - 2000);
 }
 
 /** Visible smoke (opacity %), from lambda and atomisation quality. */

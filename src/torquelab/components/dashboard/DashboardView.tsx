@@ -10,7 +10,7 @@ import { fmt, LABELS } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, ButtonLink, Panel, Readout, SimulatedTag, Tag } from '@/torquelab/components/ui';
 import { EngineSchematic } from '@/torquelab/components/garage/EngineSchematic';
-import { useStockCalibration } from '@/torquelab/hooks/useStockCalibration';
+import { useActiveCalibration } from '@/torquelab/hooks/useActiveCalibration';
 import { useFullLoadCurve } from '@/torquelab/hooks/useFullLoadCurve';
 import { FullLoadChart } from './FullLoadChart';
 
@@ -24,7 +24,7 @@ export function DashboardView() {
   const info = MODE_INFO[mode];
   const other = MODE_INFO[mode === 'beginner' ? 'advanced' : 'beginner'];
   const modified = isModified(engine);
-  const calibration = useStockCalibration(engine);
+  const { active: calibration, saved } = useActiveCalibration(engine);
   const curve = useFullLoadCurve(engine, calibration);
 
   return (
@@ -117,7 +117,7 @@ export function DashboardView() {
         <Panel title="Engine performance overview" code="PWR" actions={<SimulatedTag label="Simulated estimate" />}>
           <FullLoadChart engine={engine} points={curve} />
           <p className="mt-4 border-t border-tl-line pt-3 text-xs leading-relaxed text-tl-dim">
-            Steady-state full-load sweep from the engine simulator on the stock calibration ({calibration.name}). A
+            Steady-state full-load sweep from the engine simulator on the {saved ? 'active modified' : 'stock'} calibration ({calibration.name}). A
             simulated estimate, not a dyno measurement — it responds to the engine specification in the Virtual Garage.
           </p>
         </Panel>
@@ -184,7 +184,7 @@ export function DashboardView() {
             <ButtonLink href="/torquelab/simulator" variant="primary">
               <Play size={13} /> Open simulator
             </ButtonLink>
-            <span className="text-xs text-tl-dim">Stock calibration</span>
+            <span className="truncate text-xs text-tl-dim">{saved ? saved.name : 'Stock calibration'}</span>
           </div>
         </Panel>
 

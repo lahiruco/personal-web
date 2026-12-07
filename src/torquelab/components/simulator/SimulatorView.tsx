@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { CHANNEL_HELP as H } from '@/torquelab/data/simulator/explanations';
-import { useStockCalibration } from '@/torquelab/hooks/useStockCalibration';
+import { useActiveCalibration } from '@/torquelab/hooks/useActiveCalibration';
 import { useEngineSimulation } from '@/torquelab/hooks/useEngineSimulation';
 import { fmt } from '@/torquelab/lib/format';
 import { kwToHp } from '@/torquelab/engine';
@@ -14,13 +14,18 @@ import { ControlPanel } from './ControlPanel';
 import { LimiterPanel } from './LimiterPanel';
 import { EventLog } from './EventLog';
 import { OperatingPointPanel } from './OperatingPointPanel';
+import { LimitingFactors } from './LimitingFactors';
 
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
 export function SimulatorView() {
-  const { engine, mode } = useTorqueLab();
-  const calibration = useStockCalibration(engine);
+  const { engine, mode, calibrationsFor, setActiveCalibration } = useTorqueLab();
+  const { active: calibration, saved, stock } = useActiveCalibration(engine);
+  const calOptions = useMemo(
+    () => [{ id: null, name: stock.name }, ...calibrationsFor(engine.id).map((c) => ({ id: c.id, name: c.name }))],
+    [stock.name, calibrationsFor, engine.id],
+  );
   const sim = useEngineSimulation(engine, calibration);
   const { out, inputs } = sim;
   const advanced = mode === 'advanced';
@@ -70,7 +75,7 @@ export function SimulatorView() {
         title="Engine Simulator"
         description={
           <>
-            Run the {engine.code} on its stock calibration. Every output comes from a simplified physical model and is a{' '}
+            Run the {engine.code} on {saved ? <>the calibration “{saved.name}”</> : 'its stock calibration'}. Every output comes from a simplified physical model and is a{' '}
             <span className="text-tl-amber">simulated estimate</span>, not a measurement.
           </>
         }
@@ -85,6 +90,9 @@ export function SimulatorView() {
             phase={out.phase}
             advanced={advanced}
             calibrationName={calibration.name}
+            calibrations={calOptions}
+            activeCalibrationId={saved?.id ?? null}
+            onCalibration={(id) => setActiveCalibration(engine.id, id)}
             onIgnition={sim.setIgnition}
             onPedal={sim.setPedal}
             onLoad={sim.setLoad}
@@ -145,6 +153,8 @@ export function SimulatorView() {
               </div>
             </div>
           </Panel>
+
+          <LimitingFactors out={out} />
 
           <Panel title="Live trends · last 30 s" code="TRD" actions={<SimulatedTag label="Simulated" />}>
             <TrendChart trend={sim.trend} version={sim.trendVersion} lanes={lanes} />

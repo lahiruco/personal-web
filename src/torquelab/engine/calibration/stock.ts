@@ -41,6 +41,15 @@ const PEDAL_AXIS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const round = (v: number, step: number) => Number((Math.round(v / step) * step).toFixed(4));
 
+/**
+ * Identifies the parts of an engine specification the stock calibration is
+ * generated from. If it changes, a saved calibration no longer sits on top of
+ * the same stock maps.
+ */
+export function specFingerprint(p: EngineProfile): string {
+  return JSON.stringify([p.geometry, p.induction, p.fuelSystem, p.limits, p.hardware ?? null, p.rated]);
+}
+
 export function rpmAxis(p: EngineProfile): number[] {
   const top = Math.ceil((p.limits.redlineRpm + 1) / 250) * 250;
   const axis = [p.limits.idleRpm];
@@ -100,7 +109,7 @@ function bisectMax(ok: (f: number) => boolean, hi: number): number {
 export function stockFullLoadFuel(p: EngineProfile, rpm: number): number {
   const c = engineConstants(p);
   const target = torqueAt(p, Math.min(rpm, p.limits.redlineRpm));
-  const fMax = 3 * c.fuelRefMg;
+  const fMax = Math.min(3 * c.fuelRefMg, c.injectorMaxMg);
   const smokeOk = bisectMax((f) => f <= steadyPoint(rpm, f, c).smokeMax, fMax);
   const egtOk = bisectMax((f) => steadyPoint(rpm, f, c).egt <= c.egtLimitC - EGT_MARGIN_C, fMax);
   const torqueOk = bisectMax((f) => steadyPoint(rpm, f, c).brake <= target, fMax);

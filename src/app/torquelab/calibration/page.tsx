@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { ModulePlaceholder } from '@/torquelab/components/common/ModulePlaceholder';
+import { CalibrationView } from '@/torquelab/components/calibration/CalibrationView';
 
 export const metadata: Metadata = { title: 'ECU Calibration' };
 
 export default function Page() {
-  return <ModulePlaceholder moduleId="calibration" />;
+  return <CalibrationView />;
 }

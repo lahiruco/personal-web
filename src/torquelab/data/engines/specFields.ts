@@ -2,9 +2,10 @@
  * Editable specification fields for the Virtual Garage.
  * Each field carries bounds, units and an educational explanation.
  */
-import type { EngineProfile } from '@/torquelab/types';
+import type { EngineHardwareLimits, EngineProfile } from '@/torquelab/types';
+import { hardwareOf } from '@/torquelab/engine/models/hardware';
 
-export type SpecGroupId = 'geometry' | 'induction' | 'fuel' | 'limits' | 'rated';
+export type SpecGroupId = 'geometry' | 'induction' | 'fuel' | 'limits' | 'hardware' | 'rated';
 
 export interface NumericSpecField {
   key: string;
@@ -27,10 +28,16 @@ export const SPEC_GROUPS: { id: SpecGroupId; label: string; code: string }[] = [
   { id: 'induction', label: 'Air Path', code: 'AIR' },
   { id: 'fuel', label: 'Fuel System', code: 'FUL' },
   { id: 'limits', label: 'Operating Limits', code: 'LIM' },
+  { id: 'hardware', label: 'Hardware Limits', code: 'HW' },
   { id: 'rated', label: 'Rated Output', code: 'OUT' },
 ];
 
 const field = (f: NumericSpecField) => f;
+
+const setHw = (e: EngineProfile, patch: Partial<EngineHardwareLimits>): EngineProfile => ({
+  ...e,
+  hardware: { ...hardwareOf(e), ...patch },
+});
 
 export const SPEC_FIELDS: NumericSpecField[] = [
   // Geometry
@@ -96,6 +103,25 @@ export const SPEC_FIELDS: NumericSpecField[] = [
     help: 'Exhaust gas temperature at which the ECU starts reducing fuel to protect the turbine and pistons.',
     get: (e) => e.limits.egtLimitC,
     set: (e, v) => ({ ...e, limits: { ...e.limits, egtLimitC: v } }),
+  }),
+  // Hardware limits
+  field({
+    key: 'designTorque', group: 'hardware', label: 'Design torque limit', unit: 'N·m', min: 80, max: 1200, step: 5, decimals: 0, beginner: true,
+    help: 'The torque the crankshaft, pistons, con-rods and driveline are built to carry continuously. The ECU torque limiter should stay below it; above it, mechanical stress passes 100%.',
+    get: (e) => hardwareOf(e).designTorqueNm,
+    set: (e, v) => setHw(e, { designTorqueNm: v }),
+  }),
+  field({
+    key: 'turboMax', group: 'hardware', label: 'Turbo compressor limit', unit: 'bar', min: 0, max: 4, step: 0.05, decimals: 2, beginner: true,
+    help: 'The most boost this compressor can physically produce. A boost target above it is simply never reached. (The rated "Max boost" is what the turbo is specified to run at in service.)',
+    get: (e) => hardwareOf(e).turboMaxBoostBar,
+    set: (e, v) => setHw(e, { turboMaxBoostBar: v }),
+  }),
+  field({
+    key: 'injectorMax', group: 'hardware', label: 'Injector capacity', unit: 'mg', min: 10, max: 200, step: 1, decimals: 0, beginner: true,
+    help: 'The most fuel each injector can deliver per stroke at full rail pressure. Fuel requested above this is not injected — no calibration value can get past it.',
+    get: (e) => hardwareOf(e).injectorMaxMg,
+    set: (e, v) => setHw(e, { injectorMaxMg: v }),
   }),
   // Rated output
   field({

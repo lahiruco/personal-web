@@ -6,6 +6,8 @@
  */
 import type { EngineProfile, Severity } from '@/torquelab/types';
 import { deriveEngineFigures } from '../models/derived';
+import { hardwareOf } from '../models/hardware';
+import { displacementCc } from '../calculations/geometry';
 
 export interface SpecCheck {
   id: string;
@@ -146,6 +148,41 @@ export function checkEngineSpec(e: EngineProfile): SpecCheck[] {
       severity: 'warning',
       title: 'High specific output',
       detail: `${d.specificPowerKwPerL.toFixed(0)} kW/L is high for a diesel; thermal load and EGT will be significant.`,
+    });
+  }
+
+  // ── Hardware limits ─────────────────────────────────────────────────
+  const hw = hardwareOf(e);
+  if (hw.designTorqueNm < e.rated.torqueNm) {
+    out.push({
+      id: 'hw-design-torque',
+      severity: 'critical',
+      title: 'Rated torque above the hardware design limit',
+      detail: `The engine is rated for ${e.rated.torqueNm} N·m but its parts are designed for ${hw.designTorqueNm} N·m. Even the stock calibration would overstress it.`,
+    });
+  } else if (hw.designTorqueNm < e.rated.torqueNm * 1.05) {
+    out.push({
+      id: 'hw-design-torque',
+      severity: 'warning',
+      title: 'Little mechanical margin',
+      detail: 'Production engines are designed with a margin above their rated torque. Here there is less than 5 %.',
+    });
+  }
+  if (isTurbo && hw.turboMaxBoostBar < e.induction.maxBoostBar) {
+    out.push({
+      id: 'hw-turbo',
+      severity: 'critical',
+      title: 'Turbo cannot reach the rated boost',
+      detail: `The compressor tops out at ${hw.turboMaxBoostBar.toFixed(2)} bar, below the ${e.induction.maxBoostBar.toFixed(2)} bar the engine is specified for.`,
+    });
+  }
+  const ccPerCyl = displacementCc(e.geometry) / Math.max(1, e.geometry.cylinders);
+  if (isDiesel && hw.injectorMaxMg < 0.11 * ccPerCyl) {
+    out.push({
+      id: 'hw-injector',
+      severity: 'warning',
+      title: 'Small injectors for this displacement',
+      detail: `${hw.injectorMaxMg} mg/stroke may not be enough fuel to reach the rated torque from ${ccPerCyl.toFixed(0)} cc per cylinder.`,
     });
   }
 

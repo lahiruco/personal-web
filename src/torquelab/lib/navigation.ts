@@ -39,7 +39,7 @@ export const NAV_MODULES: NavModule[] = [
     summary: 'Select and configure virtual engines.',
   },
   {
-    id: 'calibration', label: 'ECU Calibration', code: '03', href: `${TL_BASE}/calibration`, icon: SlidersHorizontal, status: 'planned', milestone: 3,
+    id: 'calibration', label: 'ECU Calibration', code: '03', href: `${TL_BASE}/calibration`, icon: SlidersHorizontal, status: 'live', milestone: 3,
     summary: 'Edit fuel, timing, boost, rail-pressure and limiter maps.',
     planned: [
       'Injection quantity, injection timing, boost target and rail pressure maps',

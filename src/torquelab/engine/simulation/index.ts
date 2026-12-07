@@ -1,4 +1,5 @@
 export * from './types';
 export * from './model';
 export * from './sweep';
-export { engineConstants, AMBIENT_C } from './physics';
+export * from './compare';
+export { engineConstants, AMBIENT_C, STANDARD_ENVIRONMENT, type Environment } from './physics';

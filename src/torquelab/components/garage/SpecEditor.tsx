@@ -1,7 +1,7 @@
 'use client';
 
 import { Lock } from 'lucide-react';
-import type { EngineProfile, TurboType } from '@/torquelab/types';
+import type { EngineProfile, SpecBasis, TurboType } from '@/torquelab/types';
 import { SPEC_FIELDS, SPEC_GROUPS } from '@/torquelab/data/engines/specFields';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { LABELS } from '@/torquelab/lib/format';
@@ -26,9 +26,29 @@ export function SpecEditor({ engine }: { engine: EngineProfile }) {
   const stock = stockOf(engine);
   const beginner = mode === 'beginner';
   const hiddenCount = SPEC_FIELDS.filter((f) => !f.beginner).length;
+  const validatedCount = SPEC_FIELDS.filter((f) => engine.specBasis?.[f.key]?.kind === 'validated').length;
+
+  const withBasis = (e: EngineProfile, key: string, basis: SpecBasis | null): EngineProfile => {
+    const next = { ...(e.specBasis ?? {}) };
+    if (basis) next[key] = basis;
+    else delete next[key];
+    return { ...e, specBasis: next };
+  };
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border border-tl-line bg-tl-panel/70 px-4 py-2.5 text-xs text-tl-muted">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Value basis</span>
+        <span className="border border-dashed border-tl-line2 px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-tl-dim">Assumed</span>
+        <span>educational assumption</span>
+        <span className="border border-tl-green/45 px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-tl-green">Validated</span>
+        <span>checked against a source you cite</span>
+        <span className="tl-num ml-auto text-tl-dim">
+          {validatedCount} of {SPEC_FIELDS.length} validated
+        </span>
+        {!beginner && <span className="basis-full text-[11px] text-tl-dim">Click a badge to record the source you checked a value against.</span>}
+      </div>
+
       {beginner && (
         <div className="flex flex-wrap items-center gap-2 border border-tl-line bg-tl-panel/70 px-4 py-2.5 text-xs text-tl-muted">
           <Tag tone="default">Beginner view</Tag>
@@ -50,7 +70,10 @@ export function SpecEditor({ engine }: { engine: EngineProfile }) {
                   value={f.get(engine)}
                   stockValue={stock ? f.get(stock) : undefined}
                   showHelp={beginner}
-                  onCommit={(v) => updateEngine(engine.id, (e) => f.set(e, v))}
+                  // A validated value that is then changed is no longer the validated value.
+                  onCommit={(v) => updateEngine(engine.id, (e) => withBasis(f.set(e, v), f.key, null))}
+                  basis={engine.specBasis?.[f.key]}
+                  onBasisChange={beginner ? undefined : (b) => updateEngine(engine.id, (e) => withBasis(e, f.key, b))}
                 />
               ))}
             </div>
