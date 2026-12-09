@@ -5,6 +5,7 @@ import { M } from '../Formula';
 import { FormulaCard } from '../FormulaCard';
 import { Figure, H3, LessonSection, P, TableWrap, UL } from '../LessonSection';
 import { FrictionFigure } from '../figures/FrictionFigure';
+import { FrictionExplorer } from '../explorers/Explorers';
 
 export function SectionB() {
   const exF = frictionForce(0.35, 2500);
@@ -48,6 +49,8 @@ export function SectionB() {
           method appears in the worked examples later in the lesson.
         </p>
       </Callout>
+
+      <FrictionExplorer />
 
       <H3>Static and kinetic friction</H3>
       <UL>

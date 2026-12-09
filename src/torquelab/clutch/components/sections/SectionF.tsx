@@ -5,6 +5,7 @@ import { Formula, M } from '../Formula';
 import { FormulaCard } from '../FormulaCard';
 import { Figure, H3, LessonSection, P, TableWrap, UL } from '../LessonSection';
 import { PressureFigure } from '../figures/PressureFigure';
+import { TheoryExplorer } from '../explorers/Explorers';
 
 export function SectionF() {
   const ratios = [0.4, 0.5, 0.6, 0.7, 0.8];
@@ -121,6 +122,7 @@ export function SectionF() {
       <Figure code="F.1" title="Local pressure across the face" caption="Reference clutch: Ro = 125 mm, Ri = 75 mm, W = 4000 N (educational example). Both distributions carry the same total force, so they have the same average pressure; the dashed lines mark the two mean radii.">
         <PressureFigure />
       </Figure>
+      <TheoryExplorer />
       <UL>
         <li>
           <strong>Uniform pressure</strong>: new clutch; pressure constant; larger <M>{'R_m'}</M>; slightly higher predicted torque.

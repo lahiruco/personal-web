@@ -24,8 +24,8 @@ src/torquelab/clutch/
     units.ts          SI conversions (mm↔m, mm²↔m², N/mm²↔Pa↔MPa, kN, rpm↔rad/s)
     clutch.ts         every formula as a pure function, SI in / SI out
     interfaces.ts     n from plate construction (driving + driven plates − 1)
-    validate.ts       input rules and warning messages               (M2)
     steps.ts          step-by-step solution builder                  (M2)
+    workbench.ts      input parsing, validation, warnings, solver    (M2)
     __tests__/*.test.ts
   content/            lesson text, glossary, examples, quiz data as typed objects
   components/
@@ -59,7 +59,7 @@ Rule: **components never compute physics.** They call `calc/*` and render.
 
 ## 4. Milestones
 
-**M1 — Structure, content, formula cards** *(this delivery)*
+**M1 — Structure, content, formula cards** *(done)*
 - Route, metadata, Learning Centre link card, lesson theme scope with light/dark toggle.
 - Sections A–I written in full: theory, assumptions, variable tables, units.
 - KaTeX `Formula` and `FormulaCard` components.
@@ -68,7 +68,7 @@ Rule: **components never compute physics.** They call `calc/*` and render.
 - Calculation library `calc/` with unit tests, so every number printed in the
   lesson comes from tested functions.
 
-**M2 — Calculation workbench**
+**M2 — Calculation workbench** *(done)*
 - Eleven calculators (μ, spring force, total spring force, limiting friction, area,
   mean radius, torque, pressure, required W, required μ, safety factor) plus
   required n and slip power.
@@ -108,3 +108,7 @@ Rule: **components never compute physics.** They call `calc/*` and render.
 | T = n μ W R_m inverts to W, μ, n | Round-trip tests | M1 |
 | ∫ p(r)·2πr dr = W for uniform wear p(r) | Numeric integration test | M1 |
 | Unit conversions round-trip | Tests | M1 |
+| Workbench defaults match hand calculations (13 results) | Tests | M2 |
+| mm/cm/m, N/mm vs N/m, kN, kN·m and radius vs diameter entry give identical SI results | Tests | M2 |
+| Every generated solution's TeX parses in KaTeX | Test | M2 |
+| Required n rounds up, then to an even stack | Test | M2 |

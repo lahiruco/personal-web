@@ -5,6 +5,7 @@ import { M } from '../Formula';
 import { FormulaCard } from '../FormulaCard';
 import { Figure, H3, LessonSection, P, UL } from '../LessonSection';
 import { AnnulusFigure } from '../figures/AnnulusFigure';
+import { AnnulusExplorer } from '../explorers/Explorers';
 
 export function SectionE() {
   const aM2 = annularAreaFromDiameters(0.25, 0.15);
@@ -81,6 +82,7 @@ export function SectionE() {
           <M>{`${num(aM2, 5)}\\ \\text{m}^2`}</M>.
         </p>
       </Callout>
+      <AnnulusExplorer />
       <Callout kind="mistake" title="Area unit conversion">
         <p>
           Area units convert with the <strong>square</strong> of the length factor: <M>{'1\\ \\text{mm}^2 = (10^{-3}\\ \\text{m})^2 = 10^{-6}\\ \\text{m}^2'}</M>. Dividing mm² by 1000 is wrong — divide by 1 000 000.
