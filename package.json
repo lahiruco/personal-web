@@ -17,6 +17,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.2",
     "gray-matter": "^4.0.3",
+    "katex": "^0.16.22",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
     "next-mdx-remote": "^6.0.0",
@@ -27,6 +28,7 @@
     "three": "^0.176.0"
   },
   "devDependencies": {
+    "@types/katex": "^0.16.8",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

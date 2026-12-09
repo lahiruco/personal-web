@@ -10,6 +10,7 @@ import { useLearningProgress } from '@/torquelab/hooks/useLearningProgress';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, ButtonLink, PageHeader, Panel, Tag } from '@/torquelab/components/ui';
 import { STATUS_TAG } from './status';
+import { CLUTCH_LESSON_HREF } from '@/torquelab/clutch/route';
 
 export function LearningView() {
   const lp = useLearningProgress();
@@ -106,6 +107,30 @@ export function LearningView() {
           );
         })}
       </ol>
+
+      <section aria-labelledby="drivetrain-h" className="space-y-3">
+        <h2 id="drivetrain-h" className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-tl-dim">
+          <span className="tl-num text-tl-cyan">DRV</span>
+          <span className="h-px w-6 bg-tl-line2" aria-hidden />
+          Drivetrain
+        </h2>
+        <Link
+          href={CLUTCH_LESSON_HREF}
+          className="group flex flex-col gap-3 border border-tl-line bg-tl-panel p-4 transition-colors hover:border-tl-cyan/60 hover:bg-tl-hover md:flex-row md:items-center md:justify-between"
+        >
+          <div className="min-w-0">
+            <span className="tl-num text-[12px] font-semibold tracking-[0.14em] text-tl-cyan">DRV-01</span>
+            <h3 className="mt-1 font-tech text-[20px] font-bold uppercase leading-tight tracking-[0.02em] text-tl-fg group-hover:text-tl-cyan">Clutch theory &amp; calculations</h3>
+            <p className="mt-1.5 max-w-3xl text-[12.5px] leading-relaxed text-tl-muted">
+              Friction, spring force, friction area, mean radius, torque capacity, surface pressure and safety factor — with every formula explained, its units and its assumptions.
+            </p>
+          </div>
+          <span className="flex shrink-0 items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.1em] text-tl-cyan">
+            Open lesson <ArrowRight size={13} />
+          </span>
+        </Link>
+      </section>
+
       <p className="text-[11.5px] text-tl-dim">{LEARNING_DISCLAIMER} Progress is saved in this browser.</p>
     </div>
   );
