@@ -95,10 +95,14 @@ export function annularAreaFromDiameters(dOuter: number, dInner: number): number
   return annularArea(dOuter / 2, dInner / 2);
 }
 
-/** Uniform pressure: Rm = (2/3)(Ro³ − Ri³)/(Ro² − Ri²). */
+/**
+ * Uniform pressure: Rm = (2/3)(Ro³ − Ri³)/(Ro² − Ri²).
+ * Evaluated in the factored form (2/3)(Ro² + Ro·Ri + Ri²)/(Ro + Ri) — identical
+ * algebra, but it avoids subtracting nearly equal numbers when Ri → Ro.
+ */
 export function meanRadiusUniformPressure(ro: number, ri: number): number {
   annulus(ro, ri);
-  return (2 / 3) * ((ro ** 3 - ri ** 3) / (ro ** 2 - ri ** 2));
+  return (2 / 3) * ((ro * ro + ro * ri + ri * ri) / (ro + ri));
 }
 
 /** Uniform wear: Rm = (Ro + Ri)/2. */

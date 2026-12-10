@@ -20,7 +20,7 @@ export function Part({ id, selected, onSelect, focusable = true, children }: Sel
       data-selected={isSel || undefined}
       role={focusable ? 'button' : undefined}
       tabIndex={focusable ? 0 : -1}
-      aria-label={focusable ? `${PARTS[id].name}${isSel ? ' (selected)' : ''}` : undefined}
+      aria-label={focusable ? PARTS[id].name : undefined}
       aria-pressed={focusable ? isSel : undefined}
       aria-hidden={focusable ? undefined : true}
       onClick={(e) => {

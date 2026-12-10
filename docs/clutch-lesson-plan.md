@@ -108,11 +108,22 @@ Rule: **components never compute physics.** They call `calc/*` and render.
   worked solution after an attempt. Score: solved / correct first time / attempted;
   topic filter keeps answers; "Start again" resets.
 
-**M5 — Verification and polish**
-- Independent hand-check of every formula and example (table in this doc).
-- Edge-case tests (zero, negative, Ri → Ro limit, huge values, unit round-trips).
-- Responsive pass (375 px → desktop), keyboard and screen-reader pass, contrast in
-  both themes, `next build` and lint clean.
+**M5 — Verification and polish** *(done)*
+- Independent hand-check: derivations and 36 numbers recomputed in Python (§5).
+- Edge-case tests in `calc/__tests__/edge-cases.test.ts`; uniform-pressure Rm now
+  uses the factored form (stable as Ri → Ro).
+- Contrast: every text colour ≥ 4.5:1 on bg/panel/raised in both themes; light accent
+  darkened to 0 98 116 so selected-button text on its tint passes.
+- Structure: one h1, no heading skips (workbench groups and the model's part panel
+  are h3), no duplicate ids, every control named, no positive tabindex, all SVGs
+  labelled or hidden, maths has MathML. Keyboard: SVG parts reachable with Tab and
+  selected with Enter/Space; part names announced once (state via aria-pressed).
+- Responsive: no page overflow at 375, 768 and 1280 px. The model's side view has a
+  phone layout (text ×1.35, radius markers show symbols only, status line dropped;
+  ≥ 9.8 px rendered). Static figures keep a fixed min width and scroll sideways.
+- `next build` clean (type check and Next's lint step pass; the repo has no separate
+  ESLint config). Lesson route: 133 kB route JS / 239 kB first load (KaTeX and GSAP
+  in the client bundle for the workbench, model and quiz).
 
 ## 5. Mathematical verification log
 
@@ -128,3 +139,43 @@ Rule: **components never compute physics.** They call `calc/*` and render.
 | mm/cm/m, N/mm vs N/m, kN, kN·m and radius vs diameter entry give identical SI results | Tests | M2 |
 | Every generated solution's TeX parses in KaTeX | Test | M2 |
 | Required n rounds up, then to an even stack | Test | M2 |
+| Quiz answers and "trap" values computed from tested formulas; no trap within 5 % of an answer | Tests | M4 |
+| Worked-example answers match hand values (8 examples, 14 parts) | Tests | M4 |
+
+### M5 independent check
+
+**Formula derivations (by hand).** Annular face, pressure p(r), friction μp on a ring of
+width dr at radius r:
+
+- W = ∫ p·2πr dr and T = ∫ μ p·2πr² dr per interface; Rm = T/(μW).
+- Uniform pressure (p constant): W = pπ(Ro² − Ri²), T = ⅔μpπ(Ro³ − Ri³) ⇒
+  Rm = ⅔(Ro³ − Ri³)/(Ro² − Ri²) = ⅔(Ro² + RoRi + Ri²)/(Ro + Ri). Diameter form:
+  substitute R = D/2 ⇒ ⅓(Do³ − Di³)/(Do² − Di²). ✓ matches F1.
+- Uniform wear (p·r = C): W = 2πC(Ro − Ri), T = μπC(Ro² − Ri²) ⇒ Rm = (Ro + Ri)/2 =
+  (Do + Di)/4; p(r) = W/(2πr(Ro − Ri)), maximum at Ri. ✓ matches F2 and H2.
+- Rm(pressure) − Rm(wear) = (Ro − Ri)²/(6(Ro + Ri)) ≥ 0. ✓ (now also a test).
+- n interfaces in series each carry W: T = n·μ·W·Rm; p uses ONE face. ✓ G1, H1.
+- Slip power P = T·Δω, ω = 2πN/60; linear ramp to zero over t: E = T·Δω·t/2. ✓ I7.
+
+**Numbers, recomputed in Python (independent of the TypeScript code): 36/36 agree.**
+
+| Where | Value checked | Result |
+|---|---|---|
+| Section E (typed) | π/4·(250² − 150²) = π/4·40 000 = 31 416 mm² | ✓ |
+| Section H (typed) | 4000 / 31 416 = 0.127 N/mm² | ✓ |
+| Section I (typed) | 500/(0.3·4000·0.1) = 4.17 → 5 → 6 interfaces (3 discs) | ✓ |
+| Section I (typed) | 1.3 × 0.20/0.30 ≈ 0.87 | ✓ |
+| Reference clutch | Rm 100 mm (wear), 102.08 mm (pressure); T 240 N·m; p 127 324 Pa | ✓ |
+| Workbench defaults | W_req 3900 N; μ_req 0.2925 | ✓ |
+| Examples 1–8 | 0.3; 480 / 4320 / 1382.4 N; 0.115 m, 0.036128 m², 402.5 N·m, 0.1384 N/mm², SF 1.61; 101.33 mm; 5909 N, 19.70 mm; 0.3492; 13.33 → 14; 20 944 W | ✓ |
+| Quiz numeric | 125 mm; 3240 N; 0.13263 N/mm²; 1.2; 15.708 kW; 240 N·m; 144 N·m; 10 | ✓ |
+
+All other numbers in Sections B–I are computed at render time by the tested functions.
+
+**Edge cases (`calc/__tests__/edge-cases.test.ts`).** NaN/±Infinity and negatives
+rejected; zero W or μ gives zero torque, zero divisors are errors; the Ri → Ro limit is
+accurate to 1e-15 after switching uniform-pressure Rm to the factored form (the
+expanded form cancels catastrophically); 1e-9…1e12 magnitudes; required-n float
+rounding; every unit round-trips; a 400-case randomised workbench sweep (including
+blank, comma, negative and extreme inputs) never produces NaN/Infinity/undefined and
+every generated solution renders in KaTeX.

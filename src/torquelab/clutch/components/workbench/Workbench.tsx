@@ -256,7 +256,7 @@ export function Workbench() {
 
           {GROUPS.map((g) => (
             <section key={g.title} aria-label={g.title} className="space-y-2">
-              <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cl-dim">{g.title}</h4>
+              <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cl-dim">{g.title}</h3>
               {g.ids.map(({ id, sym, label }) => {
                 const s = r.solutions[id];
                 const isOpen = open.has(id) && !!s;
