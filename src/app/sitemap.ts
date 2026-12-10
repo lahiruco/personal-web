@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { getAllArticles } from '@/lib/mdx'
 import { NAV_MODULES } from '@/torquelab/lib/navigation'
 import { LESSONS, lessonHref } from '@/torquelab/data/learning/lessons'
+import { CLUTCH_LESSON_HREF } from '@/torquelab/clutch/route'
 
 /** TorqueLab pages that only show the visitor's own browser data stay out of the index. */
 const TL_PRIVATE = new Set(['projects', 'settings'])
@@ -23,6 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: m.id === 'dashboard' ? 0.9 : 0.7,
     })),
+    {
+      url: `${baseUrl}${CLUTCH_LESSON_HREF}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    },
     ...LESSONS.map((l) => ({
       url: `${baseUrl}${lessonHref(l.id)}`,
       lastModified: new Date(),
