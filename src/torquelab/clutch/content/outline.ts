@@ -17,13 +17,15 @@ export const OUTLINE: OutlineItem[] = [
   { id: 'design', letter: 'I', title: 'Further clutch calculations' },
   { id: 'model', letter: 'J', title: 'Interactive clutch model' },
   { id: 'workbench', letter: 'K', title: 'Calculation workbench' },
+  { id: 'examples', letter: 'L', title: 'Worked examples' },
+  { id: 'quiz', letter: 'M', title: 'Check your understanding' },
 ];
 
 export const LESSON_META = {
   title: 'Clutch theory & calculations',
   summary:
     'How a friction clutch transmits torque, and how to calculate friction force, spring force, friction area, mean radius, torque capacity, surface pressure and safety factor — with the assumptions behind every equation.',
-  minutes: 75,
+  minutes: 100,
   objectives: [
     'Explain how a friction clutch connects and disconnects the engine and gearbox, and name its main components',
     'Apply F = μ·Fₙ and distinguish static, kinetic and limiting friction',

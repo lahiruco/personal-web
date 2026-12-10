@@ -93,11 +93,20 @@ Rule: **components never compute physics.** They call `calc/*` and render.
   (W applied = e·W, teaching simplification); flywheel and disc rotation with the disc
   speed scaled by engagement. Reduced motion: instant changes, no rotation.
 
-**M4 — Worked examples and quiz**
-- At least one fully worked example per major calculation, built by the step engine.
-- Question bank: multiple choice, formula identification, numeric (tolerance-marked),
-  radius vs diameter, torque problems. Attempt first, then reveal; explanation for
-  every wrong option.
+**M4 — Worked examples and quiz** *(done)*
+- Section L: 8 exam-style examples (`content/examples.ts`), 14 solution parts covering
+  μ, spring force, limiting friction, area, both mean-radius theories, torque, pressure,
+  safety factor, required W (with spring compression), required μ, required n
+  (wet multi-plate) and slip power. Built by the step engine; collapsed until opened.
+- Section M: 18 questions (`content/quiz.ts`) — concepts, formula identification,
+  radius vs diameter, calculation, torque problems. Numeric answers and "trap" values
+  are computed from the tested formulas; marking in `calc/quiz.ts` (1 % tolerance,
+  "close" band at 5 % for early rounding, exact match for whole-number answers).
+- Attempt first: choice questions reveal only the chosen option's explanation until
+  correct (or "Show answer"); numeric questions name the specific mistake (diameter
+  as radius, n = plates, rpm not converted, both faces, mm not m) and offer the
+  worked solution after an attempt. Score: solved / correct first time / attempted;
+  topic filter keeps answers; "Start again" resets.
 
 **M5 — Verification and polish**
 - Independent hand-check of every formula and example (table in this doc).

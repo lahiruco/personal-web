@@ -13,6 +13,8 @@ import { SectionF } from './sections/SectionF';
 import { SectionG } from './sections/SectionG';
 import { SectionH } from './sections/SectionH';
 import { SectionI } from './sections/SectionI';
+import { SectionExamples } from './sections/SectionExamples';
+import { SectionQuiz } from './sections/SectionQuiz';
 import { SectionWorkbench } from './sections/SectionWorkbench';
 import { SectionModel } from './sections/SectionModel';
 
@@ -123,6 +125,8 @@ export function ClutchLessonView() {
             <SectionI />
             <SectionModel />
             <SectionWorkbench />
+            <SectionExamples />
+            <SectionQuiz />
           </div>
 
           <p className="mt-12 border-t border-cl-line pt-4 text-[11.5px] leading-relaxed text-cl-dim">{LESSON_META.disclaimer}</p>
