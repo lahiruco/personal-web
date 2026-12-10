@@ -48,7 +48,7 @@ export function SectionA() {
       <Figure
         code="A.1"
         title="Single-plate dry clutch, engaged (section)"
-        caption="Schematic proportions. The diaphragm spring presses the pressure plate towards the flywheel with force W; the disc is clamped between two driving surfaces, so it has two friction interfaces. An interactive version, with each part explained, follows later in the lesson."
+        caption="Schematic proportions. The diaphragm spring presses the pressure plate towards the flywheel with force W; the disc is clamped between two driving surfaces, so it has two friction interfaces. An interactive version, with each part explained and an animated release, is in Section J."
       >
         <ClutchSectionFigure />
       </Figure>

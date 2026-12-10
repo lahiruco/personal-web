@@ -15,7 +15,8 @@ export const OUTLINE: OutlineItem[] = [
   { id: 'torque', letter: 'G', title: 'Clutch torque capacity' },
   { id: 'pressure', letter: 'H', title: 'Clutch surface pressure' },
   { id: 'design', letter: 'I', title: 'Further clutch calculations' },
-  { id: 'workbench', letter: 'J', title: 'Calculation workbench' },
+  { id: 'model', letter: 'J', title: 'Interactive clutch model' },
+  { id: 'workbench', letter: 'K', title: 'Calculation workbench' },
 ];
 
 export const LESSON_META = {

@@ -1,11 +1,11 @@
 import { LessonSection, P, UL } from '../LessonSection';
 import { Workbench } from '../workbench/Workbench';
 
-export function SectionJ() {
+export function SectionWorkbench() {
   return (
     <LessonSection
       id="workbench"
-      letter="J"
+      letter="K"
       title="Calculation workbench"
       lead="Enter your own clutch data. Every result updates as you type, and each one opens into a full step-by-step solution."
     >

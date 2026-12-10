@@ -13,7 +13,8 @@ import { SectionF } from './sections/SectionF';
 import { SectionG } from './sections/SectionG';
 import { SectionH } from './sections/SectionH';
 import { SectionI } from './sections/SectionI';
-import { SectionJ } from './sections/SectionJ';
+import { SectionWorkbench } from './sections/SectionWorkbench';
+import { SectionModel } from './sections/SectionModel';
 
 const SYMBOLS: { sym: string; name: string; unit: string }[] = [
   { sym: '\\mu', name: 'Coefficient of friction', unit: '—' },
@@ -120,7 +121,8 @@ export function ClutchLessonView() {
             <SectionG />
             <SectionH />
             <SectionI />
-            <SectionJ />
+            <SectionModel />
+            <SectionWorkbench />
           </div>
 
           <p className="mt-12 border-t border-cl-line pt-4 text-[11.5px] leading-relaxed text-cl-dim">{LESSON_META.disclaimer}</p>

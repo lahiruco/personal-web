@@ -79,12 +79,19 @@ Rule: **components never compute physics.** They call `calc/*` and render.
   Interpretation, generated from the same calc functions.
 - Small "try it" controls in Sections B, E and F (μ and Fn, annulus, theory comparison).
 
-**M3 — Interactive SVG clutch**
-- Cross-section of flywheel, disc, pressure plate, diaphragm/coil springs.
-- Click a component → explanation panel; keyboard-selectable.
-- Sliders for Do, Di, W, μ; live Ro, Ri, Rm markers, axial force arrows, friction force
-  arrows, rotation direction; engage/disengage animated with GSAP
-  (respects `prefers-reduced-motion`).
+**M3 — Interactive SVG clutch** *(done)*
+- New Section J (workbench moved to K): side section + face view of a single-plate
+  diaphragm clutch (`components/model/`), geometry and readouts from the pure,
+  tested `calc/model.ts` (the diaphragm spring is modelled as a lever about its pivot).
+- Click / Tab / Enter on any part or quantity → explanation panel
+  (`content/components.ts`): what it is, what it turns with, where it appears in the
+  calculations.
+- Sliders for Do, Di, W, μ and theory switch; live Ro, Ri, Rm markers and readouts
+  (A, W, p, F_limit, n, T with substitution); W arrow, tangential friction arrows
+  (⊙/⊗ in section, around Rm in face view), rotation direction; show/hide toggles.
+- Engage/disengage tweened with GSAP; engagement slider for the slipping state
+  (W applied = e·W, teaching simplification); flywheel and disc rotation with the disc
+  speed scaled by engagement. Reduced motion: instant changes, no rotation.
 
 **M4 — Worked examples and quiz**
 - At least one fully worked example per major calculation, built by the step engine.

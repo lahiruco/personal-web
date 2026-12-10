@@ -102,3 +102,21 @@
 .cl-svg text {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
+
+/* Interactive model: selectable parts */
+.cl-part {
+  cursor: pointer;
+  outline: none;
+}
+.cl-part:hover > *,
+.cl-part:focus-visible > * {
+  filter: brightness(1.25);
+}
+.cl-part:focus-visible > * {
+  stroke: rgb(var(--cl-accent));
+}
+.cl-part[data-selected] > *,
+.cl-part[data-selected] > * > * {
+  stroke: rgb(var(--cl-accent));
+  stroke-width: 2.2px;
+}
