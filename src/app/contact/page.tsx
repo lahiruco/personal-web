@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import ContactForm from '@/components/contact/ContactForm';
 import SocialLinks from '@/components/layout/SocialLinks';
+import { business } from '@/data/business';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -14,7 +15,7 @@ export default function ContactPage() {
       <header className="container page-head">
         <h1>Let&rsquo;s work together</h1>
         <p className="lead">
-          Have a project in mind, need custom UI/UX design, or want to discuss vehicle telemetry systems? Send me a message below or reach out directly via WhatsApp.
+          Have a project in mind, need custom UI/UX design, or want to discuss vehicle telemetry systems? Send me a message below, call, or reach out directly via WhatsApp.
         </p>
       </header>
 
@@ -27,22 +28,35 @@ export default function ContactPage() {
 
           <div className="contact__side">
             <div>
-              <a href="https://wa.me/94786584504" target="_blank" rel="noopener noreferrer" className="channel">
+              <a href={business.phoneHref} className="channel">
+                <span className="meta">Phone</span>
+                <span className="channel__value num">{business.phone}</span>
+                <span className="meta">From outside Sri Lanka: +94 78 658 4504.</span>
+              </a>
+              <a href={business.whatsappHref} target="_blank" rel="noopener noreferrer" className="channel">
                 <span className="meta">WhatsApp direct</span>
                 <span className="channel__value num">+94 78 658 4504</span>
                 <span className="meta">Fastest response for urgent inquiries or quick chat.</span>
               </a>
-              <a href="mailto:hello@lahirukumarasinghe.com" className="channel">
+              <a href={`mailto:${business.email}`} className="channel">
                 <span className="meta">Email</span>
-                <span className="channel__value">hello@lahirukumarasinghe.com</span>
+                <span className="channel__value">{business.email}</span>
                 <span className="meta">For detailed project briefs and client estimates.</span>
               </a>
+              <address className="channel">
+                <span className="meta">Address</span>
+                <span className="channel__value channel__value--plain">{business.address}</span>
+              </address>
             </div>
 
             <dl className="stack-md">
               <div>
-                <dt className="meta">Based in</dt>
-                <dd>Sri Lanka (GMT+5:30)</dd>
+                <dt className="meta">Business name</dt>
+                <dd>{business.name}</dd>
+              </div>
+              <div>
+                <dt className="meta">Time zone</dt>
+                <dd className="num">GMT+5:30</dd>
               </div>
               <div>
                 <dt className="meta">Typical response time</dt>

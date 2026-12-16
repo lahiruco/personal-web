@@ -32,7 +32,7 @@ export default function Trades() {
           <h2 id="trades-heading">Machines and the software around them</h2>
           <p>
             Hands-on automotive expertise with digital product thinking.{' '}
-            <Link href="/about" className="link">More about me</Link>
+            <Link href="/services" className="link">Services and pricing</Link>
           </p>
         </div>
         <ul className="rows cols-5-12">

@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
 import { getAllArticles } from '@/lib/mdx'
+import { POLICIES_UPDATED, policyLinks } from '@/data/business'
 import { NAV_MODULES } from '@/torquelab/lib/navigation'
 import { LESSONS, lessonHref } from '@/torquelab/data/learning/lessons'
 import { CLUTCH_LESSON_HREF } from '@/torquelab/clutch/route'
@@ -75,6 +76,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/services`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    ...policyLinks.map((l) => ({
+      url: `${baseUrl}${l.href}`,
+      lastModified: new Date(POLICIES_UPDATED.iso),
+      changeFrequency: 'yearly' as const,
+      priority: 0.3,
+    })),
     {
       url: `${baseUrl}/projects`,
       lastModified: new Date(),

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { business } from '@/data/business';
 
 /** The close: the plain way to reach me, for the work someone came to hire. */
 export default function ContactClose() {
@@ -12,8 +13,8 @@ export default function ContactClose() {
               Available for freelance projects: UI/UX design, brand identity and vehicle telemetry systems.
             </p>
           </div>
-          <a href="mailto:hello@lahirukumarasinghe.com" className="close__mail">
-            hello@lahirukumarasinghe.com
+          <a href={`mailto:${business.email}`} className="close__mail">
+            {business.email}
           </a>
         </div>
         <dl className="facts span-all">

@@ -14,7 +14,7 @@ export default function ProductsPage() {
       <header className="container page-head">
         <h1>Guides and digital resources</h1>
         <p className="lead">
-          Study guides and tools for automotive technicians and learners. More products are on the way.
+          Study guides and tools for automotive technicians and learners.
         </p>
       </header>
 
