@@ -17,11 +17,11 @@ export const resources: Resource[] = [
 
   // ─── Automotive ───────────────────────────────────────────────────────────
   { id: 'alldata', name: 'ALLDATA', description: 'Professional automotive repair information and OEM data.', url: 'https://alldata.com', category: 'automotive', free: false },
-  { id: 'cgtti', name: 'CGTTI Sri Lanka', description: 'Ceylon German Technical Training Institute — vocational training in automotive.', url: 'https://www.cgtti.ac.lk', category: 'automotive', free: false },
+  { id: 'cgtti', name: 'CGTTI Sri Lanka', description: 'Ceylon German Technical Training Institute — vocational training in automotive.', url: 'https://cgtti.lk', category: 'automotive', free: false },
   { id: 'elm327', name: 'ELM327 OBD-II', description: 'Universal vehicle diagnostic adapter protocol docs and tools.', url: 'https://elmelectronics.com', category: 'automotive', free: true },
 
   // ─── Books ────────────────────────────────────────────────────────────────
-  { id: 'book-1', name: 'The Design of Everyday Things', description: 'Don Norman\'s classic on user-centered design thinking.', url: 'https://www.nngroup.com/books/design-everyday-things/', category: 'books', free: false },
+  { id: 'book-1', name: 'The Design of Everyday Things', description: 'Don Norman\'s classic on user-centered design thinking.', url: 'https://jnd.org/books/the-design-of-everyday-things-revised-and-expanded-edition/', category: 'books', free: false },
   { id: 'book-2', name: 'Atomic Habits', description: 'James Clear\'s framework for building better habits incrementally.', url: 'https://jamesclear.com/atomic-habits', category: 'books', free: false },
   { id: 'rnt-esp32', name: 'Random Nerd Tutorials (ESP32)', description: 'Free hands-on tutorials for IoT projects with the ESP32 microcontroller.', url: 'https://randomnerdtutorials.com', category: 'learning', free: true },
 

@@ -1,5 +1,8 @@
 import { Download, Package } from 'lucide-react';
+import Link from 'next/link';
 import { Product } from '@/types';
+import { formatPrice } from '@/lib/price';
+import PaymentBadges from '@/components/ui/PaymentBadges';
 
 interface ProductCardProps {
   product: Product;
@@ -34,25 +37,27 @@ export default function ProductCard({ product, flip, headingLevel = 'h3' }: Prod
 
         <div className="offer__buy">
           <p className="offer__price num">
-            {product.price === 0 ? (
-              'Free'
-            ) : (
-              <>
-                ${product.price}
-                <span className="u">{product.currency}</span>
-              </>
-            )}
+            {product.price === 0 ? 'Free' : formatPrice(product.price, product.currency)}
           </p>
           <a
             href={product.buyUrl}
-            target={product.buyUrl !== '#' ? '_blank' : undefined}
+            target="_blank"
             rel="noopener noreferrer"
             aria-label={`${product.price === 0 ? 'Download' : 'Buy'} ${product.title}`}
             className="btn btn--block"
           >
             {isDigital ? <Download size={16} aria-hidden /> : <Package size={16} aria-hidden />}
-            {isDigital ? 'Download' : 'Order'}
+            {product.price > 0 ? 'Buy' : isDigital ? 'Download' : 'Order'}
           </a>
+          {product.price > 0 && (
+            <>
+              <PaymentBadges note={false} />
+              <p className="meta">
+                See the <Link href="/refund-policy" className="link">Refund Policy</Link> and{' '}
+                <Link href="/delivery-policy" className="link">Delivery Policy</Link>.
+              </p>
+            </>
+          )}
         </div>
       </div>
     </article>

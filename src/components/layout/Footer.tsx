@@ -4,7 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import SocialLinks from './SocialLinks';
+import PaymentBadges from '@/components/ui/PaymentBadges';
 import { openNewsletterSignup } from '@/lib/mailto';
+import { business, policyLinks } from '@/data/business';
 
 const currentYear = new Date().getFullYear();
 
@@ -12,6 +14,7 @@ const footerLinks = [
   { label: 'About',     href: '/about' },
   { label: 'Blog',      href: '/blog' },
   { label: 'Projects',  href: '/projects' },
+  { label: 'Services',  href: '/services' },
   { label: 'Products',  href: '/products' },
   { label: 'Now',       href: '/now' },
   { label: 'Resources', href: '/resources' },
@@ -42,9 +45,11 @@ export default function Footer() {
             <p>
               Automotive technician, UI/UX designer and creator, building at the intersection of machines and software.
             </p>
-            <a href="mailto:hello@lahirukumarasinghe.com" className="link">
-              hello@lahirukumarasinghe.com
-            </a>
+            <address className="footer__address">
+              <span>{business.address}</span>
+              <a href={business.phoneHref} className="link num">{business.phone}</a>
+              <a href={`mailto:${business.email}`} className="link">{business.email}</a>
+            </address>
             <SocialLinks size="sm" />
           </div>
 
@@ -52,6 +57,17 @@ export default function Footer() {
             <p className="footer__label">Pages</p>
             <ul>
               {footerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav className="footer__pages footer__policies" aria-label="Policies">
+            <p className="footer__label">Policies</p>
+            <ul>
+              {policyLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href}>{link.label}</Link>
                 </li>
@@ -93,8 +109,12 @@ export default function Footer() {
           </div>
         </div>
 
+        <div className="footer__pay">
+          <PaymentBadges />
+        </div>
+
         <div className="footer__legal">
-          <small>© {currentYear} Lahiru Kumarasinghe</small>
+          <small>© {currentYear} {business.name}</small>
           <small>Built with Next.js</small>
         </div>
       </div>

@@ -7,7 +7,7 @@ export const projects: Project[] = [
     description:
       'A minimalist habit tracker designed to build consistency with streaks, analytics, and gentle daily reminders. Built with a focus on distraction-free UX.',
     techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase'],
-    githubUrl: 'https://github.com/lahirukumarasinghe/habitnode',
+    githubUrl: '',
     liveUrl: '',
     imageUrl: '',
     featured: true,
@@ -20,7 +20,7 @@ export const projects: Project[] = [
     description:
       'An intelligent scheduling app with AI-powered time-blocking and drag-and-drop event management. Integrates with Google Calendar.',
     techStack: ['Next.js', 'TypeScript', 'React DnD', 'OpenAI'],
-    githubUrl: 'https://github.com/lahirukumarasinghe/smart-calendar',
+    githubUrl: '',
     liveUrl: '',
     imageUrl: '',
     featured: false,

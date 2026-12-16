@@ -1,6 +1,8 @@
+import { business } from '@/data/business';
+
 // The site has no email backend yet, so forms hand the message to the
-// visitor's own email app. Replace with Resend / Formspree when ready.
-export const CONTACT_EMAIL = 'hello@lahirukumarasinghe.com';
+// visitor's own email or WhatsApp app. Replace with Resend / Formspree when ready.
+export const CONTACT_EMAIL = business.email;
 
 export function openMailto(subject: string, body: string) {
   const url = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

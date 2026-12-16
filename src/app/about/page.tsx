@@ -3,6 +3,7 @@ import MyStory from '@/components/about/MyStory';
 import SkillsGrid from '@/components/about/SkillsGrid';
 import Timeline from '@/components/about/Timeline';
 import Goals from '@/components/about/Goals';
+import BusinessDetails from '@/components/about/BusinessDetails';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -21,6 +22,7 @@ export default function AboutPage() {
       </header>
 
       <MyStory />
+      <BusinessDetails />
       <SkillsGrid />
       <Timeline />
       <Goals />
