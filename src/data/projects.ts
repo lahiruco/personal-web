@@ -15,16 +15,30 @@ export const projects: Project[] = [
     year: 2026,
   },
   {
-    id: 'smart-calendar',
-    title: 'Smart Calendar',
+    id: 'obdcam',
+    title: 'OBDcam',
     description:
-      'An intelligent scheduling app with AI-powered time-blocking and drag-and-drop event management. Integrates with Google Calendar.',
-    techStack: ['Next.js', 'TypeScript', 'React DnD', 'OpenAI'],
+      'A dashcam app that reads live data from a Bluetooth OBD-II adapter and lays it over the camera view: speed, RPM, gear, coolant temperature and battery voltage. It records 1080p video with the data overlay and saves it to Photos.',
+    techStack: ['Swift', 'SwiftUI', 'AVFoundation', 'CoreBluetooth', 'OBD-II'],
     githubUrl: '',
     liveUrl: '',
     imageUrl: '',
-    featured: false,
+    featured: true,
     status: 'wip',
+    statusNote: 'iOS done, Android pending',
+    year: 2026,
+  },
+  {
+    id: 'torquelab',
+    title: 'TorqueLab',
+    description:
+      'An engine calibration and learning workspace on this site, with fuel and ignition maps, a dyno, diagnostics and interactive lessons such as clutch theory.',
+    techStack: ['Next.js', 'TypeScript', 'Supabase'],
+    githubUrl: '',
+    liveUrl: '/torquelab',
+    imageUrl: '',
+    featured: true,
+    status: 'live',
     year: 2026,
   },
   {
@@ -41,8 +55,8 @@ export const projects: Project[] = [
     year: 2025,
   },
   {
-    id: 'lk-brand-system',
-    title: 'LK Auto Brand Identity',
+    id: 'lahiru-auto-brand',
+    title: 'lahiru.auto Brand Identity',
     description:
       'Complete brand identity system for my automotive services venture — logo, color system, typography guide, and marketing templates.',
     techStack: ['Figma', 'Adobe Illustrator'],

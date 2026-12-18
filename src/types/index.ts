@@ -22,6 +22,8 @@ export interface Project {
   imageUrl: string;
   featured?: boolean;
   status: 'live' | 'wip' | 'concept' | 'archived';
+  /** Replaces the status label when it needs more detail, e.g. per platform. */
+  statusNote?: string;
   year: number;
 }
 
