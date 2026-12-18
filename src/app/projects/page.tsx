@@ -5,7 +5,7 @@ import ProjectCard from '@/components/projects/ProjectCard';
 export const metadata: Metadata = {
   title: 'Projects',
   description:
-    'Explore projects built by Lahiru Kumarasinghe — HabitNode, Smart Calendar, an automotive dashboard UI concept, and brand identity work.',
+    'Explore projects built by Lahiru Kumarasinghe — OBDcam, TorqueLab, HabitNode, an automotive dashboard UI concept and the lahiru.auto brand identity.',
 };
 
 export default function ProjectsPage() {
@@ -14,7 +14,7 @@ export default function ProjectsPage() {
       <header className="container page-head">
         <h1>Featured work and side projects</h1>
         <p className="lead">
-          A collection of software tools, automotive dashboard concepts, and brand identity projects built with focus on utility and craft.
+          Apps for drivers and technicians, software tools, automotive dashboard concepts and brand identity projects, built with a focus on utility and craft.
         </p>
       </header>
 

@@ -14,7 +14,7 @@ export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         <div className="head--split">
           <h2 id="work-heading">Projects on the bench</h2>
           <p>
-            Software tools, automotive dashboard concepts and brand identity work.{' '}
+            Apps for drivers and technicians, software tools and brand identity work.{' '}
             <Link href="/projects" className="link">All projects</Link>
           </p>
         </div>
@@ -26,7 +26,7 @@ export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                 <h3 className="i-title">{project.title}</h3>
                 <span className="i-body tags">{project.techStack.join(', ')}</span>
                 <span className={`i-meta status-tag${project.status === 'live' ? ' status-tag--live' : ''}`}>
-                  {statusLabel[project.status].label}
+                  {project.statusNote ?? statusLabel[project.status].label}
                 </span>
               </Link>
             </li>

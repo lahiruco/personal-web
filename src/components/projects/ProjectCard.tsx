@@ -42,8 +42,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
             {project.liveUrl ? (
               <a
                 href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(project.liveUrl.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                 aria-label={`Live preview: ${project.title}`}
                 className="link"
               >
@@ -55,7 +54,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         )}
       </div>
       <p className={`row__meta status-tag${project.status === 'live' ? ' status-tag--live' : ''}`}>
-        {status.label}
+        {project.statusNote ?? status.label}
       </p>
     </article>
   );
