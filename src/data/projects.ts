@@ -21,7 +21,7 @@ export const projects: Project[] = [
       'A dashcam app that reads live data from a Bluetooth OBD-II adapter and lays it over the camera view: speed, RPM, gear, coolant temperature and battery voltage. It records 1080p video with the data overlay and saves it to Photos.',
     techStack: ['Swift', 'SwiftUI', 'AVFoundation', 'CoreBluetooth', 'OBD-II'],
     githubUrl: '',
-    liveUrl: '',
+    liveUrl: '/obdcam',
     imageUrl: '',
     featured: true,
     status: 'wip',
