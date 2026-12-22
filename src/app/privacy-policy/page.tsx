@@ -29,7 +29,7 @@ const sections: LegalSection[] = [
           <li><strong>When you book a service:</strong> the details needed to do the work, such as a project brief or your vehicle’s make, model and fault.</li>
           <li><strong>When you join the newsletter:</strong> your email address.</li>
           <li><strong>When you sign in to TorqueLab:</strong> your email address and the projects you save to your account.</li>
-          <li><strong>When you visit:</strong> basic technical records kept by the hosting provider, such as IP address, browser type and the pages requested.</li>
+          <li><strong>When you visit:</strong> basic technical records kept by the hosting provider, such as IP address, browser type and the pages requested. I also use Vercel Web Analytics to count visits. It records the page, the site you came from, your approximate location, and your browser and device type, and I see only totals.</li>
         </ul>
         <p>The contact form does not store anything on this website. It opens WhatsApp with your message filled in, and you choose whether to send it.</p>
       </>
@@ -70,7 +70,7 @@ const sections: LegalSection[] = [
         <p>I share only what each provider needs to do its job:</p>
         <ul>
           <li>the payment gateway and banks, to process payments and refunds;</li>
-          <li>Vercel, which hosts this website;</li>
+          <li>Vercel, which hosts this website and counts visits;</li>
           <li>Supabase, which stores TorqueLab accounts and saved projects;</li>
           <li>WhatsApp and email providers, when you message me through them;</li>
           <li>Notion, when you open a digital product hosted there;</li>
@@ -84,7 +84,7 @@ const sections: LegalSection[] = [
     id: 'storage',
     title: 'Cookies and browser storage',
     body: (
-      <p>This website has no advertising or analytics cookies. TorqueLab saves your work and sign-in in your own browser’s storage so it is there when you return. You can clear it in your browser settings at any time. The payment gateway may set its own cookies on its payment page.</p>
+      <p>This website has no advertising or analytics cookies. The visit counter, Vercel Web Analytics, works without cookies. TorqueLab saves your work and sign-in in your own browser’s storage so it is there when you return. You can clear it in your browser settings at any time. The payment gateway may set its own cookies on its payment page.</p>
     ),
   },
   {

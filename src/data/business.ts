@@ -24,4 +24,4 @@ export const policyLinks = [
 ] as const;
 
 /** Shown as the "last updated" date on all four policies. */
-export const POLICIES_UPDATED = { iso: '2026-12-17', label: '17 December 2026' };
+export const POLICIES_UPDATED = { iso: '2026-12-22', label: '22 December 2026' };
