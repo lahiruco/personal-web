@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Geologica, Noto_Sans_Sinhala } from 'next/font/google';
+import SiteAnalytics from '@/components/SiteAnalytics';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -87,6 +88,7 @@ export default function RootLayout({
             {children}
           </SiteChrome>
         </ThemeProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
