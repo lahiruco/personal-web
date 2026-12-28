@@ -6,6 +6,7 @@ import {
   createEngineModel,
   initialState,
   stepEngine,
+  stepReference,
   type LimiterFlags,
   type LoadMode,
   type SimInputs,
@@ -39,7 +40,11 @@ export interface SimEvent {
 const IDLE_OUT = (state: SimState, model: ReturnType<typeof createEngineModel>, input: SimInputs) =>
   stepEngine(model, state, input, 0).out;
 
-export function useEngineSimulation(engine: EngineProfile, calibration: Calibration) {
+/**
+ * Runs the engine in real time. With a `reference` calibration (usually stock),
+ * a second engine runs alongside at the same speed and pedal for comparison.
+ */
+export function useEngineSimulation(engine: EngineProfile, calibration: Calibration, reference: Calibration | null = null) {
   const modelRef = useRef(createEngineModel(engine, calibration));
   const stateRef = useRef<SimState>(initialState({ warm: true }));
   const [inputs, setInputs] = useState<SimInputs>({ ignition: false, pedal: 0, load: 'neutral', dynoRpm: 2000 });
@@ -47,6 +52,9 @@ export function useEngineSimulation(engine: EngineProfile, calibration: Calibrat
   inputsRef.current = inputs;
 
   const [out, setOut] = useState<SimOutputs>(() => IDLE_OUT(stateRef.current, modelRef.current, inputs));
+  const refModelRef = useRef(reference ? createEngineModel(engine, reference) : null);
+  const refStateRef = useRef<SimState>(stateRef.current);
+  const [refOut, setRefOut] = useState<SimOutputs | null>(null);
   const [time, setTime] = useState(0);
   const [events, setEvents] = useState<SimEvent[]>([]);
   const trendRef = useRef<TrendBuffers>({
@@ -66,12 +74,19 @@ export function useEngineSimulation(engine: EngineProfile, calibration: Calibrat
   }, [engine, calibration]);
 
   useEffect(() => {
+    refModelRef.current = reference ? createEngineModel(engine, reference) : null;
+    refStateRef.current = stateRef.current;
+    if (!reference) setRefOut(null);
+  }, [engine, reference]);
+
+  useEffect(() => {
     let raf = 0;
     let last = performance.now();
     let acc = 0;
     let uiAcc = 0;
     let trendAcc = 0;
     let latest: SimOutputs | null = null;
+    let latestRef: SimOutputs | null = null;
     let prevFlags: LimiterFlags | null = null;
     let prevPhase = stateRef.current.phase;
     const lastFired: Partial<Record<SimEvent['kind'], number>> = {};
@@ -89,6 +104,11 @@ export function useEngineSimulation(engine: EngineProfile, calibration: Calibrat
       last = now;
       acc += frameS;
       while (acc >= DT) {
+        if (refModelRef.current) {
+          const ref = stepReference(refModelRef.current, refStateRef.current, stateRef.current, inputsRef.current, DT);
+          refStateRef.current = ref.state;
+          latestRef = ref.out;
+        } else latestRef = null;
         const r = stepEngine(modelRef.current, stateRef.current, inputsRef.current, DT);
         stateRef.current = r.state;
         latest = r.out;
@@ -131,6 +151,7 @@ export function useEngineSimulation(engine: EngineProfile, calibration: Calibrat
       if (uiAcc >= UI_INTERVAL_S && latest) {
         uiAcc = 0;
         setOut(latest);
+        setRefOut(latestRef);
         setTime(stateRef.current.time);
         setTrendVersion((v) => v + 1);
         if (pending.length) {
@@ -156,10 +177,11 @@ export function useEngineSimulation(engine: EngineProfile, calibration: Calibrat
 
   const reset = useCallback((warm: boolean) => {
     stateRef.current = initialState({ warm });
+    refStateRef.current = stateRef.current;
     trendRef.current.length = 0;
     setInputs((i) => ({ ...i, ignition: false, pedal: 0 }));
     setEvents([]);
   }, []);
 
-  return { out, time, inputs, events, trend: trendRef.current, trendVersion, setIgnition, setPedal, setLoad, setDynoRpm, reset };
+  return { out, refOut, time, inputs, events, trend: trendRef.current, trendVersion, setIgnition, setPedal, setLoad, setDynoRpm, reset };
 }

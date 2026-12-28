@@ -140,6 +140,8 @@ export interface SimOutputs {
   phase: EnginePhase;
   rpm: number;
   torqueNm: number;
+  /** Torque from combustion alone, before friction is taken off, N·m */
+  indicatedTorqueNm: number;
   powerKw: number;
   boostBar: number;
   railBar: number;

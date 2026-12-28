@@ -6,10 +6,11 @@
  * simulated estimate. All functions are pure.
  */
 import type { Calibration } from '@/torquelab/types';
+import { cylinderVolumeM3 } from '../calculations/geometry';
+import { NOZZLE } from '../calculations/injector';
 import { lookup1D } from '../calibration/interpolate';
 import {
   AFR_STOICH,
-  DIESEL_DENSITY,
   DIESEL_LHV,
   airMassMg,
   chargeTempK,
@@ -21,6 +22,8 @@ import {
 } from '../simulation/physics';
 import { circuitState, fromVolts, toVolts, type SensorSpec } from '../diagnostics/sensors';
 import type { CircuitState } from '../diagnostics/types';
+
+export { NOZZLE, injectedMassMg, pulseForMassMs, sprayVelocityMs } from '../calculations/injector';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -104,37 +107,6 @@ export function mixturePoint(c: EngineConstants, cal: Calibration, rpm: number, 
 }
 
 // ── Lesson 3: common-rail injection ───────────────────────────────────────
-/** A typical passenger-car solenoid injector nozzle. */
-export const NOZZLE = {
-  holes: 7,
-  holeDiameterMm: 0.13,
-  /** Discharge coefficient of each hole */
-  cd: 0.7,
-  /** Time from the ECU's pulse to the needle lifting, ms */
-  openingDelayMs: 0.12,
-  /** Gas pressure in the cylinder during injection, bar */
-  cylinderBar: 60,
-} as const;
-
-/** Speed of the fuel leaving the nozzle holes (Bernoulli), m/s */
-export function sprayVelocityMs(railBar: number): number {
-  const dp = Math.max(0, railBar - NOZZLE.cylinderBar) * 1e5;
-  return Math.sqrt((2 * dp) / DIESEL_DENSITY);
-}
-
-/** Fuel delivered by one injection of the given pulse length, mg */
-export function injectedMassMg(railBar: number, pulseMs: number): number {
-  const area = NOZZLE.holes * Math.PI * ((NOZZLE.holeDiameterMm / 2) * 1e-3) ** 2;
-  const kgPerS = NOZZLE.cd * area * DIESEL_DENSITY * sprayVelocityMs(railBar);
-  return kgPerS * 1e6 * (Math.max(0, pulseMs - NOZZLE.openingDelayMs) / 1000);
-}
-
-/** Pulse length needed for a fuel quantity at a rail pressure, ms */
-export function pulseForMassMs(railBar: number, fuelMg: number): number {
-  const perMs = injectedMassMg(railBar, NOZZLE.openingDelayMs + 1);
-  return perMs > 0 ? NOZZLE.openingDelayMs + Math.max(0, fuelMg) / perMs : Infinity;
-}
-
 /**
  * Average droplet size relative to a 500 bar injection. Follows the
  * pressure exponent of the Hiroyasu–Kadota spray correlation (Δp^−0.135).
@@ -210,17 +182,6 @@ export interface CylinderTrace {
   socDeg: number;
 }
 
-function cylinderVolume(s: CylinderSetup, deg: number): number {
-  const area = (Math.PI / 4) * (s.boreMm / 1000) ** 2;
-  const a = s.strokeMm / 2000;
-  const l = s.rodMm / 1000;
-  const swept = area * 2 * a;
-  const clearance = swept / (s.compressionRatio - 1);
-  const t = (deg * Math.PI) / 180;
-  const x = l + a - (a * Math.cos(t) + Math.sqrt(l * l - (a * Math.sin(t)) ** 2));
-  return clearance + area * x;
-}
-
 /** Cumulative share of fuel burned (Wiebe function). */
 export function burnFraction(deg: number, socDeg: number): number {
   if (deg <= socDeg) return 0;
@@ -233,7 +194,7 @@ export function burnFraction(deg: number, socDeg: number): number {
  */
 export function cylinderTrace(s: CylinderSetup, stepDeg = 1): CylinderTrace {
   const socDeg = -s.soiDeg + IGNITION_DELAY_DEG;
-  const v0 = cylinderVolume(s, -180);
+  const v0 = cylinderVolumeM3(s, -180, s.rodMm);
   const mass = (s.intakeBar * 1e5 * v0) / (R * s.intakeK);
   const qTotal = s.fuelMg * 1e-6 * DIESEL_LHV * HEAT_RELEASED;
   const deg: number[] = [];
@@ -248,7 +209,7 @@ export function cylinderTrace(s: CylinderSetup, stepDeg = 1): CylinderTrace {
   let evoK = 0;
   for (let d = -180; d <= 180 + 1e-9; d += stepDeg) {
     if (d > -180) {
-      const vn = cylinderVolume(s, d);
+      const vn = cylinderVolumeM3(s, d, s.rodMm);
       const dq = qTotal * (burnFraction(d, socDeg) - burnFraction(d - stepDeg, socDeg));
       // Each step: isentropic volume change, then the heat released at the new volume.
       p = p * (v / vn) ** GAMMA + ((GAMMA - 1) * dq) / vn;

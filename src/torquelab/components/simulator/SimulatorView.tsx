@@ -15,6 +15,7 @@ import { LimiterPanel } from './LimiterPanel';
 import { EventLog } from './EventLog';
 import { OperatingPointPanel } from './OperatingPointPanel';
 import { LimitingFactors } from './LimitingFactors';
+import { CylinderPanel } from './cylinder/CylinderPanel';
 import { RelatedLessons } from '@/torquelab/components/learning/RelatedLessons';
 
 const isTyping = (el: EventTarget | null) =>
@@ -27,7 +28,7 @@ export function SimulatorView() {
     () => [{ id: null, name: stock.name }, ...calibrationsFor(engine.id).map((c) => ({ id: c.id, name: c.name }))],
     [stock.name, calibrationsFor, engine.id],
   );
-  const sim = useEngineSimulation(engine, calibration);
+  const sim = useEngineSimulation(engine, calibration, saved ? stock : null);
   const { out, inputs } = sim;
   const advanced = mode === 'advanced';
 
@@ -205,6 +206,8 @@ export function SimulatorView() {
               </div>
             </div>
           </Panel>
+
+          <CylinderPanel engine={engine} out={out} refOut={sim.refOut} advanced={advanced} u={u} />
 
           <LimitingFactors out={out} />
 

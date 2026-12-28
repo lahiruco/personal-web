@@ -308,6 +308,7 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
     phase,
     rpm,
     torqueNm: brake,
+    indicatedTorqueNm: comb.indicated,
     powerKw,
     boostBar: s.boostBar,
     railBar: s.railBar,
@@ -365,4 +366,13 @@ export function stepEngine(model: EngineModel, s: SimState, input: SimInputs, dt
   };
 
   return { state, out };
+}
+
+/**
+ * Advance a second engine (usually stock) that is turned at the main engine's
+ * speed with the same pedal and coolant temperature, but builds its own boost,
+ * rail pressure and exhaust temperature. This keeps a live comparison fair.
+ */
+export function stepReference(model: EngineModel, ref: SimState, main: SimState, input: SimInputs, dt: number): { state: SimState; out: SimOutputs } {
+  return stepEngine(model, { ...ref, time: main.time, phase: main.phase, rpm: main.rpm, coolantC: main.coolantC }, input, dt);
 }
