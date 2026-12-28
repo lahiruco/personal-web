@@ -1,0 +1,74 @@
+/* Sensor Lab: one meaning per colour, all taken from the TorqueLab palette. */
+.sl-root {
+  --sl-signal: theme('colors.tl.cyan');
+  --sl-supply: theme('colors.tl.amber');
+  --sl-ground: theme('colors.tl.steel');
+  --sl-fault: theme('colors.tl.red');
+  --sl-field: theme('colors.tl.green');
+  --sl-line: theme('colors.tl.line');
+  --sl-line2: theme('colors.tl.line2');
+  --sl-bg: theme('colors.tl.bg');
+  --sl-panel: theme('colors.tl.panel');
+  --sl-raised: theme('colors.tl.raised');
+  --sl-hover: theme('colors.tl.hover');
+  --sl-fg: theme('colors.tl.fg');
+  --sl-muted: theme('colors.tl.muted');
+  --sl-dim: theme('colors.tl.dim');
+}
+/* The live signal is the only thing that glows. */
+.sl-live {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sl-signal) 65%, transparent));
+}
+.sl-part {
+  transition: opacity 200ms ease-out;
+}
+.sl-stage[data-focus]:not([data-focus='']) .sl-part {
+  opacity: 0.25;
+}
+.sl-stage[data-focus='magnet'] .sl-part[data-part~='magnet'],
+.sl-stage[data-focus='tooth'] .sl-part[data-part~='tooth'],
+.sl-stage[data-focus='coil'] .sl-part[data-part~='coil'],
+.sl-stage[data-focus='chip'] .sl-part[data-part~='chip'],
+.sl-stage[data-focus='switch'] .sl-part[data-part~='switch'],
+.sl-stage[data-focus='p1'] .sl-part[data-part~='p1'],
+.sl-stage[data-focus='p2'] .sl-part[data-part~='p2'],
+.sl-stage[data-focus='p3'] .sl-part[data-part~='p3'] {
+  opacity: 1;
+}
+.sl-range {
+  height: 44px;
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--sl-signal);
+}
+/* Parts that follow a control glide to their new place. */
+.sl-glide {
+  transition: transform 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-glide,
+  .sl-part {
+    transition: none;
+  }
+}
+/* Explorer preview: the signal scrolls one full loop, from data the model produced. */
+@keyframes sl-scroll {
+  to {
+    transform: translateX(-240px);
+  }
+}
+.sl-scroll {
+  animation: sl-scroll 4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-scroll {
+    animation: none;
+  }
+}
+/* Touch screens: every choice is at least 44 px in both directions. */
+@media (max-width: 639px), (pointer: coarse) {
+  .sl-root [role='radiogroup'] button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

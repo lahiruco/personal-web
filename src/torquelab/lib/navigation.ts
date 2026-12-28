@@ -4,6 +4,7 @@ import {
   Gauge,
   GraduationCap,
   LayoutDashboard,
+  Radar,
   Settings,
   SlidersHorizontal,
   Stethoscope,
@@ -49,15 +50,19 @@ export const NAV_MODULES: NavModule[] = [
     summary: 'Simulated fault codes, live sensors and actuator status.',
   },
   {
-    id: 'learning', label: 'Learning Centre', code: '07', href: `${TL_BASE}/learning`, icon: GraduationCap,
+    id: 'sensors', label: 'Sensor Lab', code: '07', href: `${TL_BASE}/sensors`, icon: Radar,
+    summary: 'See how sensors and actuators work, test them and break them.',
+  },
+  {
+    id: 'learning', label: 'Learning Centre', code: '08', href: `${TL_BASE}/learning`, icon: GraduationCap,
     summary: 'Guided lessons on ECUs, diesel systems and calibration.',
   },
   {
-    id: 'projects', label: 'My Projects', code: '08', href: `${TL_BASE}/projects`, icon: FolderKanban,
+    id: 'projects', label: 'My Projects', code: '09', href: `${TL_BASE}/projects`, icon: FolderKanban,
     summary: 'Calibration projects with version history, comparison and optional account sync.',
   },
   {
-    id: 'settings', label: 'Settings', code: '09', href: `${TL_BASE}/settings`, icon: Settings,
+    id: 'settings', label: 'Settings', code: '10', href: `${TL_BASE}/settings`, icon: Settings,
     summary: 'Account, operating mode and local workspace data.',
   },
 ];

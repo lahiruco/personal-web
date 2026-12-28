@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moduleForPath } from '@/torquelab/lib/navigation';
+import { NAV_MODULES, moduleForPath } from '@/torquelab/lib/navigation';
 import { isChunkLoadError } from '@/torquelab/lib/chunkRecovery';
 
 describe('moduleForPath', () => {
@@ -8,6 +8,13 @@ describe('moduleForPath', () => {
     expect(moduleForPath('/torquelab/')?.id).toBe('dashboard');
     expect(moduleForPath('/torquelab/dyno')?.id).toBe('dyno');
     expect(moduleForPath('/torquelab/learning/common-rail')?.id).toBe('learning');
+    expect(moduleForPath('/torquelab/sensors/wheel-speed')?.id).toBe('sensors');
+  });
+
+  it('numbers the modules in order, with Sensor Lab right after Diagnostics', () => {
+    expect(NAV_MODULES.map((m) => m.code)).toEqual(NAV_MODULES.map((_, i) => String(i + 1).padStart(2, '0')));
+    const ids = NAV_MODULES.map((m) => m.id);
+    expect(ids[ids.indexOf('diagnostics') + 1]).toBe('sensors');
   });
 
   it('returns null for an address that is not a module', () => {
