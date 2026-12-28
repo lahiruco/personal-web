@@ -3,6 +3,7 @@ import { getAllArticles } from '@/lib/mdx'
 import { POLICIES_UPDATED, policyLinks } from '@/data/business'
 import { NAV_MODULES } from '@/torquelab/lib/navigation'
 import { LESSONS, lessonHref } from '@/torquelab/data/learning/lessons'
+import { SENSOR_PAGES } from '@/torquelab/data/sensors'
 import { CLUTCH_LESSON_HREF } from '@/torquelab/clutch/route'
 
 /** TorqueLab pages that only show the visitor's own browser data stay out of the index. */
@@ -31,6 +32,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     },
+    ...SENSOR_PAGES.map((s) => ({
+      url: `${baseUrl}/torquelab/sensors/${s.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
     ...LESSONS.map((l) => ({
       url: `${baseUrl}${lessonHref(l.id)}`,
       lastModified: new Date(),
