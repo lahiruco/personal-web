@@ -47,3 +47,24 @@ export function bmepBar(torqueNm: number, displacementLitres: number): number {
 export function kwToHp(kw: number): number {
   return kw * 1.341022;
 }
+
+/** Connecting-rod length assumed when a profile doesn't give one, as a multiple of stroke. */
+export const ROD_TO_STROKE = 1.6;
+
+/** Piston travel down from top dead centre, mm, at a crank angle in ° after TDC. */
+export function pistonTravelMm(strokeMm: number, deg: number, rodMm = strokeMm * ROD_TO_STROKE): number {
+  const a = strokeMm / 2;
+  const t = (deg * Math.PI) / 180;
+  return rodMm + a - (a * Math.cos(t) + Math.sqrt(rodMm * rodMm - (a * Math.sin(t)) ** 2));
+}
+
+/** Gas volume of one cylinder, m³, at a crank angle in ° after TDC. */
+export function cylinderVolumeM3(
+  g: Pick<EngineGeometry, 'boreMm' | 'strokeMm' | 'compressionRatio'>,
+  deg: number,
+  rodMm = g.strokeMm * ROD_TO_STROKE,
+): number {
+  const areaMm2 = (Math.PI / 4) * g.boreMm ** 2;
+  const clearance = (areaMm2 * g.strokeMm) / (g.compressionRatio - 1);
+  return (clearance + areaMm2 * pistonTravelMm(g.strokeMm, deg, rodMm)) * 1e-9;
+}
