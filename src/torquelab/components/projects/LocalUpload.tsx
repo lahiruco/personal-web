@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CloudUpload, HardDrive } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { ProjectBundle, ProjectSummary } from '@/torquelab/engine/projects';
 import { browserProjectStore, newId, type ProjectStore } from '@/torquelab/lib/projectStore';
 import { Button, Panel } from '@/torquelab/components/ui';
@@ -22,6 +23,7 @@ function cloudReady(b: ProjectBundle): ProjectBundle {
  * browser copies. Nothing is removed from the browser until the user asks.
  */
 export function LocalUpload({ cloud, cloudList, onChanged, onNotice }: { cloud: ProjectStore; cloudList: ProjectSummary[]; onChanged: () => void; onNotice: (n: NoticeState) => void }) {
+  const t = useT();
   const local = useMemo(() => browserProjectStore(), []);
   const [localList, setLocalList] = useState<ProjectSummary[]>([]);
   const [busy, setBusy] = useState(false);
@@ -81,11 +83,11 @@ export function LocalUpload({ cloud, cloudList, onChanged, onNotice }: { cloud: 
           <div className="flex flex-wrap items-center gap-3">
             <CloudUpload size={16} className="text-tl-cyan" />
             <p className="min-w-0 flex-1">
-              {pending.length} project{pending.length === 1 ? '' : 's'} saved in this browser {pending.length === 1 ? 'isn’t' : 'aren’t'} in your account yet:{' '}
-              <span className="text-tl-fg">{pending.map((s) => s.project.name).join(', ')}</span>.
+              <T>{pending.length} project{pending.length === 1 ? '' : 's'} saved in this browser {pending.length === 1 ? 'isn’t' : 'aren’t'} in your account yet:{' '}
+              <span className="text-tl-fg">{pending.map((s) => s.project.name).join(', ')}</span>.</T>
             </p>
             <Button variant="primary" disabled={busy} onClick={upload}>
-              <CloudUpload size={13} /> {busy ? 'Uploading…' : `Upload ${pending.length}`}
+              <CloudUpload size={13} /> {t(busy ? 'Uploading…' : `Upload ${pending.length}`)}
             </Button>
           </div>
         )}
@@ -93,10 +95,10 @@ export function LocalUpload({ cloud, cloudList, onChanged, onNotice }: { cloud: 
           <div className="flex flex-wrap items-center gap-3">
             <HardDrive size={16} className="text-tl-dim" />
             <p className="min-w-0 flex-1">
-              {uploaded.length} project{uploaded.length === 1 ? ' is' : 's are'} in your account and still have a copy in this browser. The browser copies are shown again when you sign out.
+              <T>{uploaded.length} project{uploaded.length === 1 ? ' is' : 's are'} in your account and still have a copy in this browser. The browser copies are shown again when you sign out.</T>
             </p>
             <Button variant="ghost" disabled={busy} onClick={clearUploaded}>
-              Remove browser copies
+              {t('Remove browser copies')}
             </Button>
           </div>
         )}

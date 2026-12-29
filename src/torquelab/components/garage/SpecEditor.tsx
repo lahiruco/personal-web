@@ -1,6 +1,7 @@
 'use client';
 
 import { Lock } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { EngineProfile, SpecBasis, TurboType } from '@/torquelab/types';
 import { SPEC_FIELDS, SPEC_GROUPS } from '@/torquelab/data/engines/specFields';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
@@ -10,18 +11,20 @@ import { Panel, Tag } from '@/torquelab/components/ui';
 import { SpecField } from './SpecField';
 
 function FixedRow({ label, value }: { label: string; value: string }) {
+  const tr = useT();
   return (
     <div className="flex items-center justify-between border border-dashed border-tl-line px-3 py-2.5">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">{tr(label)}</span>
       <span className="flex items-center gap-1.5 text-[13px] text-tl-fg">
-        {value}
-        <Lock size={11} className="text-tl-dim" aria-label="Fixed for this platform" />
+        {tr(value)}
+        <Lock size={11} className="text-tl-dim" aria-label={tr('Fixed for this platform')} />
       </span>
     </div>
   );
 }
 
 export function SpecEditor({ engine }: { engine: EngineProfile }) {
+  const tr = useT();
   const { mode, updateEngine, stockOf } = useTorqueLab();
   const stock = stockOf(engine);
   const beginner = mode === 'beginner';
@@ -38,21 +41,21 @@ export function SpecEditor({ engine }: { engine: EngineProfile }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border border-tl-line bg-tl-panel/70 px-4 py-2.5 text-xs text-tl-muted">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Value basis</span>
-        <span className="border border-dashed border-tl-line2 px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-tl-dim">Assumed</span>
-        <span>educational assumption</span>
-        <span className="border border-tl-green/45 px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-tl-green">Validated</span>
-        <span>checked against a source you cite</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{tr('Value basis')}</span>
+        <span className="border border-dashed border-tl-line2 px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-tl-dim">{tr('Assumed')}</span>
+        <span>{tr('educational assumption')}</span>
+        <span className="border border-tl-green/45 px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.12em] text-tl-green">{tr('Validated')}</span>
+        <span>{tr('checked against a source you cite')}</span>
         <span className="tl-num ml-auto text-tl-dim">
-          {validatedCount} of {SPEC_FIELDS.length} validated
+          <T>{validatedCount} of {SPEC_FIELDS.length} validated</T>
         </span>
-        {!beginner && <span className="basis-full text-[11px] text-tl-dim">Click a badge to record the source you checked a value against.</span>}
+        {!beginner && <span className="basis-full text-[11px] text-tl-dim">{tr('Click a badge to record the source you checked a value against.')}</span>}
       </div>
 
       {beginner && (
         <div className="flex flex-wrap items-center gap-2 border border-tl-line bg-tl-panel/70 px-4 py-2.5 text-xs text-tl-muted">
-          <Tag tone="default">Beginner view</Tag>
-          Showing core parameters with explanations. {hiddenCount} further parameters are available in Advanced mode.
+          <Tag tone="default">{tr('Beginner view')}</Tag>
+          <T>Showing core parameters with explanations. {hiddenCount} further parameters are available in Advanced mode.</T>
         </div>
       )}
 
@@ -84,7 +87,7 @@ export function SpecEditor({ engine }: { engine: EngineProfile }) {
                   <FixedRow label="Turbocharger" value={LABELS.turbo[engine.induction.turbo]} />
                 ) : (
                   <label className="flex items-center justify-between gap-3 border border-tl-line bg-tl-bg/70 px-3 py-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">Turbocharger</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">{tr('Turbocharger')}</span>
                     <select
                       value={engine.induction.turbo}
                       onChange={(e) =>
@@ -99,7 +102,7 @@ export function SpecEditor({ engine }: { engine: EngineProfile }) {
                       )}
                     >
                       {(Object.keys(LABELS.turbo) as TurboType[]).map((t) => (
-                        <option key={t} value={t}>{LABELS.turbo[t]}</option>
+                        <option key={t} value={t}>{tr(LABELS.turbo[t])}</option>
                       ))}
                     </select>
                   </label>
@@ -108,9 +111,9 @@ export function SpecEditor({ engine }: { engine: EngineProfile }) {
                   <FixedRow label="Intercooler" value={engine.induction.intercooled ? 'Fitted' : 'None'} />
                 ) : (
                   <label className="flex cursor-pointer items-center justify-between gap-3 border border-tl-line bg-tl-bg/70 px-3 py-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">Intercooler</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">{tr('Intercooler')}</span>
                     <span className="flex items-center gap-2 text-[13px] text-tl-fg">
-                      {engine.induction.intercooled ? 'Fitted' : 'None'}
+                      {tr(engine.induction.intercooled ? 'Fitted' : 'None')}
                       <input
                         type="checkbox"
                         checked={engine.induction.intercooled}

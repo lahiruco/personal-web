@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle2, CircleAlert, Info, OctagonAlert } from 'lucide-react';
+import { useT } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { checkEngineSpec, deriveEngineFigures } from '@/torquelab/engine';
 import { fmt } from '@/torquelab/lib/format';
@@ -8,11 +9,12 @@ import { cn } from '@/torquelab/lib/cn';
 import { Panel, SimulatedTag } from '@/torquelab/components/ui';
 
 function Row({ label, value, unit, hint }: { label: string; value: string; unit?: string; hint?: string }) {
+  const t = useT();
   return (
-    <div className="flex items-baseline justify-between gap-3 py-2" title={hint}>
-      <span className="text-[13px] text-tl-muted">{label}</span>
+    <div className="flex items-baseline justify-between gap-3 py-2" title={t(hint)}>
+      <span className="text-[13px] text-tl-muted">{t(label)}</span>
       <span className="tl-num text-lg font-semibold text-tl-fg">
-        {value}
+        {t(value)}
         {unit && <span className="ml-1 text-xs font-medium text-tl-dim">{unit}</span>}
       </span>
     </div>
@@ -39,13 +41,14 @@ export function DerivedFigures({ engine }: { engine: EngineProfile }) {
 const ICONS = { info: Info, warning: CircleAlert, critical: OctagonAlert } as const;
 
 export function SpecChecks({ engine }: { engine: EngineProfile }) {
+  const t = useT();
   const checks = checkEngineSpec(engine);
   return (
     <Panel title="Plausibility checks" code="CHK">
       {checks.length === 0 ? (
         <div className="flex items-start gap-2.5 text-[13px] text-tl-green">
           <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
-          <span>All parameters are consistent and within the typical range for this engine type.</span>
+          <span>{t('All parameters are consistent and within the typical range for this engine type.')}</span>
         </div>
       ) : (
         <ul className="space-y-2.5">
@@ -69,16 +72,16 @@ export function SpecChecks({ engine }: { engine: EngineProfile }) {
                     c.severity === 'info' && 'text-tl-steel',
                   )}
                 >
-                  <Icon size={14} /> {c.title}
+                  <Icon size={14} /> {t(c.title)}
                 </div>
-                <p className="mt-0.5 text-xs leading-relaxed text-tl-muted">{c.detail}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-tl-muted">{t(c.detail)}</p>
               </li>
             );
           })}
         </ul>
       )}
       <p className="mt-4 border-t border-tl-line pt-3 text-[11px] leading-relaxed text-tl-dim">
-        Guidance based on typical production-engine ranges. Educational only — not an engineering assessment.
+        {t('Guidance based on typical production-engine ranges. Educational only — not an engineering assessment.')}
       </p>
     </Panel>
   );

@@ -1,3 +1,4 @@
+import type { Translate } from '@/i18n/translate';
 import type { Solution } from '@/torquelab/clutch/calc/steps';
 import { Formula, M } from '../Formula';
 
@@ -15,47 +16,47 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-/** A solution in the fixed teaching order: given → required → formula → substitute → calculate → answer → interpretation. */
-export function SolutionSteps({ s }: { s: Solution }) {
+/** A solution in the fixed teaching order: given → required → formula → substitute → calculate → answer → interpretation. Used by server and client components, which each pass their own `t`. */
+export function SolutionSteps({ s, t }: { s: Solution; t: Translate }) {
   return (
-    <ol className="px-4" aria-label={`Step-by-step solution: ${s.title}`}>
-      <Step n={1} title="Given data">
+    <ol className="px-4" aria-label={t(`Step-by-step solution: ${s.title}`)}>
+      <Step n={1} title={t('Given data')}>
         <ul className="space-y-1.5">
           {s.given.map((g) => (
             <li key={g.tex} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
               <span className="overflow-x-auto overflow-y-hidden py-0.5">
                 <M>{g.tex}</M>
               </span>
-              <span className="text-[12px] text-cl-dim">{g.label}</span>
+              <span className="text-[12px] text-cl-dim">{t(g.label)}</span>
             </li>
           ))}
         </ul>
       </Step>
-      <Step n={2} title="Required">
-        <M>{s.required.sym}</M> <span className="text-cl-muted">— {s.required.label}</span>
-        {s.required.unit && <span className="text-cl-dim"> (in {s.required.unit})</span>}
+      <Step n={2} title={t('Required')}>
+        <M>{s.required.sym}</M> <span className="text-cl-muted">— {t(s.required.label)}</span>
+        {s.required.unit && <span className="text-cl-dim"> {t(`(in ${s.required.unit})`)}</span>}
       </Step>
-      <Step n={3} title="Formula">
+      <Step n={3} title={t('Formula')}>
         <Formula tex={s.formula} />
       </Step>
-      <Step n={4} title="Substitute the values (SI units)">
+      <Step n={4} title={t('Substitute the values (SI units)')}>
         <Formula tex={s.substitution} />
       </Step>
-      <Step n={5} title="Calculation">
+      <Step n={5} title={t('Calculation')}>
         <div className="space-y-1">
-          {s.steps.map((t) => (
-            <Formula key={t} tex={t} />
+          {s.steps.map((step) => (
+            <Formula key={step} tex={step} />
           ))}
         </div>
       </Step>
-      <Step n={6} title="Final answer">
+      <Step n={6} title={t('Final answer')}>
         <div className="inline-block border border-cl-accent/50 bg-cl-accent/[0.07] px-3 py-1.5">
           <Formula tex={s.answer.tex} />
         </div>
-        {s.answer.alt && <p className="mt-1.5 text-[12px] text-cl-dim">= {s.answer.alt.join(' · ')}</p>}
+        {s.answer.alt && <p className="mt-1.5 text-[12px] text-cl-dim">= {s.answer.alt.map((a) => t(a)).join(' · ')}</p>}
       </Step>
-      <Step n={7} title="Engineering interpretation">
-        <p className="leading-relaxed text-cl-muted">{s.interpretation}</p>
+      <Step n={7} title={t('Engineering interpretation')}>
+        <p className="leading-relaxed text-cl-muted">{t(s.interpretation)}</p>
       </Step>
     </ol>
   );

@@ -1,8 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link, T, useGoTo, useT } from '@/i18n/client';
 import { Cloud, Download, FolderOpen, FolderPlus, HardDrive, Trash2, Upload, X } from 'lucide-react';
 import { specFingerprint } from '@/torquelab/engine/calibration';
 import {
@@ -24,12 +23,14 @@ import { Field, Notice, type NoticeState } from './bits';
 import { LocalUpload } from './LocalUpload';
 
 export function ProjectsView() {
+  const t = useT();
   const store = useProjectStore();
-  if (!store) return <div className="py-24 text-center text-sm text-tl-dim">Loading workspace…</div>;
+  if (!store) return <div className="py-24 text-center text-sm text-tl-dim">{t('Loading workspace…')}</div>;
   return <ProjectsList key={store.kind} store={store} />;
 }
 
 function ProjectsList({ store }: { store: ProjectStore }) {
+  const t = useT();
   const { list, error, refresh } = useProjectList(store);
   const account = useAccount();
   const [creating, setCreating] = useState(false);
@@ -70,14 +71,14 @@ function ProjectsList({ store }: { store: ProjectStore }) {
         actions={
           <>
             <Button variant="primary" onClick={() => setCreating(true)}>
-              <FolderPlus size={14} /> New project
+              <FolderPlus size={14} /> {t('New project')}
             </Button>
-            <Button onClick={() => fileRef.current?.click()} title="Import a TorqueLab project file (.json)">
-              <Upload size={14} /> Import
+            <Button onClick={() => fileRef.current?.click()} title={t('Import a TorqueLab project file (.json)')}>
+              <Upload size={14} /> {t('Import')}
             </Button>
             {!!list?.length && (
-              <Button variant="ghost" onClick={exportAll} title="Download every project as one file">
-                <Download size={14} /> Export all
+              <Button variant="ghost" onClick={exportAll} title={t('Download every project as one file')}>
+                <Download size={14} /> {t('Export all')}
               </Button>
             )}
             <input
@@ -101,7 +102,7 @@ function ProjectsList({ store }: { store: ProjectStore }) {
       {store.kind === 'cloud' && list && <LocalUpload cloud={store} cloudList={list} onChanged={refresh} onNotice={setNotice} />}
 
       {list === null ? (
-        <div className="py-16 text-center text-sm text-tl-dim">Loading projects…</div>
+        <div className="py-16 text-center text-sm text-tl-dim">{t('Loading projects…')}</div>
       ) : list.length === 0 ? (
         !creating && <EmptyState onNew={() => setCreating(true)} />
       ) : (
@@ -115,14 +116,14 @@ function ProjectsList({ store }: { store: ProjectStore }) {
       <p className="flex items-start gap-2 text-[11.5px] text-tl-dim">
         {store.kind === 'cloud' ? <Cloud size={13} className="mt-0.5 shrink-0" /> : <HardDrive size={13} className="mt-0.5 shrink-0" />}
         <span>
-          {store.kind === 'cloud'
+          {t(store.kind === 'cloud'
             ? `Projects are saved to your account${account.user ? ` (${account.user.email})` : ''} and available wherever you sign in.`
-            : 'Projects are saved in this browser. Export them to keep a copy or move them to another device.'}
+            : 'Projects are saved in this browser. Export them to keep a copy or move them to another device.')}
           {store.kind === 'browser' && account.status === 'signedOut' && (
             <>
               {' '}
               <Link href="/torquelab/settings#account" className="text-tl-cyan underline decoration-tl-cyan/40 underline-offset-2 hover:decoration-tl-cyan">
-                Sign in to keep them in your account →
+                {t('Sign in to keep them in your account →')}
               </Link>
             </>
           )}
@@ -133,16 +134,17 @@ function ProjectsList({ store }: { store: ProjectStore }) {
 }
 
 function EmptyState({ onNew }: { onNew: () => void }) {
+  const t = useT();
   return (
     <Panel>
       <div className="flex flex-col items-center py-10 text-center">
         <FolderOpen size={30} className="text-tl-dim" />
-        <div className="mt-3 font-tech text-xl font-bold uppercase tracking-[0.04em] text-tl-fg">No projects yet</div>
+        <div className="mt-3 font-tech text-xl font-bold uppercase tracking-[0.04em] text-tl-fg">{t('No projects yet')}</div>
         <p className="mt-1 max-w-md text-[13px] text-tl-muted">
-          Start a project from the stock calibration or one you’ve edited. Each time you save, TorqueLab keeps a numbered version you can compare or go back to.
+          {t('Start a project from the stock calibration or one you’ve edited. Each time you save, TorqueLab keeps a numbered version you can compare or go back to.')}
         </p>
         <Button variant="primary" className="mt-5" onClick={onNew}>
-          <FolderPlus size={14} /> New project
+          <FolderPlus size={14} /> {t('New project')}
         </Button>
       </div>
     </Panel>
@@ -150,8 +152,9 @@ function EmptyState({ onNew }: { onNew: () => void }) {
 }
 
 function NewProject({ store, onClose }: { store: ProjectStore; onClose: () => void }) {
+  const t = useT();
   const tl = useTorqueLab();
-  const router = useRouter();
+  const goTo = useGoTo();
   const stock = useStockCalibration(tl.engine);
   const saved = tl.calibrationsFor(tl.engine.id);
   const [source, setSource] = useState(tl.activeCalibrationFor(tl.engine.id)?.id ?? 'stock');
@@ -174,7 +177,7 @@ function NewProject({ store, onClose }: { store: ProjectStore; onClose: () => vo
       await store.addBundle(b);
       // A saved calibration used as the start now belongs to this project.
       if (cal !== stock) tl.linkCalibration(cal.id, { projectId: b.project.id, projectName: b.project.name, version: 1 });
-      router.push(`/torquelab/projects/${b.project.id}`);
+      goTo(`/torquelab/projects/${b.project.id}`);
     } catch (e) {
       setErr((e as Error).message);
       setBusy(false);
@@ -182,37 +185,37 @@ function NewProject({ store, onClose }: { store: ProjectStore; onClose: () => vo
   };
 
   return (
-    <Panel title="New project" code="NEW" actions={<Button variant="ghost" className="h-7 px-2" onClick={onClose} aria-label="Cancel"><X size={14} /></Button>}>
+    <Panel title="New project" code="NEW" actions={<Button variant="ghost" className="h-7 px-2" onClick={onClose} aria-label={t('Cancel')}><X size={14} /></Button>}>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Name">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={`${tl.engine.code} · ${cal.name}`} maxLength={80} className="tl-input" autoFocus />
         </Field>
         <Field label="Start from" hint={`Calibrations for the selected engine, ${tl.engine.code}. Switch engines in the Virtual Garage.`}>
           <select value={source} onChange={(e) => setSource(e.target.value)} className="tl-input">
-            <option value="stock">Stock calibration</option>
+            <option value="stock">{t('Stock calibration')}</option>
             {saved.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
-                {c.project ? ` (in “${c.project.projectName}”)` : ''}
+                {t(c.project ? ` (in “${c.project.projectName}”)` : '')}
               </option>
             ))}
           </select>
         </Field>
         <Field label="Description (optional)">
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={2} className="tl-input h-auto py-1.5" placeholder="What are you trying to learn or change?" />
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={2} className="tl-input h-auto py-1.5" placeholder={t('What are you trying to learn or change?')} />
         </Field>
         <Field label="Note for version 1 (optional)">
-          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} placeholder={`Started from ${cal.name}`} className="tl-input" />
+          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} placeholder={t(`Started from ${cal.name}`)} className="tl-input" />
         </Field>
       </div>
-      {stale && <p className="mt-3 text-[12px] text-tl-amber">This calibration was made before the engine’s specification changed. The project will use the engine as it is now.</p>}
-      {err && <p className="mt-3 text-[12px] text-tl-red">{err}</p>}
+      {stale && <p className="mt-3 text-[12px] text-tl-amber">{t('This calibration was made before the engine’s specification changed. The project will use the engine as it is now.')}</p>}
+      {err && <p className="mt-3 text-[12px] text-tl-red">{t(err)}</p>}
       <div className="mt-4 flex gap-2">
         <Button variant="primary" disabled={busy} onClick={create}>
-          <FolderPlus size={14} /> Create project
+          <FolderPlus size={14} /> {t('Create project')}
         </Button>
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </Button>
       </div>
     </Panel>
@@ -220,6 +223,7 @@ function NewProject({ store, onClose }: { store: ProjectStore; onClose: () => vo
 }
 
 function ProjectCard({ s, store, onChanged, onNotice }: { s: ProjectSummary; store: ProjectStore; onChanged: () => void; onNotice: (n: NoticeState) => void }) {
+  const t = useT();
   const tl = useTorqueLab();
   const links = useProjectLinks();
   const [confirm, setConfirm] = useState(false);
@@ -249,38 +253,38 @@ function ProjectCard({ s, store, onChanged, onNotice }: { s: ProjectSummary; sto
         <div className="flex items-center justify-between gap-2">
           <span className="tl-num text-[11px] font-semibold tracking-[0.12em] text-tl-cyan">{p.engine.code}</span>
           <Tag tone="muted">
-            {s.versionCount} version{s.versionCount === 1 ? '' : 's'}
+            <T>{s.versionCount} version{s.versionCount === 1 ? '' : 's'}</T>
           </Tag>
         </div>
         <h2 className="mt-2 truncate font-tech text-[20px] font-bold uppercase leading-tight tracking-[0.02em] text-tl-fg group-hover:text-tl-cyan">{p.name}</h2>
         {p.description && <p className="mt-1 line-clamp-2 text-[12.5px] text-tl-muted">{p.description}</p>}
         {s.latest && (
           <p className="mt-2 truncate text-[12px] text-tl-muted">
-            <span className="tl-num text-tl-fg">v{s.latest.number}</span> · {s.latest.note}
+            <span className="tl-num text-tl-fg">v{s.latest.number}</span> · {t(s.latest.note)}
           </p>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-tl-dim">
-          <span>Updated {formatWhen(p.updatedAt)}</span>
-          {!inWorkspace && <Tag tone="amber">Engine not in garage</Tag>}
+          <span><T>Updated {formatWhen(p.updatedAt)}</T></span>
+          {!inWorkspace && <Tag tone="amber">{t('Engine not in garage')}</Tag>}
         </div>
       </Link>
       <div className="flex items-center gap-1 border-t border-tl-line px-2 py-1.5">
         {confirm ? (
           <>
-            <span className="px-2 text-[12px] text-tl-red">Delete this project and all its versions?</span>
+            <span className="px-2 text-[12px] text-tl-red">{t('Delete this project and all its versions?')}</span>
             <Button variant="danger" className="ml-auto h-7 px-2" onClick={remove}>
-              Delete
+              {t('Delete')}
             </Button>
             <Button variant="ghost" className="h-7 px-2" onClick={() => setConfirm(false)}>
-              Keep
+              {t('Keep')}
             </Button>
           </>
         ) : (
           <>
             <Button variant="ghost" className="h-7 px-2" onClick={exportOne}>
-              <Download size={13} /> Export
+              <Download size={13} /> {t('Export')}
             </Button>
-            <Button variant="ghost" className="ml-auto h-7 px-2 hover:text-tl-red" onClick={() => setConfirm(true)} aria-label={`Delete ${p.name}`}>
+            <Button variant="ghost" className="ml-auto h-7 px-2 hover:text-tl-red" onClick={() => setConfirm(true)} aria-label={t(`Delete ${p.name}`)}>
               <Trash2 size={13} />
             </Button>
           </>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { Link, T, useT } from '@/i18n/client';
 import { FolderKanban, FolderPlus, Save, Unlink } from 'lucide-react';
 import type { EngineProfile, SavedCalibration } from '@/torquelab/types';
 import { diffCalibration, specFingerprint } from '@/torquelab/engine/calibration';
@@ -37,9 +37,13 @@ export function ProjectBar({ engine, saved }: { engine: EngineProfile; saved: Sa
 }
 
 const shell = 'flex flex-wrap items-center gap-2 border border-tl-line bg-tl-panel px-3 py-2.5 text-[12.5px]';
-const Code = () => <span className="tl-num text-[11px] font-semibold tracking-[0.14em] text-tl-cyan">PRJ</span>;
+const Code = () => {
+  const t = useT();
+  return <span className="tl-num text-[11px] font-semibold tracking-[0.14em] text-tl-cyan">{t('PRJ')}</span>;
+};
 
 function Linked({ store, engine, saved, onNotice }: { store: ProjectStore; engine: EngineProfile; saved: SavedCalibration; onNotice: (n: NoticeState) => void }) {
+  const t = useT();
   const tl = useTorqueLab();
   const link = saved.project!;
   const { bundle, setBundle } = useProjectBundle(store, link.projectId);
@@ -58,7 +62,7 @@ function Linked({ store, engine, saved, onNotice }: { store: ProjectStore; engin
     return (
       <div className={shell}>
         <Code />
-        <span className="text-tl-dim">Loading project “{link.projectName}”…</span>
+        <span className="text-tl-dim"><T>Loading project “{link.projectName}”…</T></span>
       </div>
     );
 
@@ -67,10 +71,10 @@ function Linked({ store, engine, saved, onNotice }: { store: ProjectStore; engin
       <div className={shell}>
         <Code />
         <span className="min-w-0 flex-1 text-tl-muted">
-          This calibration came from “{link.projectName}”, which isn’t in {where(store)}.
+          <T>This calibration came from “{link.projectName}”, which isn’t in {where(store)}.</T>
         </span>
         <Button variant="ghost" className="h-7 px-2" onClick={() => tl.linkCalibration(saved.id, null)}>
-          <Unlink size={13} /> Unlink
+          <Unlink size={13} /> {t('Unlink')}
         </Button>
       </div>
     );
@@ -96,19 +100,19 @@ function Linked({ store, engine, saved, onNotice }: { store: ProjectStore; engin
   return (
     <div className={shell}>
       <Code />
-      <Link href={`/torquelab/projects/${bundle.project.id}`} className="flex min-w-0 items-center gap-1.5 text-tl-fg hover:text-tl-cyan" title="Open the project">
+      <Link href={`/torquelab/projects/${bundle.project.id}`} className="flex min-w-0 items-center gap-1.5 text-tl-fg hover:text-tl-cyan" title={t('Open the project')}>
         <FolderKanban size={14} className="shrink-0 text-tl-dim" />
         <span className="truncate font-medium">{bundle.project.name}</span>
       </Link>
-      <span className="tl-num text-tl-dim">from v{base.number}</span>
+      <span className="tl-num text-tl-dim"><T>from v{base.number}</T></span>
       {changed === 0 ? (
-        <Tag tone="green">Saved</Tag>
+        <Tag tone="green">{t('Saved')}</Tag>
       ) : (
         <Tag tone="amber">
-          {changed} cell{changed === 1 ? '' : 's'} changed since v{base.number}
+          <T>{changed} cell{changed === 1 ? '' : 's'} changed since v{base.number}</T>
         </Tag>
       )}
-      {base.number !== latest.number && <span className="text-[11.5px] text-tl-dim">Latest is v{latest.number}</span>}
+      {base.number !== latest.number && <span className="text-[11.5px] text-tl-dim"><T>Latest is v{latest.number}</T></span>}
       {!unchangedFromLatest && (
         <form
           className="ml-auto flex w-full min-w-0 items-center gap-2 sm:w-auto"
@@ -117,9 +121,9 @@ function Linked({ store, engine, saved, onNotice }: { store: ProjectStore; engin
             void save();
           }}
         >
-          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} placeholder="Note for this version" aria-label="Version note" className="tl-input h-8 min-w-0 flex-1 sm:w-56" />
+          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} placeholder={t('Note for this version')} aria-label={t('Version note')} className="tl-input h-8 min-w-0 flex-1 sm:w-56" />
           <Button type="submit" variant="primary" className="h-8" disabled={busy}>
-            <Save size={13} /> Save as v{next}
+            <Save size={13} /> <T>Save as v{next}</T>
           </Button>
         </form>
       )}
@@ -128,6 +132,7 @@ function Linked({ store, engine, saved, onNotice }: { store: ProjectStore; engin
 }
 
 function Unlinked({ store, engine, saved, onNotice }: { store: ProjectStore; engine: EngineProfile; saved: SavedCalibration; onNotice: (n: NoticeState) => void }) {
+  const t = useT();
   const tl = useTorqueLab();
   const { list } = useProjectList(store);
   const fp = specFingerprint(engine);
@@ -167,22 +172,22 @@ function Unlinked({ store, engine, saved, onNotice }: { store: ProjectStore; eng
   return (
     <div className={shell}>
       <Code />
-      <span className="min-w-0 flex-1 text-tl-muted">Not in a project. Keep versions of this calibration to compare and go back to.</span>
+      <span className="min-w-0 flex-1 text-tl-muted">{t('Not in a project. Keep versions of this calibration to compare and go back to.')}</span>
       <Button variant="secondary" className="h-8" disabled={busy} onClick={start}>
-        <FolderPlus size={13} /> Start a project
+        <FolderPlus size={13} /> {t('Start a project')}
       </Button>
       {matching.length > 0 && (
         <select
           value=""
           disabled={busy}
           onChange={(e) => e.target.value && void addTo(e.target.value)}
-          aria-label="Save to an existing project"
+          aria-label={t('Save to an existing project')}
           className="tl-input h-8 w-auto py-0"
         >
-          <option value="">Save to project…</option>
+          <option value="">{t('Save to project…')}</option>
           {matching.map((s) => (
             <option key={s.project.id} value={s.project.id}>
-              {s.project.name} (as v{s.versionCount + 1})
+              <T>{s.project.name} (as v{s.versionCount + 1})</T>
             </option>
           ))}
         </select>

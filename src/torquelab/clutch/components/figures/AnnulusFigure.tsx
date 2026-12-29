@@ -1,7 +1,9 @@
+import { getT } from '@/i18n/server';
 import { ArrowDefs, SvgScroll } from './svg';
 
 /** Front view of one friction face: the annulus between Ri and Ro, with radius and diameter dimensions. */
 export function AnnulusFigure() {
+  const t = getT();
   const id = 'af';
   const cx = 200;
   const cy = 190;
@@ -10,9 +12,9 @@ export function AnnulusFigure() {
   return (
     <SvgScroll minWidth={560}>
       <svg viewBox="0 0 720 390" className="cl-svg h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
-        <title id={`${id}-t`}>Annular friction face with radii and diameters</title>
+        <title id={`${id}-t`}>{t('Annular friction face with radii and diameters')}</title>
         <desc id={`${id}-d`}>
-          A friction face is a ring. Its outer radius Ro runs from the centre to the outer edge and its inner radius Ri to the inner edge. The outer diameter Do is twice Ro and the inner diameter Di is twice Ri. Only the shaded ring is friction surface.
+          {t('A friction face is a ring. Its outer radius Ro runs from the centre to the outer edge and its inner radius Ri to the inner edge. The outer diameter Do is twice Ro and the inner diameter Di is twice Ri. Only the shaded ring is friction surface.')}
         </desc>
         <ArrowDefs id={id} />
         <defs>
@@ -69,32 +71,32 @@ export function AnnulusFigure() {
         <g transform="translate(410 70)">
           <rect width={16} height={16} className="fill-cl-facing/30 stroke-cl-facing" />
           <text x={26} y={13} className="fill-cl-fg" fontSize={12.5} fontWeight={600}>
-            Friction area of one face
+            {t('Friction area of one face')}
           </text>
           <text x={26} y={30} className="fill-cl-dim" fontSize={11}>
             A_f = π(Rₒ² − Rᵢ²) = (π/4)(Dₒ² − Dᵢ²)
           </text>
           <rect y={52} width={16} height={16} className="fill-cl-metal2 stroke-cl-line2" />
           <text x={26} y={65} className="fill-cl-fg" fontSize={12.5} fontWeight={600}>
-            Hub and damper region
+            {t('Hub and damper region')}
           </text>
           <text x={26} y={82} className="fill-cl-dim" fontSize={11}>
-            no facing material: not friction area
+            {t('no facing material: not friction area')}
           </text>
           <text y={124} className="fill-cl-muted" fontSize={11.5}>
-            Radius: centre → edge.
+            {t('Radius: centre → edge.')}
           </text>
           <text y={142} className="fill-cl-muted" fontSize={11.5}>
-            Diameter: edge → edge through the centre.
+            {t('Diameter: edge → edge through the centre.')}
           </text>
           <text y={160} className="fill-cl-muted" fontSize={11.5}>
-            R = D / 2 — halve a diameter exactly once.
+            {t('R = D / 2 — halve a diameter exactly once.')}
           </text>
           <text y={196} className="fill-cl-dim" fontSize={10.5}>
-            Drawn to scale for Dₒ = 250 mm, Dᵢ = 150 mm
+            {t('Drawn to scale for Dₒ = 250 mm, Dᵢ = 150 mm')}
           </text>
           <text y={211} className="fill-cl-dim" fontSize={10.5}>
-            (educational example)
+            {t('(educational example)')}
           </text>
         </g>
       </svg>

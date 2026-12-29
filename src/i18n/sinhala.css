@@ -1,0 +1,31 @@
+/*
+ * Loaded by the Sinhala TorqueLab layout. Everything is under `.lab-si`, so
+ * nothing here can touch an English page.
+ *
+ * Sinhala letters are taller than Latin ones, with signs above and below the
+ * line: they need more line height, no spaced capitals and no tight tracking.
+ */
+
+/*
+ * The Sinhala face stands behind each Latin one: Latin letters and digits keep
+ * their own look. Two elements, because a variable can't be built from itself.
+ */
+.lab-latin { --font-inter-latin: var(--font-inter); --font-rajdhani-latin: var(--font-rajdhani); }
+.lab-si {
+  --font-inter: var(--font-inter-latin), var(--font-noto-sinhala);
+  --font-rajdhani: var(--font-rajdhani-latin), var(--font-noto-sinhala);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.lab-si .uppercase:lang(si) { text-transform: none; }
+.lab-si [class*='tracking-']:lang(si) { letter-spacing: 0; }
+.lab-si .leading-none:lang(si) { line-height: 1.3; }
+.lab-si .leading-tight:lang(si) { line-height: 1.45; }
+.lab-si .leading-relaxed:lang(si) { line-height: 1.8; }
+.lab-si .text-xs:lang(si), .lab-si .text-sm:lang(si) { line-height: 1.65; }
+/* Where a panel's heading and its tag don't fit side by side, the tag goes below and nothing is cut. */
+.lab-si section > header.h-10 { flex-wrap: wrap; height: auto; min-height: 40px; row-gap: 4px; padding-block: 6px; }
+.lab-si section > header.h-10 h2.truncate { white-space: normal; }
+/* Labels set at 9 to 11 px are readable in Latin capitals but not in Sinhala. */
+.lab-si :is([class*='text-[9px]'], [class*='text-[10px]'], [class*='text-[10.5px]'], [class*='text-[11px]']):lang(si) { font-size: 12px; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
+import { useT } from '@/i18n/client';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -193,12 +194,13 @@ function Scene({ map, reference, selection, f }: { map: AnyMap; reference: AnyMa
  * current selection (cyan outline).
  */
 export function MapSurface3D({ map, reference, selection, decimals }: { map: AnyMap; reference: AnyMap; selection: CellRange; decimals: number }) {
+  const t = useT();
   const f = useMemo(() => makeFrame(map, reference), [map, reference]);
   const labels = useMemo(() => makeLabels(map, f, decimals), [map, f, decimals]);
   const els = useRef<(HTMLSpanElement | null)[]>([]);
   return (
     <div>
-      <div className="relative h-[320px] overflow-hidden border border-tl-line bg-tl-bg" aria-label={`${map.label} surface, 3D`} role="img">
+      <div className="relative h-[320px] overflow-hidden border border-tl-line bg-tl-bg" aria-label={t(`${map.label} surface, 3D`)} role="img">
         <Canvas frameloop="demand" dpr={[1, 2]} camera={{ position: [4.4, 3.6, 4.8], fov: 38 }} gl={{ antialias: true, alpha: true }}>
           <Scene map={map} reference={reference} selection={selection} f={f} />
           <LabelProjector labels={labels} els={els} />
@@ -214,20 +216,20 @@ export function MapSurface3D({ map, reference, selection, decimals }: { map: Any
               className="absolute left-0 top-0 select-none whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.08em] text-tl-muted"
               style={{ opacity: 0 }}
             >
-              {l.text}
+              {t(l.text)}
             </span>
           ))}
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-tl-dim">
-        <span>Coloured surface: current map</span>
+        <span>{t('Coloured surface: current map')}</span>
         <span className="flex items-center gap-1.5">
-          <span className="h-px w-4 bg-tl-steel" /> Stock (wireframe)
+          <span className="h-px w-4 bg-tl-steel" /> {t('Stock (wireframe)')}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-px w-4 bg-tl-cyan" /> Selection
+          <span className="h-px w-4 bg-tl-cyan" /> {t('Selection')}
         </span>
-        <span className="ml-auto">Drag to rotate · scroll to zoom · edit in the table above</span>
+        <span className="ml-auto">{t('Drag to rotate · scroll to zoom · edit in the table above')}</span>
       </div>
     </div>
   );

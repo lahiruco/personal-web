@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Download, Pencil, Star, Trash2 } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { SavedDynoRun } from '@/torquelab/types';
 import type { PowerBasis } from '@/torquelab/engine/dyno';
 import { TEST_TYPE_INFO, ambientLabel } from '@/torquelab/data/dyno/explanations';
@@ -47,6 +48,7 @@ export function RunHistory({
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
 }) {
+  const t = useT();
   const { u } = useTorqueLab();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -57,11 +59,11 @@ export function RunHistory({
     <Panel
       title="Run history"
       code="LOG"
-      actions={<span className="tl-num text-[11px] text-tl-dim">{runs.length}/{MAX_DYNO_RUNS} kept · overlay up to {MAX_OVERLAY}</span>}
+      actions={<span className="tl-num text-[11px] text-tl-dim"><T>{runs.length}/{MAX_DYNO_RUNS} kept · overlay up to {MAX_OVERLAY}</T></span>}
       bodyClassName="p-0"
     >
       {list.length === 0 ? (
-        <p className="p-4 text-[12.5px] text-tl-muted">No runs yet. Start a test — finished runs are saved here in this browser.</p>
+        <p className="p-4 text-[12.5px] text-tl-muted">{t('No runs yet. Start a test — finished runs are saved here in this browser.')}</p>
       ) : (
         <ul className="divide-y divide-tl-line">
           {list.map((r) => {
@@ -76,7 +78,7 @@ export function RunHistory({
                   onClick={() => onToggleOverlay(r.id)}
                   disabled={full}
                   aria-pressed={on}
-                  title={full ? `Up to ${MAX_OVERLAY} runs can be overlaid` : on ? 'Hide from chart' : 'Show on chart'}
+                  title={t(full ? `Up to ${MAX_OVERLAY} runs can be overlaid` : on ? 'Hide from chart' : 'Show on chart')}
                   className={cn('flex h-4 w-4 shrink-0 items-center justify-center border disabled:opacity-30', on ? 'border-transparent' : 'border-tl-line2')}
                   style={on && color ? { background: color } : undefined}
                 />
@@ -100,12 +102,12 @@ export function RunHistory({
                   ) : (
                     <span className="block truncate text-[13px] text-tl-fg">
                       {r.name}
-                      {r.baseline && <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-amber">Baseline</span>}
+                      {r.baseline && <span className="ml-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-amber">{t('Baseline')}</span>}
                     </span>
                   )}
                   <span className="block truncate text-[11px] text-tl-dim">
-                    {r.result.calibration.name} · {TEST_TYPE_INFO[r.result.config.testType].label} · {ambientLabel(r.result.config.ambient, u)}
-                    {r.result.config.noise.enabled && ' · noise'} · {new Date(r.createdAt).toLocaleString()}
+                    {r.result.calibration.name} · {t(TEST_TYPE_INFO[r.result.config.testType].label)} · {t(ambientLabel(r.result.config.ambient, u))}
+                    {t(r.result.config.noise.enabled && ' · noise')} · {new Date(r.createdAt).toLocaleString()}
                   </span>
                 </button>
                 <span className="tl-num ml-7 shrink-0 text-[12px] text-tl-fg sm:ml-0 sm:text-right">
@@ -131,10 +133,10 @@ export function RunHistory({
                   {confirm === r.id ? (
                     <span className="flex items-center gap-1 pl-1 text-[11px]">
                       <button type="button" className="font-semibold text-tl-red hover:underline" onClick={() => { onDelete(r.id); setConfirm(null); }}>
-                        Delete
+                        {t('Delete')}
                       </button>
                       <button type="button" className="text-tl-dim hover:text-tl-fg" onClick={() => setConfirm(null)}>
-                        Cancel
+                        {t('Cancel')}
                       </button>
                     </span>
                   ) : (
@@ -153,11 +155,12 @@ export function RunHistory({
 }
 
 function IconBtn({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: React.ReactNode }) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       onClick={onClick}
       className={cn('flex h-7 w-7 items-center justify-center hover:bg-tl-hover', active ? 'text-tl-amber' : 'text-tl-dim hover:text-tl-fg')}
     >

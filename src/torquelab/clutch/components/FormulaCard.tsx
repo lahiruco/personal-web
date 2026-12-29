@@ -1,4 +1,5 @@
 import { Sigma } from 'lucide-react';
+import { getT } from '@/i18n/server';
 import { cn } from '@/torquelab/lib/cn';
 import { Formula, M } from './Formula';
 
@@ -29,17 +30,18 @@ interface FormulaCardProps {
 
 /** A formula with its variables, units, meaning and assumptions. */
 export function FormulaCard({ id, code, title, tex, spoken, variables, children, assumptions, tone = 'default' }: FormulaCardProps) {
+  const tr = getT();
   const lines = Array.isArray(tex) ? tex : [tex];
   return (
     <section id={id} className={cn('my-5 min-w-0 scroll-mt-24 border bg-cl-panel', tone === 'key' ? 'border-cl-accent/50' : 'border-cl-line')}>
       <header className="flex h-10 items-center gap-2.5 border-b border-cl-line px-4">
         <Sigma size={14} className="text-cl-accent" aria-hidden />
-        <span className="cl-num text-[11.5px] font-semibold tracking-[0.14em] text-cl-accent">{code}</span>
-        <h4 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-cl-muted">{title}</h4>
+        <span className="cl-num text-[11.5px] font-semibold tracking-[0.14em] text-cl-accent">{tr(code)}</span>
+        <h4 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-cl-muted">{tr(title)}</h4>
       </header>
       <div className="space-y-1 border-b border-cl-line bg-cl-raised/60 px-4 py-4 text-[1.05rem] text-cl-fg">
         {lines.map((t, i) => (
-          <Formula key={i} tex={t} label={i === 0 ? spoken : undefined} />
+          <Formula key={i} tex={t} label={i === 0 && spoken ? tr(spoken) : undefined} />
         ))}
       </div>
       {variables && variables.length > 0 && (
@@ -47,9 +49,9 @@ export function FormulaCard({ id, code, title, tex, spoken, variables, children,
           <table className="cl-table">
             <thead>
               <tr>
-                <th scope="col">Symbol</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">SI unit</th>
+                <th scope="col">{tr('Symbol')}</th>
+                <th scope="col">{tr('Quantity')}</th>
+                <th scope="col">{tr('SI unit')}</th>
               </tr>
             </thead>
             <tbody>
@@ -58,8 +60,8 @@ export function FormulaCard({ id, code, title, tex, spoken, variables, children,
                   <td>
                     <M>{v.sym}</M>
                   </td>
-                  <td>{v.name}</td>
-                  <td>{v.unit === '—' ? <span className="text-cl-dim">dimensionless</span> : <M>{v.unit}</M>}</td>
+                  <td>{tr(v.name)}</td>
+                  <td>{v.unit === '—' ? <span className="text-cl-dim">{tr('dimensionless')}</span> : <M>{v.unit}</M>}</td>
                 </tr>
               ))}
             </tbody>
@@ -71,10 +73,10 @@ export function FormulaCard({ id, code, title, tex, spoken, variables, children,
           {children}
           {assumptions && assumptions.length > 0 && (
             <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">Assumptions</p>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">{tr('Assumptions')}</p>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 marker:text-cl-dim">
                 {assumptions.map((a, i) => (
-                  <li key={i}>{a}</li>
+                  <li key={i}>{tr(a)}</li>
                 ))}
               </ul>
             </div>

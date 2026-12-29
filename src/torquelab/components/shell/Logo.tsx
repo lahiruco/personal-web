@@ -20,7 +20,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div lang="en" className="flex items-center gap-2.5">
       <LogoMark />
       {!compact && (
         <div className="leading-none">

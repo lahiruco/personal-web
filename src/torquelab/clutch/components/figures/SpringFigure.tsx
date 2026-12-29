@@ -1,3 +1,4 @@
+import { getT } from '@/i18n/server';
 import { ArrowDefs, Axes, SvgScroll, chartScale, path } from './svg';
 
 /**
@@ -8,6 +9,7 @@ import { ArrowDefs, Axes, SvgScroll, chartScale, path } from './svg';
  * F ∝ x[(h − x)(h − x/2) + t²] with h/t = 1.8 (normalised, illustrative).
  */
 export function SpringFigure() {
+  const tr = getT();
   const id = 'sf';
   const h = 1.8;
   const t = 1;
@@ -29,9 +31,9 @@ export function SpringFigure() {
   return (
     <SvgScroll minWidth={600}>
       <svg viewBox="0 0 720 270" className="cl-svg h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
-        <title id={`${id}-t`}>Clutch springs: parallel coil springs and spring characteristics</title>
+        <title id={`${id}-t`}>{tr('Clutch springs: parallel coil springs and spring characteristics')}</title>
         <desc id={`${id}-d`}>
-          Nine coil springs spaced around a pressure plate each push with force Fs; together they give the total clamping force. The graph compares a straight-line coil spring with the curved characteristic of a diaphragm spring. When the facings wear, the coil-spring force drops noticeably, while the diaphragm-spring force stays almost the same.
+          {tr('Nine coil springs spaced around a pressure plate each push with force Fs; together they give the total clamping force. The graph compares a straight-line coil spring with the curved characteristic of a diaphragm spring. When the facings wear, the coil-spring force drops noticeably, while the diaphragm-spring force stays almost the same.')}
         </desc>
         <ArrowDefs id={id} />
 
@@ -53,10 +55,10 @@ export function SpringFigure() {
           N = {n}
         </text>
         <text x={150} y={142} textAnchor="middle" className="fill-cl-dim" fontSize={10}>
-          springs
+          {tr('springs')}
         </text>
         <text x={150} y={252} textAnchor="middle" className="fill-cl-muted" fontSize={11}>
-          F_total = F₁ + F₂ + … + F₉ = 9·k·x
+          {tr('F_total = F₁ + F₂ + … + F₉ = 9·k·x')}
         </text>
 
         {/* Characteristic chart */}
@@ -64,10 +66,10 @@ export function SpringFigure() {
         <path d={path(coilPts)} className="fill-none stroke-cl-amber" strokeWidth={2.2} />
         <path d={path(diaPts)} className="fill-none stroke-cl-green" strokeWidth={2.4} />
         <text x={s.X(2.2) + 4} y={s.Y(k * 2.15) + 4} className="fill-cl-amber" fontSize={11} fontWeight={600}>
-          coil (linear)
+          {tr('coil (linear)')}
         </text>
         <text x={s.X(2.45)} y={s.Y(belleville(2.45)) + 18} className="fill-cl-green" fontSize={11} fontWeight={600}>
-          diaphragm
+          {tr('diaphragm')}
         </text>
 
         {/* New and worn operating points */}
@@ -77,14 +79,14 @@ export function SpringFigure() {
         <circle cx={s.X(xWorn)} cy={s.Y(belleville(xWorn))} r={4} className="fill-cl-green" />
         <circle cx={s.X(xWorn)} cy={s.Y(k * xWorn)} r={4} className="fill-cl-amber" />
         <text x={s.X(xNew) + 5} y={s.Y(0) - 6} className="fill-cl-dim" fontSize={10}>
-          new
+          {tr('new')}
         </text>
         <text x={s.X(xWorn) + 5} y={s.Y(0) - 6} className="fill-cl-dim" fontSize={10}>
-          worn
+          {tr('worn')}
         </text>
         <line x1={s.X(xNew) - 4} x2={s.X(xWorn) + 6} y1={s.Y(0.35)} y2={s.Y(0.35)} className="stroke-cl-fg" strokeWidth={1.2} markerEnd={`url(#${id}-fg)`} />
         <text x={(s.X(xNew) + s.X(xWorn)) / 2} y={s.Y(0.35) - 6} textAnchor="middle" className="fill-cl-fg" fontSize={10}>
-          facing wear
+          {tr('facing wear')}
         </text>
       </svg>
     </SvgScroll>

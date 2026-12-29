@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/client';
 import { cn } from '@/torquelab/lib/cn';
 
 interface PanelProps {
@@ -12,6 +13,7 @@ interface PanelProps {
 }
 
 export function Panel({ title, code, actions, children, className, bodyClassName, corners }: PanelProps) {
+  const t = useT();
   return (
     <section
       className={cn(
@@ -28,7 +30,7 @@ export function Panel({ title, code, actions, children, className, bodyClassName
             )}
             {title && (
               <h2 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-tl-steel">
-                {title}
+                {t(title)}
               </h2>
             )}
           </div>

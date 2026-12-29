@@ -1,5 +1,6 @@
 'use client';
 
+import { T, useT } from '@/i18n/client';
 import type { SimOutputs } from '@/torquelab/engine/simulation';
 import { CONSTRAINT_INFO, CONSTRAINT_KIND_LABEL } from '@/torquelab/data/simulator/explanations';
 import { fmt } from '@/torquelab/lib/format';
@@ -29,6 +30,7 @@ const fmtVal = (u: Units, v: number, unit: string) => {
  * the calibration asked for.
  */
 export function LimitingFactors({ out }: { out: SimOutputs }) {
+  const t = useT();
   const { u } = useTorqueLab();
   const tq = u.label('torque');
   const running = out.phase === 'running' && out.rpm > 100;
@@ -41,26 +43,26 @@ export function LimitingFactors({ out }: { out: SimOutputs }) {
   return (
     <Panel title="Limiting factors" code="LFX">
       {!running ? (
-        <p className="text-[13px] text-tl-dim">Start the engine to see what limits its torque.</p>
+        <p className="text-[13px] text-tl-dim">{t('Start the engine to see what limits its torque.')}</p>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-px border border-tl-line bg-tl-line [&>*]:bg-tl-panel [&>*]:px-3 [&>*]:py-2">
-            <div title="Torque the calibration's fuel request would make right now, before any limiter">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Requested</div>
+            <div title={t("Torque the calibration's fuel request would make right now, before any limiter")}>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{t('Requested')}</div>
               <div className="tl-num text-lg font-semibold text-tl-fg">
-                {u.value('torque', demand)} <span className="text-xs text-tl-muted">{tq}</span>
+                {u.value('torque', demand)} <span className="text-xs text-tl-muted">{t(tq)}</span>
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Delivered</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{t('Delivered')}</div>
               <div className="tl-num text-lg font-semibold text-tl-cyan">
-                {u.value('torque', delivered)} <span className="text-xs text-tl-muted">{tq}</span>
+                {u.value('torque', delivered)} <span className="text-xs text-tl-muted">{t(tq)}</span>
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Withheld</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{t('Withheld')}</div>
               <div className={cn('tl-num text-lg font-semibold', withheld >= 1 ? 'text-tl-amber' : 'text-tl-dim')}>
-                {u.value('torque', withheld)} <span className="text-xs text-tl-muted">{tq}</span>
+                {u.value('torque', withheld)} <span className="text-xs text-tl-muted">{t(tq)}</span>
               </div>
             </div>
           </div>
@@ -68,29 +70,29 @@ export function LimitingFactors({ out }: { out: SimOutputs }) {
           <p className="mt-3 text-[13px]" aria-live="polite">
             {primary ? (
               <>
-                <span className="text-tl-muted">Torque restricted by </span>
-                <span className="font-semibold text-tl-amber">{CONSTRAINT_INFO[primary.id].label}</span>
+                <span className="text-tl-muted">{t('Torque restricted by')} </span>
+                <span className="font-semibold text-tl-amber">{t(CONSTRAINT_INFO[primary.id].label)}</span>
                 <span className="tl-num text-tl-amber">
                   {' '}
                   −{u.format('torque', primary.torqueCutNm)} ({fmt((primary.torqueCutNm / Math.max(1, demand)) * 100)} %)
                 </span>
               </>
             ) : (
-              <span className="text-tl-green">No limiter is restricting torque — the engine makes what the calibration asks for.</span>
+              <span className="text-tl-green">{t('No limiter is restricting torque — the engine makes what the calibration asks for.')}</span>
             )}
           </p>
 
           {out.restrictions.length > 0 && (
             <ul className="mt-3 space-y-2">
               {out.restrictions.map((r) => (
-                <li key={r.id} className="border border-tl-line bg-tl-bg/60 px-3 py-2" title={CONSTRAINT_INFO[r.id].explain}>
+                <li key={r.id} className="border border-tl-line bg-tl-bg/60 px-3 py-2" title={t(CONSTRAINT_INFO[r.id].explain)}>
                   <div className="flex items-center gap-2">
-                    <span className="text-[12.5px] font-semibold text-tl-fg">{CONSTRAINT_INFO[r.id].label}</span>
+                    <span className="text-[12.5px] font-semibold text-tl-fg">{t(CONSTRAINT_INFO[r.id].label)}</span>
                     <span className={cn('border px-1.5 py-px text-[9.5px] font-semibold uppercase tracking-[0.1em]', KIND_CLS[r.kind])}>
-                      {CONSTRAINT_KIND_LABEL[r.kind]}
+                      {t(CONSTRAINT_KIND_LABEL[r.kind])}
                     </span>
                     <span className={cn('tl-num ml-auto text-[12px]', r.torqueCutNm >= 1 ? 'text-tl-amber' : 'text-tl-dim')}>
-                      {r.torqueCutNm >= 1 ? `−${u.format('torque', r.torqueCutNm)}` : 'indirect'}
+                      {t(r.torqueCutNm >= 1 ? `−${u.format('torque', r.torqueCutNm)}` : 'indirect')}
                     </span>
                   </div>
                   <div className="relative mt-1.5 h-1 bg-tl-line">
@@ -98,15 +100,15 @@ export function LimitingFactors({ out }: { out: SimOutputs }) {
                   </div>
                   <div className="tl-num mt-1.5 flex flex-wrap justify-between gap-x-3 text-[11px] text-tl-muted">
                     <span>
-                      {r.id === 'timing' ? 'Timing' : 'Asked'} {fmtVal(u, r.requested, r.unit)} → {r.id === 'timing' ? 'optimum' : 'allowed'} {fmtVal(u, r.allowed, r.unit)}
+                      {t(r.id === 'timing' ? 'Timing' : 'Asked')} {fmtVal(u, r.requested, r.unit)} → {t(r.id === 'timing' ? 'optimum' : 'allowed')} {fmtVal(u, r.allowed, r.unit)}
                     </span>
-                    {r.fuelCutMg > 0.05 && <span>−{fmt(r.fuelCutMg, 1)} mg fuel</span>}
+                    {r.fuelCutMg > 0.05 && <span><T>−{fmt(r.fuelCutMg, 1)} mg fuel</T></span>}
                   </div>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-tl-dim">Simulated estimate. “Indirect” factors limit air or efficiency rather than removing fuel.</p>
+          <p className="mt-3 text-[11px] text-tl-dim">{t('Simulated estimate. “Indirect” factors limit air or efficiency rather than removing fuel.')}</p>
         </>
       )}
     </Panel>

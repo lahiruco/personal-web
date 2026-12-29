@@ -357,7 +357,10 @@ function mapNote(id: MapId, pts: ComparisonPoint[], diff: MapDiff, c: ReturnType
           tone: 'nochange',
           cause: 'turboCapacity',
           title: 'Higher boost target, but boost did not rise',
-          detail: `At ${pt.rpm} rpm the target is ${B(tc.requested)} but the turbo can only produce ${B(tc.allowed)}${tc.kind === 'hardware' ? ' — the compressor hardware limit' : ' with the exhaust energy available'}. A target the turbo cannot reach changes nothing.`,
+          detail:
+            tc.kind === 'hardware'
+              ? `At ${pt.rpm} rpm the target is ${B(tc.requested)} but the turbo can only produce ${B(tc.allowed)} — the compressor hardware limit. A target the turbo cannot reach changes nothing.`
+              : `At ${pt.rpm} rpm the target is ${B(tc.requested)} but the turbo can only produce ${B(tc.allowed)} with the exhaust energy available. A target the turbo cannot reach changes nothing.`,
         };
       }
       if (dBoost >= 0.03 && maxAbsDT < 0.015) {

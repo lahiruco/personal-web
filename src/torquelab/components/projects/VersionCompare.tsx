@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import type { Calibration, MapId } from '@/torquelab/types';
 import { MAP_IDS, MAP_LIMITS } from '@/torquelab/engine/calibration';
 import { MAP_LABELS } from '@/torquelab/engine/analysis';
@@ -22,6 +23,7 @@ const asCalibration = (b: ProjectBundle, v: ProjectVersion): Calibration => ({
 
 /** Two versions side by side: what changed in the maps, and what that does on the simulated dyno. */
 export function VersionCompare({ bundle, from, to, onChange }: { bundle: ProjectBundle; from: number; to: number; onChange: (from: number, to: number) => void }) {
+  const t = useT();
   const byNumber = (n: number) => bundle.versions.find((v) => v.number === n) ?? bundle.versions[0];
   const a = byNumber(from);
   const b = byNumber(to);
@@ -35,11 +37,11 @@ export function VersionCompare({ bundle, from, to, onChange }: { bundle: Project
 
   const pick = (label: string, value: number, set: (n: number) => void) => (
     <label className="flex items-center gap-2 text-[12px] text-tl-muted">
-      {label}
+      {t(label)}
       <select value={value} onChange={(e) => set(Number(e.target.value))} className="tl-input h-8 w-auto py-0">
         {numbers.map((n) => (
           <option key={n} value={n}>
-            v{n} · {byNumber(n).note.slice(0, 40)}
+            v{n} · {t(byNumber(n).note.slice(0, 40))}
           </option>
         ))}
       </select>
@@ -55,24 +57,24 @@ export function VersionCompare({ bundle, from, to, onChange }: { bundle: Project
           {pick('To', b.number, (n) => onChange(a.number, n))}
         </div>
         {c.specDiffers && (
-          <p className="mt-3 text-[12px] text-tl-amber">These versions were saved against different engine specifications, so their maps may not line up cell for cell.</p>
+          <p className="mt-3 text-[12px] text-tl-amber">{t('These versions were saved against different engine specifications, so their maps may not line up cell for cell.')}</p>
         )}
         {a.number === b.number ? (
-          <p className="mt-4 text-[12.5px] text-tl-muted">Pick two different versions.</p>
+          <p className="mt-4 text-[12.5px] text-tl-muted">{t('Pick two different versions.')}</p>
         ) : c.changedCells === 0 ? (
           <p className="mt-4 text-[12.5px] text-tl-muted">
-            v{a.number} and v{b.number} have identical maps.
+            <T>v{a.number} and v{b.number} have identical maps.</T>
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[520px] text-[12.5px]">
               <thead>
                 <tr className="border-b border-tl-line text-left text-[10.5px] uppercase tracking-[0.1em] text-tl-dim">
-                  <th className="py-1.5 pr-3 font-semibold">Map</th>
-                  <th className="py-1.5 pr-3 text-right font-semibold">Cells changed</th>
-                  <th className="py-1.5 pr-3 text-right font-semibold">Largest change</th>
-                  <th className="py-1.5 pr-3 text-right font-semibold">Average change</th>
-                  <th className="py-1.5 font-semibold">Where</th>
+                  <th className="py-1.5 pr-3 font-semibold">{t('Map')}</th>
+                  <th className="py-1.5 pr-3 text-right font-semibold">{t('Cells changed')}</th>
+                  <th className="py-1.5 pr-3 text-right font-semibold">{t('Largest change')}</th>
+                  <th className="py-1.5 pr-3 text-right font-semibold">{t('Average change')}</th>
+                  <th className="py-1.5 font-semibold">{t('Where')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,11 +103,12 @@ export function VersionCompare({ bundle, from, to, onChange }: { bundle: Project
 }
 
 function MapRow({ id, d, unit }: { id: MapId; d: ReturnType<typeof compareVersions>['maps'][MapId]; unit: string }) {
+  const t = useT();
   const dec = MAP_LIMITS[id].decimals;
   const signed = (v: number) => `${v >= 0 ? '+' : '−'}${fmt(Math.abs(v), dec)}`;
   return (
     <tr className={cn('border-b border-tl-line/60', !d.changed && 'text-tl-dim')}>
-      <td className="py-1.5 pr-3">{MAP_LABELS[id]}</td>
+      <td className="py-1.5 pr-3">{t(MAP_LABELS[id])}</td>
       <td className="tl-num py-1.5 pr-3 text-right">
         {d.changed ? (
           <>
@@ -125,7 +128,7 @@ function MapRow({ id, d, unit }: { id: MapId; d: ReturnType<typeof compareVersio
           ''
         )}
       </td>
-      <td className="tl-num py-1.5 pr-3 text-right">{d.changed ? `${signed(d.meanDelta)} ${unit}` : ''}</td>
+      <td className="tl-num py-1.5 pr-3 text-right">{t(d.changed ? `${signed(d.meanDelta)} ${unit}` : '')}</td>
       <td className="py-1.5">{d.changed ? <MiniMask mask={d.changedMask} /> : null}</td>
     </tr>
   );

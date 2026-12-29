@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link, T, useGoTo, useT } from '@/i18n/client';
 import { ArrowLeft, Download, GitCompare, History, Pencil, Save, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { specFingerprint } from '@/torquelab/engine/calibration';
 import { MAP_LABELS } from '@/torquelab/engine/analysis';
@@ -27,28 +26,30 @@ import { Field, Notice, type NoticeState } from './bits';
 import { VersionCompare } from './VersionCompare';
 
 export function ProjectView({ projectId }: { projectId: string }) {
+  const t = useT();
   const store = useProjectStore();
-  if (!store) return <div className="py-24 text-center text-sm text-tl-dim">Loading workspace…</div>;
+  if (!store) return <div className="py-24 text-center text-sm text-tl-dim">{t('Loading workspace…')}</div>;
   return <ProjectDetail key={store.kind} store={store} projectId={projectId} />;
 }
 
 function ProjectDetail({ store, projectId }: { store: ProjectStore; projectId: string }) {
+  const t = useT();
   const { bundle, setBundle, error } = useProjectBundle(store, projectId);
   const [notice, setNotice] = useState<NoticeState>(null);
   const [pair, setPair] = useState<[number, number] | null>(null);
 
   if (error) return <Notice notice={{ tone: 'red', text: error }} />;
-  if (bundle === undefined) return <div className="py-24 text-center text-sm text-tl-dim">Loading project…</div>;
+  if (bundle === undefined) return <div className="py-24 text-center text-sm text-tl-dim">{t('Loading project…')}</div>;
   if (bundle === null)
     return (
       <div className="space-y-4 py-16 text-center">
         <p className="text-sm text-tl-muted">
-          {store.kind === 'cloud'
+          {t(store.kind === 'cloud'
             ? 'This project isn’t in your account. It may have been deleted, or it may be saved only in a browser — sign out to see that browser’s projects.'
-            : 'This project doesn’t exist in this browser. It may have been deleted, saved on another device, or kept in your account — sign in to see it.'}
+            : 'This project doesn’t exist in this browser. It may have been deleted, saved on another device, or kept in your account — sign in to see it.')}
         </p>
         <Link href="/torquelab/projects" className="text-[13px] text-tl-cyan hover:underline">
-          Back to My Projects
+          {t('Back to My Projects')}
         </Link>
       </div>
     );
@@ -70,7 +71,7 @@ function ProjectDetail({ store, projectId }: { store: ProjectStore; projectId: s
   return (
     <div className="space-y-5">
       <Link href="/torquelab/projects" className="inline-flex items-center gap-1.5 text-[12px] text-tl-muted hover:text-tl-cyan">
-        <ArrowLeft size={13} /> My Projects
+        <ArrowLeft size={13} /> {t('My Projects')}
       </Link>
       <Header bundle={bundle} store={store} onSaved={(b) => commit(async () => b, 'Project details saved.')} onNotice={setNotice} />
       <Notice notice={notice} onClose={() => setNotice(null)} />
@@ -96,7 +97,7 @@ function ProjectDetail({ store, projectId }: { store: ProjectStore; projectId: s
             <VersionCompare bundle={bundle} from={compare[0]} to={compare[1]} onChange={(a, b) => setPair([a, b])} />
           ) : (
             <Panel title="Compare versions" code="CMP">
-              <p className="text-[12.5px] text-tl-muted">Save a second version to compare what changed — map by map, and on the simulated dyno.</p>
+              <p className="text-[12.5px] text-tl-muted">{t('Save a second version to compare what changed — map by map, and on the simulated dyno.')}</p>
             </Panel>
           )}
         </div>
@@ -110,7 +111,8 @@ function ProjectDetail({ store, projectId }: { store: ProjectStore; projectId: s
 }
 
 function Header({ bundle, store, onSaved, onNotice }: { bundle: ProjectBundle; store: ProjectStore; onSaved: (b: ProjectBundle) => void; onNotice: (n: NoticeState) => void }) {
-  const router = useRouter();
+  const t = useT();
+  const goTo = useGoTo();
   const links = useProjectLinks();
   const p = bundle.project;
   const [editing, setEditing] = useState(false);
@@ -133,7 +135,7 @@ function Header({ bundle, store, onSaved, onNotice }: { bundle: ProjectBundle; s
     try {
       await store.deleteProject(p.id);
       links.unlink(p.id);
-      router.push('/torquelab/projects');
+      goTo('/torquelab/projects');
     } catch (e) {
       onNotice({ tone: 'red', text: (e as Error).message });
     }
@@ -152,10 +154,10 @@ function Header({ bundle, store, onSaved, onNotice }: { bundle: ProjectBundle; s
         </div>
         <div className="mt-4 flex gap-2">
           <Button variant="primary" onClick={save}>
-            Save details
+            {t('Save details')}
           </Button>
           <Button variant="ghost" onClick={() => (setEditing(false), setName(p.name), setDescription(p.description))}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </Panel>
@@ -170,23 +172,23 @@ function Header({ bundle, store, onSaved, onNotice }: { bundle: ProjectBundle; s
       actions={
         confirm ? (
           <>
-            <span className="text-[12px] text-tl-red">Delete this project and its {bundle.versions.length} versions?</span>
+            <span className="text-[12px] text-tl-red"><T>Delete this project and its {bundle.versions.length} versions?</T></span>
             <Button variant="danger" onClick={remove}>
-              Delete project
+              {t('Delete project')}
             </Button>
             <Button variant="ghost" onClick={() => setConfirm(false)}>
-              Keep
+              {t('Keep')}
             </Button>
           </>
         ) : (
           <>
             <Button onClick={() => setEditing(true)}>
-              <Pencil size={13} /> Edit
+              <Pencil size={13} /> {t('Edit')}
             </Button>
             <Button onClick={() => downloadJson(exportProjects([bundle], Date.now()), projectFileName([bundle], Date.now()))}>
-              <Download size={13} /> Export
+              <Download size={13} /> {t('Export')}
             </Button>
-            <Button variant="ghost" className="hover:text-tl-red" onClick={() => setConfirm(true)} aria-label="Delete project">
+            <Button variant="ghost" className="hover:text-tl-red" onClick={() => setConfirm(true)} aria-label={t('Delete project')}>
               <Trash2 size={14} />
             </Button>
           </>
@@ -209,10 +211,11 @@ function Timeline({
   onCompare: (v: ProjectVersion) => void;
   onRestore: (v: ProjectVersion) => void;
 }) {
+  const t = useT();
   const open = useOpenVersion();
   const latest = versions[0];
   return (
-    <Panel title="Versions" code="VER" bodyClassName="p-0" actions={<span className="tl-num text-[11px] text-tl-dim">{versions.length} saved</span>}>
+    <Panel title="Versions" code="VER" bodyClassName="p-0" actions={<span className="tl-num text-[11px] text-tl-dim"><T>{versions.length} saved</T></span>}>
       <ol className="divide-y divide-tl-line">
         {versions.map((v, i) => {
           const prev = versions[i + 1];
@@ -223,35 +226,35 @@ function Timeline({
               <div className="tl-num w-10 shrink-0 text-[18px] font-semibold text-tl-cyan">v{v.number}</div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[13px] text-tl-fg">{v.note}</span>
-                  {v === latest && <Tag tone="cyan">Latest</Tag>}
-                  {v.restoredFrom !== null && <Tag tone="muted">Restored from v{v.restoredFrom}</Tag>}
+                  <span className="text-[13px] text-tl-fg">{t(v.note)}</span>
+                  {v === latest && <Tag tone="cyan">{t('Latest')}</Tag>}
+                  {v.restoredFrom !== null && <Tag tone="muted"><T>Restored from v{v.restoredFrom}</T></Tag>}
                 </div>
                 <div className="mt-0.5 text-[11.5px] text-tl-dim">
                   {formatWhen(v.createdAt)}
                   {c && (
                     <>
                       {' · '}
-                      {c.changedCells === 0
+                      {t(c.changedCells === 0
                         ? 'no map changes from the previous version'
-                        : `${c.changedCells} cell${c.changedCells === 1 ? '' : 's'} changed in ${c.changedMaps.map((m) => MAP_LABELS[m]).join(', ')}`}
+                        : `${c.changedCells} cell${c.changedCells === 1 ? '' : 's'} changed in ${c.changedMaps.map((m) => MAP_LABELS[m]).join(', ')}`)}
                     </>
                   )}
-                  {c?.specDiffers && <span className="text-tl-amber"> · engine specification changed</span>}
+                  {c?.specDiffers && <span className="text-tl-amber"> {t('· engine specification changed')}</span>}
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-1">
-                <Button variant="ghost" className="h-7 px-2" onClick={() => open(bundle, v)} title="Load this version into the Calibration editor">
-                  <SlidersHorizontal size={13} /> Open
+                <Button variant="ghost" className="h-7 px-2" onClick={() => open(bundle, v)} title={t('Load this version into the Calibration editor')}>
+                  <SlidersHorizontal size={13} /> {t('Open')}
                 </Button>
                 {prev && (
-                  <Button variant="ghost" className="h-7 px-2" onClick={() => onCompare(v)} title={`Compare with v${prev.number}`}>
-                    <GitCompare size={13} /> Diff
+                  <Button variant="ghost" className="h-7 px-2" onClick={() => onCompare(v)} title={t(`Compare with v${prev.number}`)}>
+                    <GitCompare size={13} /> {t('Diff')}
                   </Button>
                 )}
                 {v !== latest && (
-                  <Button variant="ghost" className="h-7 px-2" onClick={() => onRestore(v)} title="Save this version again as the newest one">
-                    <History size={13} /> Restore
+                  <Button variant="ghost" className="h-7 px-2" onClick={() => onRestore(v)} title={t('Save this version again as the newest one')}>
+                    <History size={13} /> {t('Restore')}
                   </Button>
                 )}
               </div>
@@ -274,6 +277,7 @@ function SaveVersion({
   store: ProjectStore;
   onSave: (fn: () => Promise<ProjectBundle>, ok: string) => void;
 }) {
+  const t = useT();
   const tl = useTorqueLab();
   const fp = specFingerprint(bundle.project.engine);
   const engine = tl.engines.find((e) => e.id === bundle.project.engine.id && specFingerprint(e) === fp) ?? tl.engines.find((e) => specFingerprint(e) === fp);
@@ -287,7 +291,7 @@ function SaveVersion({
     return (
       <Panel title="Save a new version" code="SAV">
         <p className="text-[12.5px] text-tl-muted">
-          The project’s engine isn’t in your garage. Open a version first — TorqueLab adds the engine, and your edits can then be saved here.
+          {t('The project’s engine isn’t in your garage. Open a version first — TorqueLab adds the engine, and your edits can then be saved here.')}
         </p>
       </Panel>
     );
@@ -296,7 +300,7 @@ function SaveVersion({
     <Panel title="Save a new version" code="SAV">
       {options.length === 0 ? (
         <p className="text-[12.5px] text-tl-muted">
-          No edited calibrations for {engine.code} yet. Open a version in the Calibration editor, change a map, then come back to save it.
+          <T>No edited calibrations for {engine.code} yet. Open a version in the Calibration editor, change a map, then come back to save it.</T>
         </p>
       ) : (
         <div className="space-y-3">
@@ -305,13 +309,13 @@ function SaveVersion({
               {options.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
-                  {c.project?.projectId === bundle.project.id ? ` (from v${c.project.version})` : ''}
+                  {t(c.project?.projectId === bundle.project.id ? ` (from v${c.project.version})` : '')}
                 </option>
               ))}
             </select>
           </Field>
           <Field label="Note">
-            <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} placeholder="What did you change, and why?" className="tl-input" />
+            <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} placeholder={t('What did you change, and why?')} className="tl-input" />
           </Field>
           <Button
             variant="primary"
@@ -329,7 +333,7 @@ function SaveVersion({
               }, `Saved “${source.name}” as version ${latest.number + 1}.`)
             }
           >
-            <Save size={14} /> Save as v{latest.number + 1}
+            <Save size={14} /> <T>Save as v{latest.number + 1}</T>
           </Button>
         </div>
       )}
@@ -338,6 +342,7 @@ function SaveVersion({
 }
 
 function EnginePanel({ bundle }: { bundle: ProjectBundle }) {
+  const t = useT();
   const tl = useTorqueLab();
   const e = bundle.project.engine;
   const plan = planOpen(bundle.project, tl.engines, 'preview');
@@ -345,14 +350,14 @@ function EnginePanel({ bundle }: { bundle: ProjectBundle }) {
   return (
     <Panel title="Engine" code="ENG">
       <div className="tl-num text-[16px] font-semibold text-tl-fg">{e.code}</div>
-      <div className="text-[12.5px] text-tl-muted">{e.name}</div>
+      <div className="text-[12.5px] text-tl-muted">{t(e.name)}</div>
       <p className="mt-2 text-[12px] text-tl-dim">
-        {match
+        {t(match
           ? `Matches “${match.code}” in your garage. Opening a version uses it.`
-          : 'Not in your garage with this specification. Opening a version adds it as a variant, so the maps run on the engine they were written for.'}
+          : 'Not in your garage with this specification. Opening a version adds it as a variant, so the maps run on the engine they were written for.')}
       </p>
       {latestVersion(bundle.versions)?.specFingerprint !== specFingerprint(e) && (
-        <p className="mt-2 text-[12px] text-tl-amber">The latest version was saved against a different engine specification.</p>
+        <p className="mt-2 text-[12px] text-tl-amber">{t('The latest version was saved against a different engine specification.')}</p>
       )}
     </Panel>
   );

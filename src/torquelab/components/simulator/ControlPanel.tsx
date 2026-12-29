@@ -1,6 +1,7 @@
 'use client';
 
 import { Power, RotateCcw, Snowflake } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { LoadMode, SimInputs, EnginePhase } from '@/torquelab/engine/simulation';
 import type { EngineProfile } from '@/torquelab/types';
 import { fmt } from '@/torquelab/lib/format';
@@ -38,6 +39,7 @@ interface ControlPanelProps {
 }
 
 export function ControlPanel(p: ControlPanelProps) {
+  const t = useT();
   const on = p.inputs.ignition;
   const pct = Math.round(p.inputs.pedal * 100);
   return (
@@ -53,18 +55,18 @@ export function ControlPanel(p: ControlPanelProps) {
           )}
         >
           <Power size={20} />
-          {on ? 'Stop' : 'Start'}
+          {t(on ? 'Stop' : 'Start')}
         </button>
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-sm font-medium text-tl-fg">
             <span className={cn('h-2 w-2 rounded-full', PHASE[p.phase].cls)} aria-hidden />
-            {PHASE[p.phase].label}
+            {t(PHASE[p.phase].label)}
           </div>
           {p.calibrations.length > 1 ? (
             <select
               value={p.activeCalibrationId ?? ''}
               onChange={(e) => p.onCalibration(e.target.value || null)}
-              aria-label="Calibration"
+              aria-label={t('Calibration')}
               className="mt-1.5 h-8 max-w-[190px] border border-tl-line2 bg-tl-bg px-1.5 text-xs text-tl-fg outline-none"
             >
               {p.calibrations.map((c) => (
@@ -74,10 +76,10 @@ export function ControlPanel(p: ControlPanelProps) {
               ))}
             </select>
           ) : (
-            <div className="tl-num mt-1 text-xs text-tl-muted">{p.calibrationName}</div>
+            <div className="tl-num mt-1 text-xs text-tl-muted">{t(p.calibrationName)}</div>
           )}
           <Tag tone={p.activeCalibrationId ? 'cyan' : 'muted'} className="mt-2">
-            {p.activeCalibrationId ? 'Modified calibration' : 'Stock calibration'}
+            {t(p.activeCalibrationId ? 'Modified calibration' : 'Stock calibration')}
           </Tag>
         </div>
       </div>
@@ -86,7 +88,7 @@ export function ControlPanel(p: ControlPanelProps) {
       <div className="mt-6">
         <div className="flex items-baseline justify-between">
           <label htmlFor="tl-pedal" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">
-            Accelerator pedal
+            {t('Accelerator pedal')}
           </label>
           <span className="tl-num text-2xl font-semibold text-tl-cyan">
             {pct}
@@ -122,31 +124,31 @@ export function ControlPanel(p: ControlPanelProps) {
 
       {/* Load */}
       <div className="mt-6">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Load</div>
-        <div role="radiogroup" aria-label="Load" className="mt-2 grid grid-cols-4 gap-1">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{t('Load')}</div>
+        <div role="radiogroup" aria-label={t('Load')} className="mt-2 grid grid-cols-4 gap-1">
           {LOADS.map((l) => (
             <button
               key={l.id}
               type="button"
               role="radio"
               aria-checked={p.inputs.load === l.id}
-              title={l.hint}
+              title={t(l.hint)}
               onClick={() => p.onLoad(l.id)}
               className={cn(
                 'h-8 border text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors',
                 p.inputs.load === l.id ? 'border-tl-cyan/60 bg-tl-cyan/[0.08] text-tl-cyan' : 'border-tl-line text-tl-muted hover:text-tl-fg',
               )}
             >
-              {l.label}
+              {t(l.label)}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-tl-dim">{LOADS.find((l) => l.id === p.inputs.load)?.hint}</p>
+        <p className="mt-2 text-xs text-tl-dim">{t(LOADS.find((l) => l.id === p.inputs.load)?.hint)}</p>
         {p.inputs.load === 'dyno' && (
           <div className="mt-3">
             <div className="flex items-baseline justify-between">
               <label htmlFor="tl-dyno" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-steel">
-                Dyno speed
+                {t('Dyno speed')}
               </label>
               <span className="tl-num text-lg font-semibold text-tl-fg">{fmt(p.inputs.dynoRpm)} <span className="text-xs text-tl-muted">rpm</span></span>
             </div>
@@ -166,17 +168,17 @@ export function ControlPanel(p: ControlPanelProps) {
 
       <div className="mt-6 flex flex-wrap gap-2 border-t border-tl-line pt-4">
         <Button variant="ghost" className="-ml-3" onClick={() => p.onReset(true)}>
-          <RotateCcw size={13} /> Reset
+          <RotateCcw size={13} /> {t('Reset')}
         </Button>
         {p.advanced && (
-          <Button variant="ghost" onClick={() => p.onReset(false)} title="Reset with coolant at ambient temperature">
-            <Snowflake size={13} /> Cold start
+          <Button variant="ghost" onClick={() => p.onReset(false)} title={t('Reset with coolant at ambient temperature')}>
+            <Snowflake size={13} /> {t('Cold start')}
           </Button>
         )}
       </div>
       <p className="mt-2 text-[11px] leading-relaxed text-tl-dim">
-        Keys: <kbd className="tl-num text-tl-muted">I</kbd> ignition · <kbd className="tl-num text-tl-muted">↑ ↓</kbd> pedal ±10% ·{' '}
-        <kbd className="tl-num text-tl-muted">0</kbd> release · <kbd className="tl-num text-tl-muted">F</kbd> full
+        <T>Keys: <kbd className="tl-num text-tl-muted">I</kbd> ignition · <kbd className="tl-num text-tl-muted">↑ ↓</kbd> pedal ±10% ·{' '}
+        <kbd className="tl-num text-tl-muted">0</kbd> release · <kbd className="tl-num text-tl-muted">F</kbd> full</T>
       </p>
     </Panel>
   );

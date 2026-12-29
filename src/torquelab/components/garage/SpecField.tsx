@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { Minus, Plus, Info } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { SpecBasis } from '@/torquelab/types';
 import type { NumericSpecField } from '@/torquelab/data/engines/specFields';
 import { clampToField } from '@/torquelab/data/engines/specFields';
@@ -21,6 +22,7 @@ interface SpecFieldProps {
 }
 
 function BasisBadge({ basis, onClick, open }: { basis?: SpecBasis; onClick?: () => void; open: boolean }) {
+  const t = useT();
   const validated = basis?.kind === 'validated';
   const title = validated
     ? `Validated against: ${basis?.source}`
@@ -33,28 +35,29 @@ function BasisBadge({ basis, onClick, open }: { basis?: SpecBasis; onClick?: () 
   );
   const label = validated ? 'Validated' : 'Assumed';
   return onClick ? (
-    <button type="button" title={title} aria-expanded={open} onClick={onClick} className={cls}>
-      {label}
+    <button type="button" title={t(title)} aria-expanded={open} onClick={onClick} className={cls}>
+      {t(label)}
     </button>
   ) : (
-    <span title={title} className={cls}>
-      {label}
+    <span title={t(title)} className={cls}>
+      {t(label)}
     </span>
   );
 }
 
 function BasisEditor({ basis, onChange, onClose }: { basis?: SpecBasis; onChange: (b: SpecBasis | null) => void; onClose: () => void }) {
+  const t = useT();
   const [source, setSource] = useState(basis?.source ?? '');
   const validated = basis?.kind === 'validated';
   return (
     <div className="mt-2 space-y-2 border-t border-tl-line pt-2">
       <p className="text-[11px] leading-relaxed text-tl-muted">
-        Mark this value validated only after checking it against a real source. Changing the value later turns it back into an assumption.
+        {t('Mark this value validated only after checking it against a real source. Changing the value later turns it back into an assumption.')}
       </p>
       <input
         value={source}
         onChange={(e) => setSource(e.target.value)}
-        placeholder="Source — e.g. manufacturer datasheet, dyno measurement"
+        placeholder={t('Source — e.g. manufacturer datasheet, dyno measurement')}
         maxLength={160}
         className="h-8 w-full border border-tl-line2 bg-tl-panel px-2 text-xs text-tl-fg outline-none placeholder:text-tl-dim focus:border-tl-cyan/60"
       />
@@ -68,7 +71,7 @@ function BasisEditor({ basis, onChange, onClose }: { basis?: SpecBasis; onChange
           }}
           className="border border-tl-green/50 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-green hover:bg-tl-green/10 disabled:opacity-40"
         >
-          {validated ? 'Update source' : 'Mark validated'}
+          {t(validated ? 'Update source' : 'Mark validated')}
         </button>
         {validated && (
           <button
@@ -79,7 +82,7 @@ function BasisEditor({ basis, onChange, onClose }: { basis?: SpecBasis; onChange
             }}
             className="border border-tl-line2 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-muted hover:text-tl-fg"
           >
-            Revert to assumption
+            {t('Revert to assumption')}
           </button>
         )}
       </div>
@@ -88,6 +91,7 @@ function BasisEditor({ basis, onChange, onClose }: { basis?: SpecBasis; onChange
 }
 
 export function SpecField({ field, value, stockValue, showHelp, onCommit, basis, onBasisChange }: SpecFieldProps) {
+  const t = useT();
   const id = useId();
   const [draft, setDraft] = useState(value.toFixed(field.decimals));
   const [helpOpen, setHelpOpen] = useState(false);
@@ -117,14 +121,14 @@ export function SpecField({ field, value, stockValue, showHelp, onCommit, basis,
       {modified && <span className="absolute inset-y-0 left-0 w-[2px] bg-tl-cyan" aria-hidden />}
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-steel">
-          {field.label}
+          {t(field.label)}
         </label>
         <span className="flex items-center gap-2">
           <BasisBadge basis={basis} open={basisOpen} onClick={onBasisChange ? () => setBasisOpen((o) => !o) : undefined} />
           {!showHelp && (
             <button
               type="button"
-              aria-label={`About ${field.label}`}
+              aria-label={t(`About ${field.label}`)}
               aria-expanded={helpOpen}
               onClick={() => setHelpOpen((o) => !o)}
               className={cn('text-tl-dim hover:text-tl-cyan', helpOpen && 'text-tl-cyan')}
@@ -138,7 +142,7 @@ export function SpecField({ field, value, stockValue, showHelp, onCommit, basis,
       <div className="mt-1.5 flex items-center gap-1">
         <button
           type="button"
-          aria-label={`Decrease ${field.label}`}
+          aria-label={t(`Decrease ${field.label}`)}
           onClick={() => commit(value - field.step)}
           disabled={value <= field.min}
           className="flex h-8 w-7 items-center justify-center text-tl-dim hover:text-tl-fg disabled:opacity-30"
@@ -166,7 +170,7 @@ export function SpecField({ field, value, stockValue, showHelp, onCommit, basis,
         />
         <button
           type="button"
-          aria-label={`Increase ${field.label}`}
+          aria-label={t(`Increase ${field.label}`)}
           onClick={() => commit(value + field.step)}
           disabled={value >= field.max}
           className="flex h-8 w-7 items-center justify-center text-tl-dim hover:text-tl-fg disabled:opacity-30"
@@ -182,7 +186,7 @@ export function SpecField({ field, value, stockValue, showHelp, onCommit, basis,
         </span>
         {stockValue !== undefined && (
           <span className={cn('tl-num', modified && 'text-tl-cyan/80')}>
-            Stock {fmt(stockValue, field.decimals)}
+            <T>Stock {fmt(stockValue, field.decimals)}</T>
           </span>
         )}
       </div>
@@ -190,7 +194,7 @@ export function SpecField({ field, value, stockValue, showHelp, onCommit, basis,
       {basisOpen && onBasisChange && <BasisEditor basis={basis} onChange={onBasisChange} onClose={() => setBasisOpen(false)} />}
 
       {(showHelp || helpOpen) && (
-        <p className="mt-2 border-t border-tl-line pt-2 text-xs leading-relaxed text-tl-muted">{field.help}</p>
+        <p className="mt-2 border-t border-tl-line pt-2 text-xs leading-relaxed text-tl-muted">{t(field.help)}</p>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { boostCapacityBar, engineConstants } from '@/torquelab/engine/simulation/physics';
 import { chargeAir } from '@/torquelab/engine/learning';
@@ -9,6 +10,7 @@ import { Toggle } from '@/torquelab/components/dyno/fields';
 import { Legend, LineChart, Slider, Stat } from './common';
 
 export function TurboFigure({ engine }: { engine: EngineProfile }) {
+  const tr = useT();
   const [ambientC, setAmbientC] = useState(25);
   const c = engineConstants(engine, { ambientC, ambientPressureBar: 1.01325 });
   const maxBoost = Math.max(0.5, c.turboMaxBoostBar);
@@ -36,11 +38,11 @@ export function TurboFigure({ engine }: { engine: EngineProfile }) {
         <Stat label="Air per cylinder" value={fmt(r.airMg, 0)} unit="mg" hint={`At 2500 rpm. Without boost: ${fmt(r.naturalAirMg, 0)} mg`} />
       </div>
       <p className="text-[11.5px] text-tl-muted">
-        Pressure ratio {fmt((c.ambientBar + boost) / c.ambientBar, 2)} gives density ×{fmt(r.densityRatio, 2)} — {intercooled ? 'the intercooler wins most of the heat back' : 'less, because the air is hot'}. That is{' '}
-        {fmt(r.airMg - r.naturalAirMg, 0)} mg more air per cylinder than without boost.
+        <T>Pressure ratio {fmt((c.ambientBar + boost) / c.ambientBar, 2)} gives density ×{fmt(r.densityRatio, 2)} — {intercooled ? 'the intercooler wins most of the heat back' : 'less, because the air is hot'}. That is{' '}
+        {fmt(r.airMg - r.naturalAirMg, 0)} mg more air per cylinder than without boost.</T>
       </p>
       <div>
-        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">Boost available at full load (turbo lag)</div>
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">{tr('Boost available at full load (turbo lag)')}</div>
         <Legend items={[{ label: 'Most boost the turbo can make', color: '#2ee6ff' }]} />
         <LineChart
           ariaLabel="Boost the turbo can make against engine speed"

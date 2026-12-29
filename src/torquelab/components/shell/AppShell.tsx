@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePath, useT } from '@/i18n/client';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { TorqueLabProvider } from '@/torquelab/hooks/useTorqueLab';
@@ -12,8 +12,9 @@ import { Topbar } from './Topbar';
 import { ModeSwitch } from './ModeSwitch';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const tr = useT();
   const [drawer, setDrawer] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePath();
   const drawerRef = useRef<HTMLElement>(null);
   /** Where focus was before the drawer opened (the menu button); it goes back there on close. */
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -69,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           href="#tl-main"
           className="sr-only z-[60] border border-tl-cyan bg-tl-panel text-[13px] font-semibold text-tl-fg focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:px-4 focus:py-2.5"
         >
-          Skip to content
+          {tr('Skip to content')}
         </a>
         <aside className="hidden w-[248px] shrink-0 lg:block">
           <Sidebar />
@@ -96,12 +97,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ type: 'spring', stiffness: 380, damping: 40 }}
-                aria-label="Navigation"
+                aria-label={tr('Navigation')}
               >
                 <button
                   type="button"
                   onClick={() => setDrawer(false)}
-                  aria-label="Close navigation"
+                  aria-label={tr('Close navigation')}
                   className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center text-tl-muted hover:text-tl-fg"
                 >
                   <X size={16} />

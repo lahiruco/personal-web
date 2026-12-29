@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/i18n/client';
 import type { ComparisonPoint, SweepPoint } from '@/torquelab/engine/simulation';
 import { CONSTRAINT_INFO } from '@/torquelab/data/simulator/explanations';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
@@ -35,6 +36,7 @@ function limitedBy(p: SweepPoint, u: Units) {
 }
 
 export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }: { points: ComparisonPoint[]; ctx: Ctx; labels?: [string, string] }) {
+  const tr = useT();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(600);
   const [channel, setChannel] = useState<CompareChannel>('torque');
   const [hover, setHover] = useState<number | null>(null);
@@ -82,7 +84,7 @@ export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }:
   return (
     <div ref={wrapRef} className="min-w-0">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap border border-tl-line2" role="tablist" aria-label="Chart channel">
+        <div className="flex flex-wrap border border-tl-line2" role="tablist" aria-label={tr('Chart channel')}>
           {(Object.keys(CHANNELS) as CompareChannel[]).map((c) => (
             <button
               key={c}
@@ -92,26 +94,26 @@ export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }:
               onClick={() => setChannel(c)}
               className={cn('px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]', channel === c ? 'bg-tl-cyan/15 text-tl-cyan' : 'text-tl-dim hover:text-tl-fg')}
             >
-              {CHANNELS[c].label}
+              {tr(CHANNELS[c].label)}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-3 text-[11px]">
           <span className="flex items-center gap-1.5 text-tl-steel">
-            <span className="h-0 w-4 border-t border-dashed border-tl-steel" /> {labels[0]}
+            <span className="h-0 w-4 border-t border-dashed border-tl-steel" /> {tr(labels[0])}
           </span>
           <span className="flex items-center gap-1.5 text-tl-cyan">
-            <span className="h-0.5 w-4 bg-tl-cyan" /> {labels[1]}
+            <span className="h-0.5 w-4 bg-tl-cyan" /> {tr(labels[1])}
           </span>
           {limit !== null && (
             <span className="flex items-center gap-1.5 text-tl-red/80">
-              <span className="h-0 w-4 border-t border-dotted border-tl-red" /> Limit
+              <span className="h-0 w-4 border-t border-dotted border-tl-red" /> {tr('Limit')}
             </span>
           )}
         </div>
       </div>
 
-      <svg width={w} height={H} className="block touch-none" role="img" aria-label={`${ch.label}: ${labels[0]} vs ${labels[1]}`}>
+      <svg width={w} height={H} className="block touch-none" role="img" aria-label={tr(`${ch.label}: ${labels[0]} vs ${labels[1]}`)}>
         {yTicks.map((t, i) => (
           <g key={i}>
             <line x1={PAD.left} x2={w - PAD.right} y1={Y(t)} y2={Y(t)} className="stroke-tl-line" strokeWidth={1} />
@@ -151,18 +153,18 @@ export function ComparisonChart({ points, ctx, labels = ['Stock', 'Modified'] }:
           <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr_1fr]">
             <span className="tl-num font-semibold text-tl-fg">{fmt(hp.rpm)} rpm</span>
             <span className="text-tl-steel">
-              {labels[0]} <span className="tl-num text-tl-fg">{fmt(ch.get(hp.stock), ch.decimals)} {ch.unit}</span>
-              <span className="block text-tl-dim">{limitedBy(hp.stock, u) ?? 'No limiter active'}</span>
+              {tr(labels[0])} <span className="tl-num text-tl-fg">{fmt(ch.get(hp.stock), ch.decimals)} {ch.unit}</span>
+              <span className="block text-tl-dim">{tr(limitedBy(hp.stock, u) ?? 'No limiter active')}</span>
             </span>
             <span className="text-tl-cyan">
-              {labels[1]} <span className="tl-num">{fmt(ch.get(hp.modified), ch.decimals)} {ch.unit}</span>
+              {tr(labels[1])} <span className="tl-num">{fmt(ch.get(hp.modified), ch.decimals)} {ch.unit}</span>
               <span className={cn('block', limitedBy(hp.modified, u) ? 'text-tl-amber' : 'text-tl-dim')}>
-                {limitedBy(hp.modified, u) ? `Limited by ${limitedBy(hp.modified, u)}` : 'No limiter active'}
+                {tr(limitedBy(hp.modified, u) ? `Limited by ${limitedBy(hp.modified, u)}` : 'No limiter active')}
               </span>
             </span>
           </div>
         ) : (
-          <span className="text-tl-dim">Hover the chart to see values and the active limiter at each speed.</span>
+          <span className="text-tl-dim">{tr('Hover the chart to see values and the active limiter at each speed.')}</span>
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle2, CircleSlash, Info, ShieldAlert, TrendingDown, TrendingUp, Ban, Loader2 } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { engineConstants, STANDARD_ENVIRONMENT, type TestConditions } from '@/torquelab/engine/simulation';
 import type { Finding, FindingTone } from '@/torquelab/engine/analysis';
@@ -52,6 +53,7 @@ function Delta({
   invert?: boolean;
   refLabel: string;
 }) {
+  const tr = useT();
   const { u } = useTorqueLab();
   const stock = q ? u.convert(q, stockM) : stockM;
   const mod = q ? u.convert(q, modM) : modM;
@@ -63,7 +65,7 @@ function Delta({
   const good = invert ? d < 0 : d > 0;
   return (
     <div className="min-w-0 bg-tl-panel p-3">
-      <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{label}</div>
+      <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{tr(label)}</div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span className="tl-num text-xl font-semibold text-tl-fg">{fmt(mod, decimals)}</span>
         <span className="text-xs text-tl-muted">{unit}</span>
@@ -73,13 +75,14 @@ function Delta({
           {d >= 0 ? '+' : '−'}
           {fmt(Math.abs(d), decimals)} {unit}
         </span>
-        <span className="text-tl-dim"> · {refLabel} {fmt(stock, decimals)}</span>
+        <span className="text-tl-dim"> · {tr(refLabel)} {fmt(stock, decimals)}</span>
       </div>
     </div>
   );
 }
 
 function FindingRow({ f }: { f: Finding }) {
+  const tr = useT();
   const t = TONE[f.tone];
   const Icon = t.icon;
   return (
@@ -87,10 +90,10 @@ function FindingRow({ f }: { f: Finding }) {
       <Icon size={15} className="mt-0.5 shrink-0" aria-hidden />
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] opacity-80">{t.label}</span>
-          <span className="text-[13px] font-semibold text-tl-fg">{f.title}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] opacity-80">{tr(t.label)}</span>
+          <span className="text-[13px] font-semibold text-tl-fg">{tr(f.title)}</span>
         </div>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-tl-muted">{f.detail}</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-tl-muted">{tr(f.detail)}</p>
       </div>
     </li>
   );
@@ -116,6 +119,7 @@ export function ComparisonPanel({
   pending: boolean;
   hasEdits: boolean;
 }) {
+  const tr = useT();
   const { u } = useTorqueLab();
   const c = engineConstants(engine, conditions.environment);
   const envIdx = AMBIENTS.findIndex(
@@ -129,7 +133,7 @@ export function ComparisonPanel({
       code="CMP"
       actions={
         <>
-          {pending && <Loader2 size={14} className="animate-spin text-tl-dim" aria-label="Updating comparison" />}
+          {pending && <Loader2 size={14} className="animate-spin text-tl-dim" aria-label={tr('Updating comparison')} />}
           <SimulatedTag />
         </>
       }
@@ -137,8 +141,8 @@ export function ComparisonPanel({
       {/* Test conditions — applied identically to both runs */}
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-tl-line pb-4">
         <div>
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Pedal</div>
-          <div className="mt-1.5 flex border border-tl-line2" role="radiogroup" aria-label="Pedal position for both runs">
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{tr('Pedal')}</div>
+          <div className="mt-1.5 flex border border-tl-line2" role="radiogroup" aria-label={tr('Pedal position for both runs')}>
             {PEDALS.map((p) => (
               <button
                 key={p}
@@ -154,7 +158,7 @@ export function ComparisonPanel({
           </div>
         </div>
         <label className="min-w-0">
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-steel">Ambient air</div>
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-steel">{tr('Ambient air')}</div>
           <select
             value={envIdx < 0 ? 0 : envIdx}
             onChange={(e) => onConditions({ ...conditions, environment: { ...AMBIENTS[Number(e.target.value)].env } })}
@@ -162,22 +166,22 @@ export function ComparisonPanel({
           >
             {AMBIENTS.map((a, i) => (
               <option key={a.name} value={i}>
-                {ambientText(a, u)}
+                {tr(ambientText(a, u))}
               </option>
             ))}
           </select>
         </label>
         <p className="min-w-[220px] flex-1 text-[11.5px] leading-relaxed text-tl-dim">
-          Both calibrations run on the same virtual dyno: {fmt(conditions.rpms[0])}–{fmt(conditions.rpms[conditions.rpms.length - 1])} rpm in{' '}
+          <T>Both calibrations run on the same virtual dyno: {fmt(conditions.rpms[0])}–{fmt(conditions.rpms[conditions.rpms.length - 1])} rpm in{' '}
           {conditions.rpms.length > 1 ? fmt(conditions.rpms[1] - conditions.rpms[0]) : '—'} rpm steps, {conditions.pedalPct} % pedal, warm engine,{' '}
           {u.format('temperature', conditions.environment.ambientC)} and{' '}
           {u.system === 'metric' ? `${fmt(conditions.environment.ambientPressureBar * 1000)} mbar` : u.format('pressure', conditions.environment.ambientPressureBar, 3)}, {result?.cmp.conditions.settleS ?? 6} s to settle at
-          each speed. The calibration is the only difference.
+          each speed. The calibration is the only difference.</T>
         </p>
       </div>
 
       {!result ? (
-        <div className="flex h-40 items-center justify-center text-sm text-tl-dim">Running both calibrations…</div>
+        <div className="flex h-40 items-center justify-center text-sm text-tl-dim">{tr('Running both calibrations…')}</div>
       ) : (
         <div className={cn('transition-opacity', pending && 'opacity-60')}>
           <div className="mt-4 grid grid-cols-2 gap-px border border-tl-line bg-tl-line md:grid-cols-3 xl:grid-cols-5">
@@ -203,8 +207,8 @@ export function ComparisonPanel({
             />
             <div className="min-w-0">
               <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-tl-steel">
-                {hasEdits ? 'What changed — and why' : 'Comparison'}
-                {!findings.some((f) => f.tone === 'risk') && hasEdits && <CheckCircle2 size={13} className="text-tl-green" aria-label="No risks flagged" />}
+                {tr(hasEdits ? 'What changed — and why' : 'Comparison')}
+                {!findings.some((f) => f.tone === 'risk') && hasEdits && <CheckCircle2 size={13} className="text-tl-green" aria-label={tr('No risks flagged')} />}
               </h3>
               <ul className="mt-2.5 space-y-2">
                 {findings.map((f) => (

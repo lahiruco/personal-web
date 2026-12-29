@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import { NO_FAULT_SETUP, type FaultSetup } from '@/torquelab/engine/diagnostics';
 import { engineConstants } from '@/torquelab/engine/simulation';
 import { DIAG_DISCLAIMER, DIAG_GUIDE, DRIVE_PRESETS, SCENARIOS, type DrivePreset, type Scenario } from '@/torquelab/data/diagnostics/explanations';
@@ -20,13 +21,15 @@ import { ScopePanel } from './ScopePanel';
 import { RelatedLessons } from '@/torquelab/components/learning/RelatedLessons';
 
 export function DiagnosticsView() {
+  const t = useT();
   const { hydrated } = useTorqueLab();
   // The active calibration lives in the browser's workspace.
-  if (!hydrated) return <div className="py-24 text-center text-sm text-tl-dim">Loading workspace…</div>;
+  if (!hydrated) return <div className="py-24 text-center text-sm text-tl-dim">{t('Loading workspace…')}</div>;
   return <DiagnosticsBench />;
 }
 
 function DiagnosticsBench() {
+  const t = useT();
   const tl = useTorqueLab();
   const { engine, mode } = tl;
   const stock = useStockCalibration(engine);
@@ -95,23 +98,23 @@ function DiagnosticsBench() {
         title="Diagnostics"
         description={
           <>
-            Drive the <b className="font-semibold text-tl-fg">{engine.code}</b>, break something, and diagnose it the way a technician would: trouble codes, freeze frames,
-            live data and self-checks from a simulated ECU.
+            <T>Drive the <b className="font-semibold text-tl-fg">{engine.code}</b>, break something, and diagnose it the way a technician would: trouble codes, freeze frames,
+            live data and self-checks from a simulated ECU.</T>
           </>
         }
         actions={<SimulatedTag />}
       />
 
       <p className="flex items-start gap-2 text-[11.5px] text-tl-dim">
-        <ShieldAlert size={14} className="mt-px shrink-0" /> {DIAG_DISCLAIMER}
+        <ShieldAlert size={14} className="mt-px shrink-0" /> {t(DIAG_DISCLAIMER)}
       </p>
 
       {mode === 'beginner' && (
         <div className="grid gap-px border border-tl-line bg-tl-line md:grid-cols-3">
           {DIAG_GUIDE.map((g) => (
             <div key={g.title} className="bg-tl-panel p-4">
-              <div className="text-[12.5px] font-semibold text-tl-fg">{g.title}</div>
-              <p className="mt-1 text-[12px] leading-relaxed text-tl-muted">{g.body}</p>
+              <div className="text-[12.5px] font-semibold text-tl-fg">{t(g.title)}</div>
+              <p className="mt-1 text-[12px] leading-relaxed text-tl-muted">{t(g.body)}</p>
             </div>
           ))}
         </div>

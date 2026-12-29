@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/client';
 import { cn } from '@/torquelab/lib/cn';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';

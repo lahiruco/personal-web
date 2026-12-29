@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import type { CalibrationProjectLink } from '@/torquelab/types';
+import { useGoTo } from '@/i18n/client';
 import { planOpen, type ProjectBundle, type ProjectSummary, type ProjectVersion } from '@/torquelab/engine/projects';
 import { browserProjectStore, newId, type ProjectStore } from '@/torquelab/lib/projectStore';
 import { createCloudProjectStore } from '@/torquelab/lib/cloudProjectStore';
@@ -81,7 +81,7 @@ export function useProjectLinks() {
  */
 export function useOpenVersion() {
   const tl = useTorqueLab();
-  const router = useRouter();
+  const goTo = useGoTo();
   return useCallback(
     (bundle: ProjectBundle, version: ProjectVersion) => {
       const plan = planOpen(bundle.project, tl.engines, `project-${newId().slice(0, 8)}`);
@@ -102,10 +102,10 @@ export function useOpenVersion() {
       );
       if (existing) tl.setActiveCalibration(engine.id, existing.id);
       else tl.createCalibration(engine, version.maps, `${bundle.project.name} · v${version.number}`.slice(0, 60), linkOf(bundle, version));
-      router.push('/torquelab/calibration');
+      goTo('/torquelab/calibration');
       return plan.kind;
     },
-    [tl, router],
+    [tl, goTo],
   );
 }
 

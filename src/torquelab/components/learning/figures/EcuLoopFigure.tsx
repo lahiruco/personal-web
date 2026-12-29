@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useT } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { CIRCUIT_HIGH_V, CIRCUIT_LOW_V, sensorSpecs } from '@/torquelab/engine/diagnostics';
 import { engineConstants } from '@/torquelab/engine/simulation';
@@ -15,6 +16,7 @@ import { Slider } from './common';
 const CIRCUIT_LABEL = { ok: 'In range', high: 'Too high — circuit fault', low: 'Too low — circuit fault' } as const;
 
 export function EcuLoopFigure({ engine }: { engine: EngineProfile }) {
+  const t = useT();
   const spec = sensorSpecs(engineConstants(engine)).ect;
   const [tempC, setTempC] = useState(20);
   const [wiring, setWiring] = useState<WiringState>('ok');
@@ -42,18 +44,18 @@ export function EcuLoopFigure({ engine }: { engine: EngineProfile }) {
             {fmt(r.volts, 2)} <span className="text-[12px] text-tl-muted">V</span>
           </div>
           <VoltBar volts={r.volts} />
-          <p className="mt-1.5 text-[11px] text-tl-dim">NTC sensor: colder → higher voltage.</p>
+          <p className="mt-1.5 text-[11px] text-tl-dim">{t('NTC sensor: colder → higher voltage.')}</p>
         </Stage>
         <Arrow />
         <Stage title="2 · Decide" sub="Check, convert, look up">
           <div className="flex flex-wrap items-center gap-2">
-            <Tag tone={r.circuit === 'ok' ? 'green' : 'red'}>{CIRCUIT_LABEL[r.circuit]}</Tag>
+            <Tag tone={r.circuit === 'ok' ? 'green' : 'red'}>{t(CIRCUIT_LABEL[r.circuit])}</Tag>
           </div>
-          <div className="mt-2 text-[12px] text-tl-muted">ECU uses</div>
+          <div className="mt-2 text-[12px] text-tl-muted">{t('ECU uses')}</div>
           <div className={cn('tl-num text-[22px] font-semibold', r.substituted ? 'text-tl-amber' : 'text-tl-fg')}>
             {fmt(r.ecuC, 0)} <span className="text-[12px] text-tl-muted">°C</span>
           </div>
-          <p className="text-[11px] text-tl-dim">{r.substituted ? `Substitute value (${ECT_SUBSTITUTE_C} °C) — the reading can’t be trusted.` : 'Converted with the sensor’s transfer function.'}</p>
+          <p className="text-[11px] text-tl-dim">{t(r.substituted ? `Substitute value (${ECT_SUBSTITUTE_C} °C) — the reading can’t be trusted.` : 'Converted with the sensor’s transfer function.')}</p>
         </Stage>
         <Arrow />
         <Stage title="3 · Act" sub="Actuators and outputs">
@@ -70,10 +72,11 @@ export function EcuLoopFigure({ engine }: { engine: EngineProfile }) {
 }
 
 function Stage({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
+  const t = useT();
   return (
     <div className="min-w-0 border border-tl-line bg-tl-bg/40 p-3">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-cyan">{title}</div>
-      <div className="mb-2 text-[11px] text-tl-dim">{sub}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-cyan">{t(title)}</div>
+      <div className="mb-2 text-[11px] text-tl-dim">{t(sub)}</div>
       {children}
     </div>
   );
@@ -89,19 +92,21 @@ function Arrow() {
 }
 
 function Out({ label, on, value, note, warn }: { label: string; on: boolean; value: string; note?: string; warn?: boolean }) {
+  const t = useT();
   return (
     <li className="flex items-baseline justify-between gap-2">
       <span className="text-tl-muted">
-        {label}
-        {note && <span className="ml-1 text-[10.5px] text-tl-dim">({note})</span>}
+        {t(label)}
+        {note && <span className="ml-1 text-[10.5px] text-tl-dim">({t(note)})</span>}
       </span>
-      <span className={cn('tl-num font-semibold', on ? (warn ? 'text-tl-amber' : 'text-tl-cyan') : 'text-tl-dim')}>{value}</span>
+      <span className={cn('tl-num font-semibold', on ? (warn ? 'text-tl-amber' : 'text-tl-cyan') : 'text-tl-dim')}>{t(value)}</span>
     </li>
   );
 }
 
 /** 0–5 V bar with the fault zones at both ends. */
 function VoltBar({ volts }: { volts: number }) {
+  const t = useT();
   const pct = (v: number) => `${(v / 5) * 100}%`;
   return (
     <div className="mt-2">
@@ -112,7 +117,7 @@ function VoltBar({ volts }: { volts: number }) {
       </div>
       <div className="mt-0.5 flex justify-between text-[10px] text-tl-dim">
         <span>0 V</span>
-        <span>valid range</span>
+        <span>{t('valid range')}</span>
         <span>5 V</span>
       </div>
     </div>

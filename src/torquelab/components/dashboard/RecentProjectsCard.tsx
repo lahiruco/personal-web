@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link, useT } from '@/i18n/client';
 import { ArrowRight, Cloud, FolderOpen, FolderPlus, HardDrive } from 'lucide-react';
 import { useProjectList, useProjectStore, formatWhen } from '@/torquelab/hooks/useProjects';
 import { ButtonLink, Panel, Tag } from '@/torquelab/components/ui';
@@ -9,6 +9,7 @@ const SHOWN = 4;
 
 /** Dashboard: the most recently changed projects, from the account or this browser. */
 export function RecentProjectsCard() {
+  const t = useT();
   const store = useProjectStore();
   const { list, error } = useProjectList(store);
   const recent = (list ?? []).slice(0, SHOWN);
@@ -21,26 +22,26 @@ export function RecentProjectsCard() {
       bodyClassName="flex flex-1 flex-col"
       actions={
         store && (
-          <span className="flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.12em] text-tl-dim" title={store.kind === 'cloud' ? 'Saved to your account' : 'Saved in this browser'}>
+          <span className="flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.12em] text-tl-dim" title={t(store.kind === 'cloud' ? 'Saved to your account' : 'Saved in this browser')}>
             {store.kind === 'cloud' ? <Cloud size={12} /> : <HardDrive size={12} />}
-            {store.kind === 'cloud' ? 'Account' : 'Browser'}
+            {t(store.kind === 'cloud' ? 'Account' : 'Browser')}
           </span>
         )
       }
     >
       {error ? (
-        <p className="text-[12.5px] text-tl-red">{error}</p>
+        <p className="text-[12.5px] text-tl-red">{t(error)}</p>
       ) : list === null ? (
-        <div className="py-8 text-center text-xs text-tl-dim">Loading projects…</div>
+        <div className="py-8 text-center text-xs text-tl-dim">{t('Loading projects…')}</div>
       ) : recent.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center py-4 text-center">
           <FolderOpen size={26} className="text-tl-dim" />
-          <div className="mt-3 text-sm font-medium text-tl-fg">No calibration projects yet</div>
+          <div className="mt-3 text-sm font-medium text-tl-fg">{t('No calibration projects yet')}</div>
           <p className="mt-1 max-w-xs text-xs leading-relaxed text-tl-muted">
-            Start a project to keep numbered versions of a calibration, compare any two and reopen them later.
+            {t('Start a project to keep numbered versions of a calibration, compare any two and reopen them later.')}
           </p>
           <ButtonLink href="/torquelab/projects" variant="primary" className="mt-4">
-            <FolderPlus size={13} /> New project
+            <FolderPlus size={13} /> {t('New project')}
           </ButtonLink>
         </div>
       ) : (
@@ -53,7 +54,7 @@ export function RecentProjectsCard() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] text-tl-fg group-hover:text-tl-cyan">{s.project.name}</span>
                     <span className="block truncate text-[11px] text-tl-dim">
-                      {s.latest ? `v${s.latest.number} · ${s.latest.note}` : 'No versions'} · {formatWhen(s.project.updatedAt)}
+                      {t(s.latest ? `v${s.latest.number} · ${s.latest.note}` : 'No versions')} · {formatWhen(s.project.updatedAt)}
                     </span>
                   </span>
                   <Tag tone="muted">v{s.latest?.number ?? 0}</Tag>
@@ -63,7 +64,7 @@ export function RecentProjectsCard() {
           </ul>
           <div className="mt-auto pt-4">
             <ButtonLink href="/torquelab/projects" variant="ghost">
-              {list.length > SHOWN ? `All ${list.length} projects` : 'Open My Projects'} <ArrowRight size={13} />
+              {t(list.length > SHOWN ? `All ${list.length} projects` : 'Open My Projects')} <ArrowRight size={13} />
             </ButtonLink>
           </div>
         </>

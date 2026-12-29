@@ -1,3 +1,4 @@
+import { getT } from '@/i18n/server';
 import { ArrowDefs, Axes, SvgScroll, chartScale, path } from './svg';
 
 /**
@@ -7,6 +8,7 @@ import { ArrowDefs, Axes, SvgScroll, chartScale, path } from './svg';
  * to the kinetic value μk·Fn. Illustrative values (μs 0.40, μk 0.32).
  */
 export function FrictionFigure() {
+  const t = getT();
   const id = 'ff';
   const muS = 0.4;
   const muK = 0.32;
@@ -18,9 +20,9 @@ export function FrictionFigure() {
   return (
     <SvgScroll minWidth={600}>
       <svg viewBox="0 0 720 260" className="cl-svg h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
-        <title id={`${id}-t`}>Friction force and normal force</title>
+        <title id={`${id}-t`}>{t('Friction force and normal force')}</title>
         <desc id={`${id}-d`}>
-          A block is pressed onto a surface by the normal force Fn. When a sideways force P is applied, friction F opposes it. The graph shows friction rising with P until it reaches the limiting value μs times Fn; after that the block slides and friction falls to the kinetic value μk times Fn.
+          {t('A block is pressed onto a surface by the normal force Fn. When a sideways force P is applied, friction F opposes it. The graph shows friction rising with P until it reaches the limiting value μs times Fn; after that the block slides and friction falls to the kinetic value μk times Fn.')}
         </desc>
         <ArrowDefs id={id} />
 
@@ -37,7 +39,7 @@ export function FrictionFigure() {
           Fₙ
         </text>
         <text x={178} y={76} className="fill-cl-dim" fontSize={10.5}>
-          normal (clamping) force
+          {t('normal (clamping) force')}
         </text>
         {/* P */}
         <line x1={40} x2={114} y1={140} y2={140} className="stroke-cl-violet" strokeWidth={2.4} markerEnd={`url(#${id}-violet)`} />
@@ -45,7 +47,7 @@ export function FrictionFigure() {
           P
         </text>
         <text x={56} y={130} className="fill-cl-dim" fontSize={10.5}>
-          applied
+          {t('applied')}
         </text>
         {/* F */}
         <line x1={226} x2={296} y1={166} y2={166} className="stroke-cl-amber" strokeWidth={2.4} markerStart={`url(#${id}-amber)`} />
@@ -53,10 +55,10 @@ export function FrictionFigure() {
           F
         </text>
         <text x={226} y={198} className="fill-cl-dim" fontSize={10.5}>
-          friction acts along the contact
+          {t('friction acts along the contact')}
         </text>
         <text x={226} y={212} className="fill-cl-dim" fontSize={10.5}>
-          surface, opposing motion
+          {t('surface, opposing motion')}
         </text>
 
         {/* Graph */}
@@ -74,13 +76,13 @@ export function FrictionFigure() {
         <line x1={s.X(muS)} x2={s.X(1)} y1={s.Y(muK)} y2={s.Y(muK)} className="stroke-cl-amber" strokeWidth={2.4} />
         <circle cx={s.X(muS)} cy={s.Y(muS)} r={4} className="fill-cl-accent" />
         <text x={s.X(muS) + 8} y={s.Y(muS) - 6} className="fill-cl-accent" fontSize={11} fontWeight={600}>
-          limiting friction μₛFₙ
+          {t('limiting friction μₛFₙ')}
         </text>
         <text x={s.X(0.06)} y={s.y0 + 14} className="fill-cl-green" fontSize={10.5} fontWeight={600}>
-          STATIC: no sliding
+          {t('STATIC: no sliding')}
         </text>
         <text x={s.X(0.5)} y={s.y0 + 14} className="fill-cl-amber" fontSize={10.5} fontWeight={600}>
-          KINETIC: sliding
+          {t('KINETIC: sliding')}
         </text>
         <text x={s.X(0.62)} y={s.Y(muK) + 16} className="fill-cl-amber" fontSize={11}>
           μₖFₙ

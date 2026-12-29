@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { FastForward, Loader2 } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { Calibration } from '@/torquelab/types';
 import { engineConstants } from '@/torquelab/engine/simulation';
 import { normaliseDynoConfig, resolveDynoConfig, runDyno, type DynoConfig, type PowerBasis } from '@/torquelab/engine/dyno';
@@ -22,13 +23,15 @@ import { RelatedLessons } from '@/torquelab/components/learning/RelatedLessons';
 const PALETTE = ['#2ee6ff', '#ffb020', '#3ddc97', '#b78cff'];
 
 export function DynoView() {
+  const t = useT();
   const { hydrated } = useTorqueLab();
   // Calibrations and run history live in the browser's workspace.
-  if (!hydrated) return <div className="py-24 text-center text-sm text-tl-dim">Loading workspace…</div>;
+  if (!hydrated) return <div className="py-24 text-center text-sm text-tl-dim">{t('Loading workspace…')}</div>;
   return <DynoBench />;
 }
 
 function DynoBench() {
+  const t = useT();
   const tl = useTorqueLab();
   const { engine, mode, u } = tl;
   const stock = useStockCalibration(engine);
@@ -129,8 +132,8 @@ function DynoBench() {
         title="Virtual Dyno"
         description={
           <>
-            Put <b className="font-semibold text-tl-fg">{engine.code}</b> on a virtual dyno: full-load power and torque, stock against modified, under
-            conditions you control. Every figure is a simulated estimate — no real engine or vehicle is involved.
+            <T>Put <b className="font-semibold text-tl-fg">{engine.code}</b> on a virtual dyno: full-load power and torque, stock against modified, under
+            conditions you control. Every figure is a simulated estimate — no real engine or vehicle is involved.</T>
           </>
         }
         actions={<SimulatedTag />}
@@ -140,8 +143,8 @@ function DynoBench() {
         <div className="grid gap-px border border-tl-line bg-tl-line md:grid-cols-3">
           {DYNO_GUIDE.map((g) => (
             <div key={g.title} className="bg-tl-panel p-4">
-              <div className="text-[12.5px] font-semibold text-tl-fg">{g.title}</div>
-              <p className="mt-1 text-[12px] leading-relaxed text-tl-muted">{g.body}</p>
+              <div className="text-[12.5px] font-semibold text-tl-fg">{t(g.title)}</div>
+              <p className="mt-1 text-[12px] leading-relaxed text-tl-muted">{t(g.body)}</p>
             </div>
           ))}
         </div>
@@ -172,26 +175,26 @@ function DynoBench() {
               live && lv ? (
                 <div className="flex items-center gap-3">
                   <span className="tl-num hidden text-[11px] text-tl-cyan sm:inline">
-                    {lv.rpm !== null ? `${fmt(lv.rpm)} rpm` : '—'} · {lv.wheelKw !== null ? `${u.format('power', lv.wheelKw, 1)} wheel` : '—'} · {lv.boostBar !== null ? u.format('pressure', lv.boostBar, 2) : '—'} · {fmt(lv.simS, 1)} s
+                    {lv.rpm !== null ? `${fmt(lv.rpm)} rpm` : '—'} · {t(lv.wheelKw !== null ? `${u.format('power', lv.wheelKw, 1)} wheel` : '—')} · {lv.boostBar !== null ? u.format('pressure', lv.boostBar, 2) : '—'} · {fmt(lv.simS, 1)} s
                   </span>
                   <Tag tone="cyan">
-                    <span className="tl-pulse mr-1 inline-block h-1.5 w-1.5 rounded-full bg-tl-cyan" /> Running
+                    <span className="tl-pulse mr-1 inline-block h-1.5 w-1.5 rounded-full bg-tl-cyan" /> {t('Running')}
                   </Tag>
-                  <Button variant="ghost" className="h-7 px-2" onClick={playback.skip} title="Show the finished run now">
-                    <FastForward size={13} /> Skip
+                  <Button variant="ghost" className="h-7 px-2" onClick={playback.skip} title={t('Show the finished run now')}>
+                    <FastForward size={13} /> {t('Skip')}
                   </Button>
                 </div>
               ) : computing ? (
                 <Tag tone="cyan">
-                  <Loader2 size={11} className="mr-1 animate-spin" /> Preparing
+                  <Loader2 size={11} className="mr-1 animate-spin" /> {t('Preparing')}
                 </Tag>
               ) : null
             }
           >
             {chartRuns.length === 0 ? (
               <div className="flex h-[300px] flex-col items-center justify-center gap-2 text-center">
-                <div className="text-[13px] text-tl-fg">No runs on the chart</div>
-                <p className="max-w-sm text-[12px] text-tl-muted">Choose a calibration and start a test. Finished runs are kept in the history below, where you can overlay up to {MAX_OVERLAY}.</p>
+                <div className="text-[13px] text-tl-fg">{t('No runs on the chart')}</div>
+                <p className="max-w-sm text-[12px] text-tl-muted"><T>Choose a calibration and start a test. Finished runs are kept in the history below, where you can overlay up to {MAX_OVERLAY}.</T></p>
               </div>
             ) : (
               <DynoChart

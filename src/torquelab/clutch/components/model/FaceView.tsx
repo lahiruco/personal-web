@@ -1,5 +1,6 @@
 'use client';
 
+import { T, useT } from '@/i18n/client';
 import type { ModelReadouts } from '@/torquelab/clutch/calc/model';
 import { MODEL_LIMITS } from '@/torquelab/clutch/calc/model';
 import { num } from '@/torquelab/clutch/lib/format';
@@ -28,6 +29,7 @@ const ring = (cx: number, cy: number, ro: number, ri: number) =>
  * (forces, radii) is drawn in the fixed frame.
  */
 export function FaceView({ r, show, selected, onSelect, flyRef, discRef }: FaceViewProps) {
+  const t = useT();
   const id = 'cfv';
   const cx = FACE_CX;
   const cy = FACE_CY;
@@ -43,10 +45,10 @@ export function FaceView({ r, show, selected, onSelect, flyRef, discRef }: FaceV
   const pt = (rad: number, deg: number) => [cx + rad * Math.cos((deg * Math.PI) / 180), cy - rad * Math.sin((deg * Math.PI) / 180)] as const;
 
   return (
-    <svg viewBox="0 0 320 330" className="cl-svg h-auto w-full touch-manipulation" role="group" aria-label="Clutch disc face view. Select a part to read about it.">
+    <svg viewBox="0 0 320 330" className="cl-svg h-auto w-full touch-manipulation" role="group" aria-label={t('Clutch disc face view. Select a part to read about it.')}>
       <ArrowDefs id={id} />
       <text x={12} y={18} className="fill-cl-dim" fontSize={10.5} fontWeight={600} letterSpacing="0.12em">
-        FACE VIEW (DISC)
+        {t('FACE VIEW (DISC)')}
       </text>
 
       {/* Flywheel behind the disc — turns with the engine */}
@@ -139,7 +141,7 @@ export function FaceView({ r, show, selected, onSelect, flyRef, discRef }: FaceV
       </text>
 
       <text x={12} y={322} className="fill-cl-dim" fontSize={10}>
-        Amber dot: flywheel · white dot: disc. Dᵢ {num(r.ri * 2000, 0)} mm, Dₒ {num(r.ro * 2000, 0)} mm
+        <T>Amber dot: flywheel · white dot: disc. Dᵢ {num(r.ri * 2000, 0)} mm, Dₒ {num(r.ro * 2000, 0)} mm</T>
       </text>
     </svg>
   );

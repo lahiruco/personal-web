@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
+import { T, useT } from '@/i18n/client';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { CHANNEL_HELP as H } from '@/torquelab/data/simulator/explanations';
 import { useActiveCalibration } from '@/torquelab/hooks/useActiveCalibration';
@@ -22,6 +23,7 @@ const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
 export function SimulatorView() {
+  const t = useT();
   const { engine, mode, calibrationsFor, setActiveCalibration, u } = useTorqueLab();
   const { active: calibration, saved, stock } = useActiveCalibration(engine);
   const calOptions = useMemo(
@@ -109,8 +111,9 @@ export function SimulatorView() {
         title="Engine Simulator"
         description={
           <>
-            Run the {engine.code} on {saved ? <>the calibration “{saved.name}”</> : 'its stock calibration'}. Every output comes from a simplified physical model and is a{' '}
-            <span className="text-tl-amber">simulated estimate</span>, not a measurement.
+            {saved ? <T>Run the {engine.code} on the calibration “{saved.name}”.</T> : <T>Run the {engine.code} on its stock calibration.</T>}{' '}
+            <T>Every output comes from a simplified physical model and is a{' '}
+            <span className="text-tl-amber">simulated estimate</span>, not a measurement.</T>
           </>
         }
         actions={<SimulatedTag />}
@@ -232,9 +235,7 @@ export function SimulatorView() {
       />
 
       <p className="border-t border-tl-line pt-4 text-xs leading-relaxed text-tl-dim">
-        TorqueLab uses a simplified, educational engine model. Values are internally consistent estimates for learning how
-        calibration parameters interact — they are not predictions for any real engine and must not be used to calibrate a
-        vehicle.
+        {t('TorqueLab uses a simplified, educational engine model. Values are internally consistent estimates for learning how calibration parameters interact — they are not predictions for any real engine and must not be used to calibrate a vehicle.')}
       </p>
     </div>
   );

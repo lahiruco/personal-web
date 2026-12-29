@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/i18n/client';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
@@ -45,6 +46,7 @@ export function ThemeScope({ children }: { children: React.ReactNode }) {
 }
 
 export function ThemeToggle() {
+  const tr = useT();
   const { theme, toggle } = useContext(Ctx);
   const light = theme === 'light';
   return (
@@ -55,7 +57,7 @@ export function ThemeToggle() {
       className="inline-flex h-9 items-center gap-2 border border-cl-line2 px-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-cl-fg transition-colors hover:border-cl-accent hover:text-cl-accent"
     >
       {light ? <Moon size={14} aria-hidden /> : <Sun size={14} aria-hidden />}
-      {light ? 'Dark mode' : 'Light mode'}
+      {tr(light ? 'Dark mode' : 'Light mode')}
     </button>
   );
 }
