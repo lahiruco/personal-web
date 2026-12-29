@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import type { ConstraintId } from '@/torquelab/engine/simulation';
 import type { DynoPoint, DynoRunResult, PowerBasis } from '@/torquelab/engine/dyno';
 import { CONSTRAINT_INFO } from '@/torquelab/data/simulator/explanations';
@@ -78,6 +79,7 @@ export function DynoChart({
   /** Current engine speed while a run is playing */
   liveRpm: number | null;
 }) {
+  const tr = useT();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(700);
   const [channel, setChannel] = useState<DynoChannel>('power');
   const [hoverRpm, setHoverRpm] = useState<number | null>(null);
@@ -151,7 +153,7 @@ export function DynoChart({
   return (
     <div ref={wrapRef} className="min-w-0">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap border border-tl-line2" role="tablist" aria-label="Chart channel">
+        <div className="flex flex-wrap border border-tl-line2" role="tablist" aria-label={tr('Chart channel')}>
           {(Object.keys(CHANNELS) as DynoChannel[]).map((c) => (
             <button
               key={c}
@@ -161,13 +163,13 @@ export function DynoChart({
               onClick={() => setChannel(c)}
               className={cn('px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]', channel === c ? 'bg-tl-cyan/15 text-tl-cyan' : 'text-tl-dim hover:text-tl-fg')}
             >
-              {CHANNELS[c].label}
+              {tr(CHANNELS[c].label)}
             </button>
           ))}
         </div>
         {ch.basis && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className={cn('flex border border-tl-line2', allFigures && 'opacity-40')} role="radiogroup" aria-label="Power figure">
+            <div className={cn('flex border border-tl-line2', allFigures && 'opacity-40')} role="radiogroup" aria-label={tr('Power figure')}>
               {(['rawEngine', 'correctedEngine', 'wheel'] as PowerBasis[]).map((b) => (
                 <button
                   key={b}
@@ -175,23 +177,23 @@ export function DynoChart({
                   role="radio"
                   aria-checked={basis === b}
                   disabled={allFigures}
-                  title={BASIS_INFO[b].short}
+                  title={tr(BASIS_INFO[b].short)}
                   onClick={() => onBasis(b)}
                   className={cn('px-2 py-1 text-[11px] font-semibold', basis === b ? 'bg-tl-raised text-tl-fg' : 'text-tl-dim hover:text-tl-fg')}
                 >
-                  {BASIS_INFO[b].label}
+                  {tr(BASIS_INFO[b].label)}
                 </button>
               ))}
             </div>
             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-tl-muted">
               <input type="checkbox" checked={allFigures} onChange={(e) => onAllFigures(e.target.checked)} className="accent-[#2ee6ff]" />
-              All three
+              {tr('All three')}
             </label>
           </div>
         )}
       </div>
 
-      <svg width={w} height={H} className="block touch-none" role="img" aria-label={`${ch.label} against engine speed`}>
+      <svg width={w} height={H} className="block touch-none" role="img" aria-label={tr(`${ch.label} against engine speed`)}>
         {yTicks.map((t, i) => (
           <g key={i}>
             <line x1={PAD.left} x2={w - PAD.right} y1={Y(t)} y2={Y(t)} className="stroke-tl-line" strokeWidth={1} />
@@ -215,7 +217,7 @@ export function DynoChart({
           <g>
             <line x1={PAD.left} x2={w - PAD.right} y1={Y(limit)} y2={Y(limit)} className="stroke-tl-red/70" strokeDasharray="2 3" strokeWidth={1} />
             <text x={w - PAD.right} y={Y(limit) - 4} textAnchor="end" className="fill-tl-red/80 text-[9.5px]">
-              limit
+              {tr('limit')}
             </text>
           </g>
         )}
@@ -256,16 +258,16 @@ export function DynoChart({
             <svg width="18" height="6" aria-hidden>
               <line x1="0" x2="18" y1="3" y2="3" stroke={l.run.color} strokeWidth="2" strokeDasharray={l.dash} />
             </svg>
-            {l.label}
+            {tr(l.label)}
           </span>
         ))}
         {focus && focusPoints.some((p) => p.limiter) && (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-tl-dim">
-            Strip ({focus.label}):
+            <T>Strip ({focus.label}):</T>
             {[...new Set(focusPoints.map((p) => p.limiter).filter(Boolean) as ConstraintId[])].map((id) => (
               <span key={id} className="flex items-center gap-1">
                 <span className="h-2 w-3" style={{ background: LIMITER_COLOR[id], opacity: 0.75 }} />
-                {CONSTRAINT_INFO[id].label}
+                {tr(CONSTRAINT_INFO[id].label)}
               </span>
             ))}
           </span>
@@ -280,18 +282,18 @@ export function DynoChart({
               const p = nearest(l.run, hoverRpm);
               return (
                 <span key={l.id} style={{ color: l.run.color }}>
-                  {l.label}: <span className="tl-num">{p ? `${fmt(l.get(p), ch.decimals)} ${ch.unit}` : '—'}</span>
+                  {tr(l.label)}: <span className="tl-num">{tr(p ? `${fmt(l.get(p), ch.decimals)} ${ch.unit}` : '—')}</span>
                 </span>
               );
             })}
             {fp && (
               <span className={fp.limiter ? 'text-tl-amber' : 'text-tl-dim'}>
-                {fp.limiter ? `Limited by ${CONSTRAINT_INFO[fp.limiter].label}` : 'No limiter active'}
+                {tr(fp.limiter ? `Limited by ${CONSTRAINT_INFO[fp.limiter].label}` : 'No limiter active')}
               </span>
             )}
           </div>
         ) : (
-          <span className="text-tl-dim">Hover the chart for values at each speed. The strip shows which constraint shaped the focused run’s curve.</span>
+          <span className="text-tl-dim">{tr('Hover the chart for values at each speed. The strip shows which constraint shaped the focused run’s curve.')}</span>
         )}
       </div>
     </div>

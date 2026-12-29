@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/i18n/client';
 import type { PartId } from '@/torquelab/clutch/content/components';
 import { PARTS } from '@/torquelab/clutch/content/components';
 
@@ -13,6 +14,7 @@ export interface SelectProps {
  * so each part is one tab stop and is announced once.
  */
 export function Part({ id, selected, onSelect, focusable = true, children }: SelectProps & { id: PartId; focusable?: boolean; children: React.ReactNode }) {
+  const t = useT();
   const isSel = selected === id;
   return (
     <g
@@ -20,7 +22,7 @@ export function Part({ id, selected, onSelect, focusable = true, children }: Sel
       data-selected={isSel || undefined}
       role={focusable ? 'button' : undefined}
       tabIndex={focusable ? 0 : -1}
-      aria-label={focusable ? PARTS[id].name : undefined}
+      aria-label={t(focusable ? PARTS[id].name : undefined)}
       aria-pressed={focusable ? isSel : undefined}
       aria-hidden={focusable ? undefined : true}
       onClick={(e) => {

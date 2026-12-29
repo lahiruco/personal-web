@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import type { EngineConstants } from '@/torquelab/engine/simulation/physics';
 import { maxAirflowGs } from '@/torquelab/engine/diagnostics';
 import { SCOPE_LEN, SCOPE_SECONDS, type ScopeBuffer, type ScopeChannel } from '@/torquelab/hooks/useDiagnosticsSession';
@@ -86,6 +87,7 @@ const H = 180;
 const PAD = { l: 44, r: 8, t: 8, b: 20 };
 
 export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; version: number; c: EngineConstants; showTruth: boolean }) {
+  const tr = useT();
   const [group, setGroup] = useState<Group>('boost');
   const { u } = useTorqueLab();
   const base = GROUPS[group];
@@ -130,14 +132,14 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
                   <svg width="16" height="6" aria-hidden>
                     <line x1="0" y1="3" x2="16" y2="3" stroke={s.color} strokeWidth="2" strokeDasharray={s.dash} />
                   </svg>
-                  {s.label}
+                  {tr(s.label)}
                   <span className="tl-num text-tl-fg">{Number.isNaN(last) ? '—' : fmt(show(last), g.decimals)}</span>
                 </span>
               );
             })}
           </div>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${g.label} over the last ${SCOPE_SECONDS} simulated seconds`}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={tr(`${g.label} over the last ${SCOPE_SECONDS} simulated seconds`)}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="#222831" />
@@ -150,7 +152,7 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
             const xx = PAD.l + (s / SCOPE_SECONDS) * pw;
             return (
               <text key={s} x={Math.min(xx, W - PAD.r - 12)} y={H - 5} textAnchor="middle" fontSize="10" fill="#808997">
-                {s === SCOPE_SECONDS ? 'now' : `−${SCOPE_SECONDS - s}s`}
+                {tr(s === SCOPE_SECONDS ? 'now' : `−${SCOPE_SECONDS - s}s`)}
               </text>
             );
           })}
@@ -161,7 +163,7 @@ export function ScopePanel({ scope, c, showTruth }: { scope: ScopeBuffer; versio
             <path key={s.ch} d={path(s.ch)} fill="none" stroke={s.color} strokeWidth="1.6" strokeDasharray={s.dash} />
           ))}
         </svg>
-        <p className="text-[11px] text-tl-dim">{g.note} Time axis is simulated time.</p>
+        <p className="text-[11px] text-tl-dim">{tr(g.note)} {tr('Time axis is simulated time.')}</p>
       </div>
     </Panel>
   );

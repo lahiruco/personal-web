@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from '@/i18n/client';
 import type {
   ModelReadouts,
   SectionLayout,
@@ -218,6 +219,7 @@ function Dim({
   fromX: number;
   narrow: boolean;
 }) {
+  const t = useT();
   return (
     <g>
       <line
@@ -246,7 +248,7 @@ function Dim({
         fontSize={narrow ? 15 : 10}
         fontWeight={600}
       >
-        {sym}
+        {t(sym)}
       </text>
       {!narrow && (
         <text
@@ -256,7 +258,7 @@ function Dim({
           className={text}
           fontSize={10}
         >
-          {num(mm, 1)}
+          {t(num(mm, 1))}
         </text>
       )}
       {/* Wider hit area */}
@@ -288,6 +290,7 @@ export function SectionView({
   W: number;
   narrow?: boolean;
 }) {
+  const t = useT();
   /** Phone layout: larger text, fewer labels (values are in the readouts below the drawing). */
   const f = narrow ? 1.35 : 1;
   const id = "csv";
@@ -301,7 +304,7 @@ export function SectionView({
       viewBox="0 0 450 420"
       className="cl-svg h-auto w-full touch-manipulation"
       role="group"
-      aria-label="Clutch cross-section. Select a part to read about it."
+      aria-label={t('Clutch cross-section. Select a part to read about it.')}
     >
       <ArrowDefs id={id} />
       <text
@@ -312,10 +315,10 @@ export function SectionView({
         fontWeight={600}
         letterSpacing="0.12em"
       >
-        SIDE VIEW (SECTION)
+        {t('SIDE VIEW (SECTION)')}
       </text>
       <text x={20} y={narrow ? 40 : 34} className="fill-cl-dim" fontSize={10 * f}>
-        engine ← → gearbox · movement exaggerated
+        {t('engine ← → gearbox · movement exaggerated')}
       </text>
 
       <Half
@@ -380,7 +383,7 @@ export function SectionView({
                 fontSize={12 * f}
                 fontWeight={700}
               >
-                W {num(r.wApplied, 0)} N
+                W {t(num(r.wApplied, 0))} N
               </text>
               <rect
                 x={l.ppX + 28}
@@ -490,11 +493,11 @@ export function SectionView({
       {/* Status line (the state badge above the drawing replaces it on phones) */}
       {!narrow && (
         <text x={20} y={410} className="fill-cl-dim" fontSize={10.5 * f}>
-          {e >= 0.999
+          {t(e >= 0.999
             ? "Engaged: spring clamps the disc, no gaps."
             : e <= 0.001
               ? `Disengaged: bearing pushes the fingers, gaps open (W = 0 of ${num(W, 0)} N).`
-              : "Slipping: partial clamping force, the disc turns slower than the flywheel."}
+              : "Slipping: partial clamping force, the disc turns slower than the flywheel.")}
         </text>
       )}
     </svg>

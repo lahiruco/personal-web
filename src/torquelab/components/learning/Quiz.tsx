@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import { PASS_MARK, scoreQuiz, type QuizQuestion, type QuizResult } from '@/torquelab/engine/learning';
 import { cn } from '@/torquelab/lib/cn';
 import { Button, Panel, Tag } from '@/torquelab/components/ui';
 
 export function Quiz({ questions, bestScore, onSubmit }: { questions: QuizQuestion[]; bestScore: number | null; onSubmit: (r: QuizResult) => void }) {
+  const t = useT();
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [result, setResult] = useState<QuizResult | null>(null);
   const answered = answers.filter((a) => a !== null).length;
@@ -25,10 +27,10 @@ export function Quiz({ questions, bestScore, onSubmit }: { questions: QuizQuesti
     <Panel
       title="Check your understanding"
       code="QZ"
-      actions={bestScore !== null && <span className="tl-num text-[11px] text-tl-dim">Best {Math.round(bestScore * 100)}%</span>}
+      actions={bestScore !== null && <span className="tl-num text-[11px] text-tl-dim"><T>Best {Math.round(bestScore * 100)}%</T></span>}
     >
       <p className="mb-4 text-[12.5px] text-tl-muted">
-        {questions.length} questions. Get {Math.ceil(PASS_MARK * questions.length)} right to complete the lesson.
+        <T>{questions.length} questions. Get {Math.ceil(PASS_MARK * questions.length)} right to complete the lesson.</T>
       </p>
       <ol className="space-y-5">
         {questions.map((q, i) => {
@@ -38,7 +40,7 @@ export function Quiz({ questions, bestScore, onSubmit }: { questions: QuizQuesti
               <fieldset disabled={!!result}>
                 <legend className="text-[13.5px] font-semibold text-tl-fg">
                   <span className="tl-num mr-2 text-tl-cyan">{i + 1}.</span>
-                  {q.prompt}
+                  {t(q.prompt)}
                 </legend>
                 <div className="mt-2 grid gap-1.5">
                   {q.options.map((o, k) => {
@@ -64,7 +66,7 @@ export function Quiz({ questions, bestScore, onSubmit }: { questions: QuizQuesti
                           onChange={() => setAnswers((a) => a.map((v, j) => (j === i ? k : v)))}
                           className="mt-0.5 accent-[#2ee6ff]"
                         />
-                        <span className="flex-1">{o}</span>
+                        <span className="flex-1">{t(o)}</span>
                         {correct && <Check size={14} className="mt-0.5 shrink-0 text-tl-green" />}
                         {wrong && <X size={14} className="mt-0.5 shrink-0 text-tl-red" />}
                       </label>
@@ -73,8 +75,8 @@ export function Quiz({ questions, bestScore, onSubmit }: { questions: QuizQuesti
                 </div>
                 {result && (
                   <p className={cn('mt-1.5 text-[12px]', mark ? 'text-tl-green' : 'text-tl-amber')}>
-                    {mark ? 'Correct. ' : answers[i] === null ? 'Not answered. ' : 'Not quite. '}
-                    <span className="text-tl-muted">{q.explain}</span>
+                    {t(mark ? 'Correct. ' : answers[i] === null ? 'Not answered. ' : 'Not quite. ')}
+                    <span className="text-tl-muted">{t(q.explain)}</span>
                   </p>
                 )}
               </fieldset>
@@ -87,20 +89,20 @@ export function Quiz({ questions, bestScore, onSubmit }: { questions: QuizQuesti
         {result ? (
           <>
             <Tag tone={result.passed ? 'green' : 'amber'}>
-              {result.correct}/{result.total} — {result.passed ? 'lesson complete' : 'not yet'}
+              {result.correct}/{result.total} — {t(result.passed ? 'lesson complete' : 'not yet')}
             </Tag>
-            <span className="text-[12px] text-tl-muted">{result.passed ? 'Well done.' : 'Re-read the sections above and try again.'}</span>
+            <span className="text-[12px] text-tl-muted">{t(result.passed ? 'Well done.' : 'Re-read the sections above and try again.')}</span>
             <Button variant="ghost" className="ml-auto h-8" onClick={retry}>
-              <RotateCcw size={13} /> Try again
+              <RotateCcw size={13} /> {t('Try again')}
             </Button>
           </>
         ) : (
           <>
             <span className="tl-num text-[12px] text-tl-dim">
-              {answered}/{questions.length} answered
+              <T>{answered}/{questions.length} answered</T>
             </span>
             <Button variant="primary" className="ml-auto h-8" disabled={answered === 0} onClick={submit}>
-              Check answers
+              {t('Check answers')}
             </Button>
           </>
         )}

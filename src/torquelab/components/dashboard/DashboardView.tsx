@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link, T, useT } from '@/i18n/client';
 import { ArrowRight, CheckCircle2, Play, TriangleAlert } from 'lucide-react';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import { checkEngineSpec, deriveEngineFigures, worstSeverity } from '@/torquelab/engine';
@@ -22,6 +22,7 @@ import { StartHereCard } from './StartHereCard';
 const TAGLINE = ['Understand', 'Calibrate', 'Simulate', 'Optimise'];
 
 export function DashboardView() {
+  const t = useT();
   const { mode, setMode, engine, isModified, u } = useTorqueLab();
   const d = deriveEngineFigures(engine);
   const checks = checkEngineSpec(engine);
@@ -41,30 +42,28 @@ export function DashboardView() {
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em]">
             <span className="tl-num text-tl-cyan">01</span>
             <span className="h-px w-6 bg-tl-line2" aria-hidden />
-            <span className="text-tl-dim">Workspace</span>
+            <span className="text-tl-dim">{t('Workspace')}</span>
           </div>
           <h1 className="mt-3 font-tech text-4xl font-bold uppercase leading-[0.95] tracking-[0.02em] text-tl-fg md:text-[52px]">
-            Welcome to <span className="text-tl-cyan">TorqueLab</span>
+            <T>Welcome to <span className="text-tl-cyan">TorqueLab</span></T>
           </h1>
           <ol className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
             {TAGLINE.map((w, i) => (
               <li key={w} className="flex items-baseline gap-1.5 font-tech text-lg font-semibold uppercase tracking-[0.12em] text-tl-steel">
                 <span className="tl-num text-xs text-tl-cyan">0{i + 1}</span>
-                {w}.
+                {t(w)}.
               </li>
             ))}
           </ol>
           <p className="mt-5 max-w-2xl text-sm leading-relaxed text-tl-muted">
-            An educational environment for understanding ECU remapping. Configure a virtual engine, edit its
-            calibration maps, run it in simulation and analyse what changed — and why. Nothing here connects to,
-            or writes to, a real vehicle.
+            {t('An educational environment for understanding ECU remapping. Configure a virtual engine, edit its calibration maps, run it in simulation and analyse what changed — and why. Nothing here connects to, or writes to, a real vehicle.')}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <ButtonLink href="/torquelab/garage" variant="primary">
-              Open Virtual Garage <ArrowRight size={14} />
+              {t('Open Virtual Garage')} <ArrowRight size={14} />
             </ButtonLink>
             <ButtonLink href="/torquelab/learning" variant="secondary">
-              Learning Centre
+              {t('Learning Centre')}
             </ButtonLink>
           </div>
         </section>
@@ -72,23 +71,23 @@ export function DashboardView() {
         <Panel title="Operating mode" code="MOD" corners className="flex flex-col" bodyClassName="flex flex-1 flex-col">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="font-tech text-3xl font-bold uppercase tracking-[0.04em] text-tl-fg">{info.label}</div>
-              <div className="mt-0.5 text-xs text-tl-muted">{info.audience}</div>
+              <div className="font-tech text-3xl font-bold uppercase tracking-[0.04em] text-tl-fg">{t(info.label)}</div>
+              <div className="mt-0.5 text-xs text-tl-muted">{t(info.audience)}</div>
             </div>
-            <Tag tone={mode === 'advanced' ? 'cyan' : 'default'}>Active</Tag>
+            <Tag tone={mode === 'advanced' ? 'cyan' : 'default'}>{t('Active')}</Tag>
           </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-tl-muted">{info.summary}</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-tl-muted">{t(info.summary)}</p>
           <ul className="mt-4 space-y-2">
             {info.features.map((f) => (
               <li key={f} className="flex gap-2.5 text-[13px] text-tl-fg">
                 <span className="mt-[7px] h-1 w-1 shrink-0 bg-tl-cyan" aria-hidden />
-                {f}
+                {t(f)}
               </li>
             ))}
           </ul>
           <div className="mt-auto pt-5">
             <Button variant="ghost" className="-ml-3" onClick={() => setMode(other.id)}>
-              Switch to {other.label} <ArrowRight size={14} />
+              <T>Switch to {other.label}</T> <ArrowRight size={14} />
             </Button>
           </div>
         </Panel>
@@ -100,13 +99,13 @@ export function DashboardView() {
       <section className="border border-tl-line bg-tl-panel/90">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-tl-line px-4 py-2.5">
           <div className="flex items-center gap-3">
-            <span className="tl-num text-[11px] font-semibold tracking-[0.14em] text-tl-cyan">ENG</span>
+            <span className="tl-num text-[11px] font-semibold tracking-[0.14em] text-tl-cyan">{t('ENG')}</span>
             <span className="tl-num text-base font-semibold text-tl-fg">{engine.code}</span>
-            <span className="hidden text-xs text-tl-muted sm:inline">{engine.name}</span>
-            {modified && <Tag tone="amber">Modified</Tag>}
+            <span className="hidden text-xs text-tl-muted sm:inline">{t(engine.name)}</span>
+            {modified && <Tag tone="amber">{t('Modified')}</Tag>}
           </div>
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">
-            Reference specification · educational sample data
+            {t('Reference specification · educational sample data')}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-px bg-tl-line md:grid-cols-3 xl:grid-cols-6 [&>*]:bg-tl-panel [&>*]:p-4">
@@ -129,8 +128,8 @@ export function DashboardView() {
         <Panel title="Engine performance overview" code="PWR" actions={<SimulatedTag label="Simulated estimate" />}>
           <FullLoadChart engine={engine} points={curve} />
           <p className="mt-4 border-t border-tl-line pt-3 text-xs leading-relaxed text-tl-dim">
-            Steady-state full-load sweep from the engine simulator on the {saved ? 'active modified' : 'stock'} calibration ({calibration.name}). A
-            simulated estimate, not a dyno measurement — it responds to the engine specification in the Virtual Garage.
+            <T>Steady-state full-load sweep from the engine simulator on the {saved ? 'active modified' : 'stock'} calibration ({calibration.name}). A
+            simulated estimate, not a dyno measurement — it responds to the engine specification in the Virtual Garage.</T>
           </p>
         </Panel>
 
@@ -139,7 +138,7 @@ export function DashboardView() {
           code="GAR"
           actions={
             <Link href="/torquelab/garage" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-tl-cyan hover:underline">
-              Configure
+              {t('Configure')}
             </Link>
           }
           bodyClassName="p-0"
@@ -149,11 +148,11 @@ export function DashboardView() {
           </div>
           <div className="space-y-3 p-4">
             <div className="flex flex-wrap gap-1.5">
-              <Tag>Inline {engine.geometry.cylinders}</Tag>
+              <Tag><T>Inline {engine.geometry.cylinders}</T></Tag>
               <Tag>{fmt(d.displacementL, 1)} L</Tag>
-              <Tag>{LABELS.fuel[engine.fuelSystem.fuel]}</Tag>
-              <Tag>{LABELS.induction[engine.induction.type]}</Tag>
-              <Tag>{LABELS.injection[engine.fuelSystem.injection]}</Tag>
+              <Tag>{t(LABELS.fuel[engine.fuelSystem.fuel])}</Tag>
+              <Tag>{t(LABELS.induction[engine.induction.type])}</Tag>
+              <Tag>{t(LABELS.injection[engine.fuelSystem.injection])}</Tag>
             </div>
             <div
               className={cn(
@@ -169,9 +168,9 @@ export function DashboardView() {
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
               )}
               <span>
-                {worst === 'critical' || worst === 'warning'
+                {t(worst === 'critical' || worst === 'warning'
                   ? `${checks.filter((c) => c.severity !== 'info').length} specification check(s) need attention.`
-                  : 'Specification passes all plausibility checks.'}
+                  : 'Specification passes all plausibility checks.')}
               </span>
             </div>
           </div>
@@ -186,17 +185,17 @@ export function DashboardView() {
               <Play size={22} className="text-tl-cyan" />
             </div>
             <div>
-              <div className="font-tech text-xl font-bold uppercase tracking-[0.04em]">Engine Simulator</div>
+              <div className="font-tech text-xl font-bold uppercase tracking-[0.04em]">{t('Engine Simulator')}</div>
               <p className="mt-0.5 text-[13px] text-tl-muted">
-                Start, load and rev the {engine.code} and watch torque, boost, EGT and AFR respond.
+                <T>Start, load and rev the {engine.code} and watch torque, boost, EGT and AFR respond.</T>
               </p>
             </div>
           </div>
           <div className="mt-5 flex items-center gap-3">
             <ButtonLink href="/torquelab/simulator" variant="primary">
-              <Play size={13} /> Open simulator
+              <Play size={13} /> {t('Open simulator')}
             </ButtonLink>
-            <span className="truncate text-xs text-tl-dim">{saved ? saved.name : 'Stock calibration'}</span>
+            <span className="truncate text-xs text-tl-dim">{t(saved ? saved.name : 'Stock calibration')}</span>
           </div>
         </Panel>
 
@@ -215,8 +214,8 @@ export function DashboardView() {
                 <Link href={m.href} className="group flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-tl-raised">
                   <span className="tl-num mt-px w-5 text-[11px] text-tl-dim">{m.code}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] text-tl-fg">{m.label}</span>
-                    <span className="block truncate text-[11.5px] text-tl-dim">{m.summary}</span>
+                    <span className="block text-[13px] text-tl-fg">{t(m.label)}</span>
+                    <span className="block truncate text-[11.5px] text-tl-dim">{t(m.summary)}</span>
                   </span>
                   <ArrowRight size={13} className="mt-1 shrink-0 text-tl-dim transition-colors group-hover:text-tl-cyan" />
                 </Link>

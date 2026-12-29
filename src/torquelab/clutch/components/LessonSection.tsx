@@ -1,16 +1,18 @@
+import { getT, T } from '@/i18n/server';
 import { cn } from '@/torquelab/lib/cn';
 
 /** One lettered lesson section (A–I). */
 export function LessonSection({ id, letter, title, lead, children }: { id: string; letter: string; title: string; lead?: React.ReactNode; children: React.ReactNode }) {
+  const t = getT();
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-20 border-t border-cl-line pt-8">
       <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-cl-dim">
-        <span className="cl-num text-cl-accent">Section {letter}</span>
+        <span className="cl-num text-cl-accent"><T>Section {letter}</T></span>
       </p>
       <h2 id={`${id}-h`} className="mt-1.5 font-tech text-[26px] font-bold uppercase leading-tight tracking-[0.02em] text-cl-fg md:text-[30px]">
-        {title}
+        {t(title)}
       </h2>
-      {lead && <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-cl-muted">{lead}</p>}
+      {lead && <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-cl-muted">{t(lead)}</p>}
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -40,10 +42,11 @@ export function OL({ children }: { children: React.ReactNode }) {
 
 /** Table wrapper that scrolls sideways on small screens. */
 export function TableWrap({ caption, children }: { caption?: string; children: React.ReactNode }) {
+  const t = getT();
   return (
     <div className="my-4 overflow-x-auto border border-cl-line bg-cl-panel">
       <table className="cl-table min-w-[520px]">
-        {caption && <caption className="px-3 pt-2.5 text-left text-[11.5px] text-cl-dim">{caption}</caption>}
+        {caption && <caption className="px-3 pt-2.5 text-left text-[11.5px] text-cl-dim">{t(caption)}</caption>}
         {children}
       </table>
     </div>
@@ -52,16 +55,17 @@ export function TableWrap({ caption, children }: { caption?: string; children: R
 
 /** A figure frame for lesson SVGs. */
 export function Figure({ code, title, caption, children }: { code: string; title: string; caption?: React.ReactNode; children: React.ReactNode }) {
+  const t = getT();
   return (
     <figure className="my-6 min-w-0">
       <div className="border border-cl-line bg-cl-panel">
         <div className="flex h-10 items-center gap-2.5 border-b border-cl-line px-4">
-          <span className="cl-num text-[11.5px] font-semibold tracking-[0.14em] text-cl-accent">{code}</span>
-          <span className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-cl-muted">{title}</span>
+          <span className="cl-num text-[11.5px] font-semibold tracking-[0.14em] text-cl-accent">{t(code)}</span>
+          <span className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-cl-muted">{t(title)}</span>
         </div>
         <div className="p-3 sm:p-4">{children}</div>
       </div>
-      {caption && <figcaption className="mt-1.5 max-w-[72ch] text-[12px] leading-relaxed text-cl-dim">{caption}</figcaption>}
+      {caption && <figcaption className="mt-1.5 max-w-[72ch] text-[12px] leading-relaxed text-cl-dim">{t(caption)}</figcaption>}
     </figure>
   );
 }

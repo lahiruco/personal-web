@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { cylinderCycle, engineConstants, type SimOutputs } from '@/torquelab/engine/simulation';
 import { CYCLE_HELP as H, PEAK_PRESSURE_GUIDE_BAR, STROKES, explainCycle, strokeAt } from '@/torquelab/data/simulator/cylinder';
@@ -43,6 +44,7 @@ function Key({ colour, dash, children }: { colour: string; dash?: string; childr
 
 /** Live view inside one cylinder: moving piston, pressure curve and what it means. */
 export function CylinderPanel({ engine, out, refOut, advanced, u }: { engine: EngineProfile; out: SimOutputs; refOut: SimOutputs | null; advanced: boolean; u: Units }) {
+  const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const [rate, setRate] = useState(RATES[1].rate);
   const [playing, setPlaying] = useState(true);
@@ -82,7 +84,7 @@ export function CylinderPanel({ engine, out, refOut, advanced, u }: { engine: En
                 key={s.id}
                 className={cn('border-t-2 pt-1 text-center text-[10px] font-semibold', s.id === stroke.id ? 'border-tl-cyan text-tl-cyan' : 'border-tl-line text-tl-dim')}
               >
-                {s.label}
+                {t(s.label)}
               </div>
             ))}
           </div>
@@ -96,29 +98,29 @@ export function CylinderPanel({ engine, out, refOut, advanced, u }: { engine: En
               setPlaying(false);
               scrub(Number(e.target.value));
             }}
-            aria-label="Turn the crank by hand"
-            aria-valuetext={`${stroke.label} stroke, ${Math.round(deg)} degrees from firing top dead centre`}
+            aria-label={t('Turn the crank by hand')}
+            aria-valuetext={t(`${stroke.label} stroke, ${Math.round(deg)} degrees from firing top dead centre`)}
             className="mt-2 h-2 w-full cursor-pointer accent-[#2ee6ff]"
           />
-          <p className="mt-2 min-h-[2.6rem] text-xs leading-relaxed text-tl-muted">{stroke.explain}</p>
+          <p className="mt-2 min-h-[2.6rem] text-xs leading-relaxed text-tl-muted">{t(stroke.explain)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1">
             <button type="button" onClick={() => setPlaying((v) => !v)} className={cn(chip(false), 'inline-flex items-center gap-1.5')}>
               {playing ? <Pause size={12} /> : <Play size={12} />}
-              {playing ? 'Pause' : 'Play'}
+              {t(playing ? 'Pause' : 'Play')}
             </button>
             {RATES.map((r) => (
               <button
                 key={r.label}
                 type="button"
                 aria-pressed={playing && rate === r.rate}
-                aria-label={`Play at ${r.label} of real speed`}
+                aria-label={t(`Play at ${r.label} of real speed`)}
                 onClick={() => {
                   setRate(r.rate);
                   setPlaying(true);
                 }}
                 className={cn(chip(playing && rate === r.rate), 'tl-num')}
               >
-                {r.label} speed
+                <T>{r.label} speed</T>
               </button>
             ))}
           </div>
@@ -127,23 +129,23 @@ export function CylinderPanel({ engine, out, refOut, advanced, u }: { engine: En
         <div className="min-w-0 p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-tl-muted">
-              <Key colour="#2ee6ff">{refOut ? 'Your calibration' : 'Pressure'}</Key>
-              {stock && <Key colour="#e4e8ee" dash="6 4">Stock, same speed and pedal</Key>}
-              <Key colour="#808997" dash="2 3">Compression only</Key>
+              <Key colour="#2ee6ff">{t(refOut ? 'Your calibration' : 'Pressure')}</Key>
+              {stock && <Key colour="#e4e8ee" dash="6 4">{t('Stock, same speed and pedal')}</Key>}
+              <Key colour="#808997" dash="2 3">{t('Compression only')}</Key>
             </div>
             <div className="flex flex-wrap gap-1">
               {refOut && (
                 <button type="button" aria-pressed={showStock} onClick={() => setShowStock((v) => !v)} className={chip(showStock)}>
-                  Compare stock
+                  {t('Compare stock')}
                 </button>
               )}
               {advanced && (
                 <>
                   <button type="button" aria-pressed={kind === 'pressure'} onClick={() => setKind('pressure')} className={chip(kind === 'pressure')}>
-                    Crank angle
+                    {t('Crank angle')}
                   </button>
                   <button type="button" aria-pressed={kind === 'pv'} onClick={() => setKind('pv')} className={chip(kind === 'pv')}>
-                    p–V loop
+                    {t('p–V loop')}
                   </button>
                 </>
               )}
@@ -151,8 +153,8 @@ export function CylinderPanel({ engine, out, refOut, advanced, u }: { engine: En
           </div>
           <CycleChart kind={chart} cycle={cycle} stock={stock} live={live} heat={advanced} u={u} crankDeg={deg} />
           <div className="mt-3 border-t border-tl-line pt-3">
-            <h3 className={cn('text-sm font-semibold', reading.id === 'early' || reading.id === 'late' ? 'text-tl-amber' : 'text-tl-fg')}>{reading.title}</h3>
-            <p className="mt-1 max-w-[68ch] text-[13px] leading-relaxed text-tl-muted">{reading.body}</p>
+            <h3 className={cn('text-sm font-semibold', reading.id === 'early' || reading.id === 'late' ? 'text-tl-amber' : 'text-tl-fg')}>{t(reading.title)}</h3>
+            <p className="mt-1 max-w-[68ch] text-[13px] leading-relaxed text-tl-muted">{t(reading.body)}</p>
           </div>
         </div>
       </div>

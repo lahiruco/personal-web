@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown, Lock, RotateCcw } from 'lucide-react';
+import { T as Tr, useT } from '@/i18n/client';
 import { cn } from '@/torquelab/lib/cn';
 import { AREA_TO_M2, FORCE_TO_N, LENGTH_TO_M, PRESSURE_TO_PA, STIFFNESS_TO_N_PER_M, TORQUE_TO_NM } from '@/torquelab/clutch/calc/units';
 import { DEFAULT_INPUTS, solveWorkbench, switchGeometryMode, type FieldId, type QuantityId, type WorkbenchInputs } from '@/torquelab/clutch/calc/workbench';
@@ -56,6 +57,7 @@ const GROUPS: { title: string; ids: { id: QuantityId; sym: string; label: string
 ];
 
 export function Workbench() {
+  const tr = useT();
   const [inp, setInp] = useState<WorkbenchInputs>(DEFAULT_INPUTS);
   const [open, setOpen] = useState<Set<QuantityId>>(() => new Set(['torque']));
   const r = useMemo(() => solveWorkbench(inp), [inp]);
@@ -118,13 +120,13 @@ export function Workbench() {
           }}
           className="inline-flex h-9 items-center justify-center gap-2 border border-cl-line2 px-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-cl-muted transition-colors hover:border-cl-accent hover:text-cl-accent"
         >
-          <RotateCcw size={13} aria-hidden /> Reset example
+          <RotateCcw size={13} aria-hidden /> {tr('Reset example')}
         </button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         {/* Inputs */}
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()} aria-label="Workbench inputs" noValidate>
+        <form className="space-y-4" onSubmit={(e) => e.preventDefault()} aria-label={tr('Workbench inputs')} noValidate>
           <Group step="1" title="Friction test (find the coefficient)">
             <NumberField label="Friction force at slip" sym="F" value={inp.testFriction.value} onChange={setVal('testFriction')} unit={inp.testFriction.unit} units={FORCE_UNITS} onUnit={setUnit('testFriction')} error={r.fieldErrors.testFriction} />
             <NumberField label="Normal force" sym="F_n" value={inp.testNormal.value} onChange={setVal('testNormal')} unit={inp.testNormal.unit} units={FORCE_UNITS} onUnit={setUnit('testNormal')} error={r.fieldErrors.testNormal} />
@@ -150,7 +152,7 @@ export function Workbench() {
               <p className="flex items-start gap-1.5 self-end text-[11.5px] leading-snug text-cl-dim">
                 <Lock size={12} className="mt-0.5 shrink-0" aria-hidden />
                 <span>
-                  <M>{'W = F_{\\text{total}}'}</M> is taken from the springs. Choose &quot;Enter W&quot; to type a clamping force instead (e.g. for a diaphragm spring).
+                  <Tr><M>{'W = F_{\\text{total}}'}</M> is taken from the springs. Choose &quot;Enter W&quot; to type a clamping force instead (e.g. for a diaphragm spring).</Tr>
                 </span>
               </p>
             )}
@@ -172,7 +174,7 @@ export function Workbench() {
                     aria-pressed={inp.interfaces === p.n}
                     className={cn('border px-2 py-1 text-[11px] transition-colors', inp.interfaces === p.n ? 'border-cl-accent/60 text-cl-accent' : 'border-cl-line2 text-cl-muted hover:text-cl-fg')}
                   >
-                    {p.label} (n = {p.n})
+                    {tr(p.label)} (n = {tr(p.n)})
                   </button>
                 ))}
               </div>
@@ -233,30 +235,30 @@ export function Workbench() {
         {/* Results */}
         <div className="min-w-0 space-y-4">
           <div aria-live="polite" className={cn('border p-4', state === 'slips' ? 'border-cl-red/60 bg-cl-red/[0.06]' : state ? 'border-cl-green/50 bg-cl-green/[0.05]' : 'border-cl-line bg-cl-panel')}>
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">Result at a glance</p>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">{tr('Result at a glance')}</p>
             {T !== undefined && Te !== undefined ? (
               <div className="mt-1.5 flex flex-wrap items-baseline gap-x-6 gap-y-1">
                 <span className="cl-num text-[28px] font-semibold text-cl-fg">
-                  {sig(T)} <span className="text-[15px] text-cl-muted">N·m capacity</span>
+                  {sig(T)} <span className="text-[15px] text-cl-muted">{tr('N·m capacity')}</span>
                 </span>
-                <span className="cl-num text-[18px] text-cl-muted">vs {sig(Te)} N·m engine</span>
+                <span className="cl-num text-[18px] text-cl-muted"><Tr>vs {sig(Te)} N·m engine</Tr></span>
                 <span className={cn('text-[13px] font-semibold', state === 'slips' ? 'text-cl-red' : 'text-cl-green')}>
-                  {state === 'slips' ? 'Slips at full torque' : state === 'limit' ? 'On the limit of slipping' : `Holds — SF ${sig(T / Te, 3)}`}
+                  {tr(state === 'slips' ? 'Slips at full torque' : state === 'limit' ? 'On the limit of slipping' : `Holds — SF ${sig(T / Te, 3)}`)}
                 </span>
               </div>
             ) : (
-              <p className="mt-1.5 text-[13px] text-cl-muted">Correct the highlighted inputs to see the torque capacity.</p>
+              <p className="mt-1.5 text-[13px] text-cl-muted">{tr('Correct the highlighted inputs to see the torque capacity.')}</p>
             )}
             {errorCount > 0 && (
               <p className="mt-2 flex items-center gap-1.5 text-[12px] text-cl-red">
-                <AlertTriangle size={13} aria-hidden /> {errorCount} input{errorCount > 1 ? 's need' : ' needs'} attention.
+                <AlertTriangle size={13} aria-hidden /> <Tr>{errorCount} input{errorCount > 1 ? 's need' : ' needs'} attention.</Tr>
               </p>
             )}
           </div>
 
           {GROUPS.map((g) => (
-            <section key={g.title} aria-label={g.title} className="space-y-2">
-              <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cl-dim">{g.title}</h3>
+            <section key={g.title} aria-label={tr(g.title)} className="space-y-2">
+              <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cl-dim">{tr(g.title)}</h3>
               {g.ids.map(({ id, sym, label }) => {
                 const s = r.solutions[id];
                 const isOpen = open.has(id) && !!s;
@@ -274,26 +276,26 @@ export function Workbench() {
                         <M>{sym}</M>
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[12.5px] text-cl-muted">{label}</span>
+                        <span className="block text-[12.5px] text-cl-muted">{tr(label)}</span>
                         {s ? (
                           <span className="block overflow-x-auto overflow-y-hidden py-0.5 text-[14px] text-cl-fg">
                             <M>{s.answer.tex}</M>
                           </span>
                         ) : (
-                          <span className="block text-[12px] text-cl-amber">{r.blocked[id]}</span>
+                          <span className="block text-[12px] text-cl-amber">{tr(r.blocked[id])}</span>
                         )}
-                        {w && <span className="mt-0.5 block text-[11.5px] text-cl-amber">{w}</span>}
+                        {w && <span className="mt-0.5 block text-[11.5px] text-cl-amber">{tr(w)}</span>}
                       </span>
                       {s && (
                         <span className="flex shrink-0 items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-cl-dim">
-                          <span className="hidden sm:inline">{isOpen ? 'Hide' : 'Steps'}</span>
+                          <span className="hidden sm:inline">{tr(isOpen ? 'Hide' : 'Steps')}</span>
                           <ChevronDown size={14} className={cn('transition-transform', isOpen && 'rotate-180')} aria-hidden />
                         </span>
                       )}
                     </button>
                     {isOpen && s && (
                       <div className="border-t border-cl-line">
-                        <SolutionSteps s={s} />
+                        <SolutionSteps s={s} t={tr} />
                       </div>
                     )}
                   </div>
@@ -302,8 +304,7 @@ export function Workbench() {
             </section>
           ))}
           <p className="text-[11.5px] leading-relaxed text-cl-dim">
-            Inputs are converted to SI once (mm → m, mm² → m², kN → N, N/mm → N/m, rev/min → rad/s); all formulas run in SI and results are rounded only for display. Starting values are an educational example, not a manufacturer
-            specification.
+            {tr('Inputs are converted to SI once (mm → m, mm² → m², kN → N, N/mm → N/m, rev/min → rad/s); all formulas run in SI and results are rounded only for display. Starting values are an educational example, not a manufacturer specification.')}
           </p>
         </div>
       </div>

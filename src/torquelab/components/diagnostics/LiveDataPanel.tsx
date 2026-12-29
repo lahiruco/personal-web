@@ -1,5 +1,6 @@
 'use client';
 
+import { T, useT } from '@/i18n/client';
 import type { OperatingMode as AppMode } from '@/torquelab/types/app';
 import { SENSOR_IDS, sensorSpecs, type DiagnosticSession } from '@/torquelab/engine/diagnostics';
 import type { EngineConstants } from '@/torquelab/engine/simulation/physics';
@@ -35,6 +36,7 @@ export function LiveDataPanel({
   /** A mystery fault is unsolved: no peeking */
   truthLocked: boolean;
 }) {
+  const t = useT();
   const { u } = useTorqueLab();
   const specs = sensorSpecs(c);
   const truth = mode === 'advanced' && showTrue && !truthLocked;
@@ -59,11 +61,11 @@ export function LiveDataPanel({
         <table className="w-full min-w-[440px] text-[12px]">
           <thead>
             <tr className="border-b border-tl-line text-left text-[10px] uppercase tracking-[0.1em] text-tl-dim">
-              <th className="px-4 py-2 font-semibold">Sensor</th>
-              <th className="px-2 py-2 text-right font-semibold">ECU reads</th>
-              {truth && <th className="px-2 py-2 text-right font-semibold">True</th>}
-              <th className="px-2 py-2 text-right font-semibold">Signal</th>
-              <th className="px-4 py-2 font-semibold">Circuit</th>
+              <th className="px-4 py-2 font-semibold">{t('Sensor')}</th>
+              <th className="px-2 py-2 text-right font-semibold">{t('ECU reads')}</th>
+              {truth && <th className="px-2 py-2 text-right font-semibold">{t('True')}</th>}
+              <th className="px-2 py-2 text-right font-semibold">{t('Signal')}</th>
+              <th className="px-4 py-2 font-semibold">{t('Circuit')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-tl-line">
@@ -78,9 +80,9 @@ export function LiveDataPanel({
               const display = (v: number) => fmt(q ? u.convert(q, shown(v)) : shown(v), dec);
               const off = truth && r && Math.abs(shown(r.value) - shown(r.trueValue)) > Math.max(0.02 * (specs[id].max - specs[id].min), 10 ** -dec);
               return (
-                <tr key={id} title={info.explain}>
+                <tr key={id} title={t(info.explain)}>
                   <td className="px-4 py-1.5">
-                    <span className="text-tl-fg">{info.label}</span>
+                    <span className="text-tl-fg">{t(info.label)}</span>
                   </td>
                   <td className="tl-num whitespace-nowrap px-2 py-1.5 text-right">
                     {r ? (
@@ -102,9 +104,9 @@ export function LiveDataPanel({
                     {!r ? (
                       <span className="text-tl-dim">—</span>
                     ) : r.circuit === 'ok' ? (
-                      <span className="text-tl-dim">OK</span>
+                      <span className="text-tl-dim">{t('OK')}</span>
                     ) : (
-                      <Tag tone="red">{r.circuit === 'low' ? 'Too low' : 'Too high'} · default</Tag>
+                      <Tag tone="red"><T>{r.circuit === 'low' ? 'Too low' : 'Too high'} · default</T></Tag>
                     )}
                   </td>
                 </tr>
@@ -114,8 +116,8 @@ export function LiveDataPanel({
         </table>
       </div>
       <p className="border-t border-tl-line px-4 py-2 text-[11px] text-tl-dim">
-        Healthy sensors stay between 0.5 and 4.5 V. Outside 0.25–4.75 V the ECU knows the wiring is faulty and switches to a default value (amber).
-        {truth && ' Red: the sensor disagrees with the true value.'}
+        <T>Healthy sensors stay between 0.5 and 4.5 V. Outside 0.25–4.75 V the ECU knows the wiring is faulty and switches to a default value (amber).
+        {truth && ' Red: the sensor disagrees with the true value.'}</T>
       </p>
     </Panel>
   );

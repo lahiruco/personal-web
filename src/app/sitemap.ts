@@ -5,12 +5,28 @@ import { NAV_MODULES } from '@/torquelab/lib/navigation'
 import { LESSONS, lessonHref } from '@/torquelab/data/learning/lessons'
 import { SENSOR_PAGES } from '@/torquelab/data/sensors'
 import { CLUTCH_LESSON_HREF } from '@/torquelab/clutch/route'
+import { localHref } from '@/i18n/config'
+import { hasSinhala } from '@/i18n/routes'
 
 /** TorqueLab pages that only show the visitor's own browser data stay out of the index. */
 const TL_PRIVATE = new Set(['projects', 'settings'])
  
+const baseUrl = 'https://www.lahirukumarasinghe.com'
+
+/** A TorqueLab page with a finished Sinhala version is listed in both languages, each naming the other. */
+function withSinhala(entry: MetadataRoute.Sitemap[number]): MetadataRoute.Sitemap {
+  const path = entry.url.slice(baseUrl.length)
+  if (!hasSinhala(path)) return [entry]
+  const si = baseUrl + localHref(path, 'si')
+  const alternates = { languages: { en: entry.url, si } }
+  return [{ ...entry, alternates }, { ...entry, url: si, alternates }]
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.lahirukumarasinghe.com'
+  return allPages().flatMap(withSinhala)
+}
+
+function allPages(): MetadataRoute.Sitemap {
 
   const articleUrls: MetadataRoute.Sitemap = getAllArticles().map((article) => ({
     url: `${baseUrl}/blog/${article.slug}`,

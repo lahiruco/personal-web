@@ -19,7 +19,11 @@ export function LessonFigure({ id, number }: { id: FigureId; number: string }) {
   const stock = useStockCalibration(engine);
   const calibration = tl.activeCalibrationFor(engine.id) ?? stock;
   const usesCal = id === 'mixture' || id === 'mapLookup';
-  const caption = `Interactive — ${engine.name}${usesCal ? `, ${calibration.stock ? 'stock calibration' : `calibration “${calibration.name}”`}` : ''}.`;
+  const caption = !usesCal
+    ? `Interactive — ${engine.name}.`
+    : calibration.stock
+      ? `Interactive — ${engine.name}, stock calibration.`
+      : `Interactive — ${engine.name}, calibration “${calibration.name}”.`;
 
   return (
     <FigureFrame title={FIGURE_TITLE[id]} number={number} caption={caption}>

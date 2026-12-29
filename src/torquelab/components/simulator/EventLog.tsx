@@ -1,15 +1,17 @@
 import { Info, OctagonAlert, Play, Square, TriangleAlert } from 'lucide-react';
+import { useT } from '@/i18n/client';
 import type { SimEvent } from '@/torquelab/hooks/useEngineSimulation';
 import { LIMITER_INFO } from '@/torquelab/data/simulator/explanations';
 import { cn } from '@/torquelab/lib/cn';
 import { Panel } from '@/torquelab/components/ui';
 
 export function EventLog({ events, explain }: { events: SimEvent[]; explain: boolean }) {
+  const t = useT();
   return (
     <Panel title="ECU event log" code="LOG" bodyClassName="p-0">
       {events.length === 0 ? (
         <p className="p-4 text-[13px] leading-relaxed text-tl-muted">
-          Start the engine and press the pedal. Whenever the ECU limits fuel or protects the engine, it is explained here.
+          {t('Start the engine and press the pedal. Whenever the ECU limits fuel or protects the engine, it is explained here.')}
         </p>
       ) : (
         <ol className="max-h-[320px] divide-y divide-tl-line overflow-y-auto">
@@ -25,9 +27,9 @@ export function EventLog({ events, explain }: { events: SimEvent[]; explain: boo
                 <Icon size={14} className={cn('mt-0.5 shrink-0', tone)} />
                 <div className="min-w-0">
                   <div className={cn('text-[13px] font-semibold', tone)}>
-                    {lim ? `${lim.label} — ${lim.short}` : e.kind === 'start' ? 'Engine started' : 'Engine stopped'}
+                    {t(lim ? `${lim.label} — ${lim.short}` : e.kind === 'start' ? 'Engine started' : 'Engine stopped')}
                   </div>
-                  {explain && lim && <p className="mt-0.5 text-xs leading-relaxed text-tl-muted">{lim.explain}</p>}
+                  {explain && lim && <p className="mt-0.5 text-xs leading-relaxed text-tl-muted">{t(lim.explain)}</p>}
                 </div>
               </li>
             );

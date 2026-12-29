@@ -1,3 +1,4 @@
+import { getT } from '@/i18n/server';
 import { ArrowDefs, Leader, SvgScroll } from './svg';
 
 /**
@@ -56,22 +57,23 @@ function Half() {
 }
 
 export function ClutchSectionFigure() {
+  const t = getT();
   const id = 'csf';
   return (
     <SvgScroll minWidth={640}>
       <svg viewBox="0 0 780 460" className="cl-svg h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
-        <title id={`${id}-t`}>Cross-section of a single-plate dry clutch</title>
+        <title id={`${id}-t`}>{t('Cross-section of a single-plate dry clutch')}</title>
         <desc id={`${id}-d`}>
-          The crankshaft bolts to the flywheel. The friction disc, with a facing on each side, sits between the flywheel and the pressure plate and slides on the splines of the gearbox input shaft. A diaphragm spring, pivoting on the clutch cover, pushes the pressure plate towards the flywheel with the clamping force W. The release bearing presses the spring fingers to disengage.
+          {t('The crankshaft bolts to the flywheel. The friction disc, with a facing on each side, sits between the flywheel and the pressure plate and slides on the splines of the gearbox input shaft. A diaphragm spring, pivoting on the clutch cover, pushes the pressure plate towards the flywheel with the clamping force W. The release bearing presses the spring fingers to disengage.')}
         </desc>
         <ArrowDefs id={id} />
 
         {/* Bell-housing hint and side labels */}
         <text x={40} y={24} className="fill-cl-dim" fontSize={11} fontWeight={600} letterSpacing="0.12em">
-          ENGINE SIDE
+          {t('ENGINE SIDE')}
         </text>
         <text x={300} y={24} className="fill-cl-dim" fontSize={11} fontWeight={600} letterSpacing="0.12em">
-          GEARBOX SIDE
+          {t('GEARBOX SIDE')}
         </text>
 
         <Half />
@@ -82,7 +84,7 @@ export function ClutchSectionFigure() {
         {/* Shaft axis */}
         <line x1={14} x2={430} y1={C} y2={C} className="stroke-cl-dim" strokeDasharray="14 4 3 4" strokeWidth={0.9} />
         <text x={424} y={C - 6} textAnchor="end" className="fill-cl-dim" fontSize={10}>
-          axis of rotation
+          {t('axis of rotation')}
         </text>
 
         {/* Clamping force W on the pressure plate (both halves) */}
@@ -101,13 +103,13 @@ export function ClutchSectionFigure() {
         {/* Release force from fork / slave cylinder */}
         <line x1={300} x2={270} y1={C - 46} y2={C - 46} className="stroke-cl-amber" strokeWidth={1.8} markerEnd={`url(#${id}-amber)`} strokeDasharray="4 3" />
         <text x={304} y={C - 42} className="fill-cl-amber" fontSize={10.5}>
-          release force (pedal)
+          {t('release force (pedal)')}
         </text>
 
         {/* Rotation indicator on the crankshaft */}
         <path d={`M40,${C - 52} A18,10 0 1,0 64,${C - 52}`} className="fill-none stroke-cl-violet" strokeWidth={1.6} markerEnd={`url(#${id}-violet)`} />
         <text x={30} y={C - 66} className="fill-cl-violet" fontSize={10.5}>
-          ω engine
+          {t('ω engine')}
         </text>
 
         {/* Leaders, ordered top to bottom */}

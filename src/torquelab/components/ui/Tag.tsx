@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/client';
 import { cn } from '@/torquelab/lib/cn';
 import type { Tone } from './Readout';
 
@@ -34,10 +35,11 @@ export function Tag({
 
 /** Standard label for any computed or modelled number. */
 export function SimulatedTag({ label = 'Simulated estimate' }: { label?: string }) {
+  const t = useT();
   return (
     <Tag tone="amber">
       <span className="h-1.5 w-1.5 rounded-full bg-tl-amber" aria-hidden />
-      {label}
+      {t(label)}
     </Tag>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
+import { useT } from '@/i18n/client';
 import { gridOf, inRange, normaliseRange, rowAxis, type AnyMap, type CellRange } from '@/torquelab/engine/calibration';
 import { heatCss } from '@/torquelab/lib/heat';
 import { fmt } from '@/torquelab/lib/format';
@@ -36,6 +37,7 @@ interface MapTableProps {
  * stock-relative highlighting, mouse and keyboard selection.
  */
 export function MapTable(p: MapTableProps) {
+  const t = useT();
   const { map, reference, decimals, selection, cursor, onSelect } = p;
   const grid = gridOf(map);
   const ref = gridOf(reference);
@@ -141,7 +143,7 @@ export function MapTable(p: MapTableProps) {
       ref={tableRef}
       tabIndex={0}
       role="grid"
-      aria-label={`${map.label} table`}
+      aria-label={t(`${map.label} table`)}
       aria-rowcount={ys.length + 1}
       aria-colcount={xs.length + 1}
       aria-activedescendant={cellId(cursor.col, cursor.row)}
@@ -153,7 +155,7 @@ export function MapTable(p: MapTableProps) {
           <tr role="row">
             <th role="columnheader" className="sticky left-0 top-0 z-30 h-8 min-w-[64px] border-b border-r border-tl-line bg-tl-raised px-2 text-left align-bottom">
               <div className="tl-num text-[9.5px] font-semibold uppercase leading-tight tracking-[0.08em] text-tl-dim">
-                {is2D ? `${(map as { y: { unit: string } }).y.unit} ↓` : map.unit}
+                {t(is2D ? `${(map as { y: { unit: string } }).y.unit} ↓` : map.unit)}
                 <br />
                 {map.x.unit} →
               </div>
@@ -200,7 +202,7 @@ export function MapTable(p: MapTableProps) {
                     data-cell={`${i},${j}`}
                     role="gridcell"
                     aria-selected={selected}
-                    title={`${fmt(xs[i])} ${map.x.unit}${is2D ? ` · ${fmt(ys[j], 1)} ${(map as { y: { unit: string } }).y.unit}` : ''}\n${fmt(v, decimals)} ${map.unit}${changed ? ` (stock ${fmt(stockV, decimals)})` : ''}${flag ? '\n⚠ flagged by a calibration check' : ''}${used ? '\n● read by the comparison test' : ''}`}
+                    title={`${fmt(xs[i])} ${map.x.unit}${is2D ? ` · ${fmt(ys[j], 1)} ${(map as { y: { unit: string } }).y.unit}` : ''}\n${fmt(v, decimals)} ${map.unit}${changed ? ` ${t(`(stock ${fmt(stockV, decimals)})`)}` : ''}${flag ? `\n${t('⚠ flagged by a calibration check')}` : ''}${used ? `\n${t('● read by the comparison test')}` : ''}`}
                     onPointerDown={(e) => {
                       e.preventDefault();
                       tableRef.current?.focus({ preventScroll: true });

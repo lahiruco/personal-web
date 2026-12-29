@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { kwToHp, type CurvePoint } from '@/torquelab/engine';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
@@ -19,6 +20,7 @@ function niceMax(v: number, step: number) {
  * Virtual Dyno milestone; this keeps the dashboard dependency-free.
  */
 export function FullLoadChart({ engine, points }: { engine: EngineProfile; points: CurvePoint[] }) {
+  const tr = useT();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const { u } = useTorqueLab();
@@ -67,19 +69,19 @@ export function FullLoadChart({ engine, points }: { engine: EngineProfile; point
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
         <span className="flex items-center gap-2 text-tl-fg">
-          <span className="h-[2px] w-5 bg-tl-cyan" /> Torque <span className="text-tl-dim">{tUnit}</span>
+          <span className="h-[2px] w-5 bg-tl-cyan" /> <T>Torque <span className="text-tl-dim">{tUnit}</span></T>
         </span>
         <span className="flex items-center gap-2 text-tl-fg">
-          <span className="h-[2px] w-5 border-t-2 border-dashed border-tl-amber" /> Power <span className="text-tl-dim">{pUnit}</span>
+          <span className="h-[2px] w-5 border-t-2 border-dashed border-tl-amber" /> <T>Power <span className="text-tl-dim">{pUnit}</span></T>
         </span>
         <span className="tl-num ml-auto text-tl-muted normal-case tracking-normal text-xs">
-          {hp
+          {tr(hp
             ? `${fmt(hp.rpm)} rpm · ${fmt(hp.torqueNm)} ${tUnit} · ${fmt(hp.powerKw)} ${pUnit} (${imperial ? `${fmt(hp.kw)} kW` : `${fmt(kwToHp(hp.kw))} hp`})`
-            : `Peak ${fmt(peakP.powerKw)} ${pUnit} @ ${fmt(peakP.rpm)} rpm`}
+            : `Peak ${fmt(peakP.powerKw)} ${pUnit} @ ${fmt(peakP.rpm)} rpm`)}
         </span>
       </div>
       <div ref={wrapRef} className="w-full min-w-0 overflow-hidden">
-        <svg width={w} height={H} className="block select-none" role="img" aria-label={`Simulated full-load curve for ${engine.code}`}>
+        <svg width={w} height={H} className="block select-none" role="img" aria-label={tr(`Simulated full-load curve for ${engine.code}`)}>
           <defs>
             <linearGradient id="tl-torque-fill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="#2ee6ff" stopOpacity="0.22" />
@@ -139,9 +141,9 @@ export function FullLoadChart({ engine, points }: { engine: EngineProfile; point
         </svg>
       </div>
       <div className="mt-1 flex justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-tl-dim">
-        <span>Torque · {tUnit}</span>
-        <span>Engine speed · rpm</span>
-        <span>Power · {pUnit}</span>
+        <span><T>Torque · {tUnit}</T></span>
+        <span>{tr('Engine speed · rpm')}</span>
+        <span><T>Power · {pUnit}</T></span>
       </div>
     </div>
   );

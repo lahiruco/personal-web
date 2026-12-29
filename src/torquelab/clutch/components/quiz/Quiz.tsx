@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
+import { T, useT } from '@/i18n/client';
 import { cn } from "@/torquelab/lib/cn";
 import {
   markChoice,
@@ -52,6 +53,7 @@ function ChoiceCard({
   q: ChoiceQuestion;
   onResult: (o: Outcome) => void;
 }) {
+  const tr = useT();
   const name = useId();
   const [pick, setPick] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
@@ -69,7 +71,7 @@ function ChoiceCard({
 
   return (
     <fieldset>
-      <legend className="sr-only">{q.prompt}</legend>
+      <legend className="sr-only">{tr(q.prompt)}</legend>
       <div className="space-y-2">
         {q.options.map((o) => {
           const chosen = pick === o.id;
@@ -103,18 +105,18 @@ function ChoiceCard({
               />
               <span className="min-w-0 flex-1">
                 <span className="cl-num mr-2 text-[12px] font-semibold uppercase text-cl-dim">
-                  {o.id}
+                  {tr(o.id)}
                 </span>
                 {o.tex ? (
                   <span className="inline-block max-w-full overflow-x-auto overflow-y-hidden py-0.5 align-middle text-cl-fg">
                     <M>{o.tex}</M>
                   </span>
                 ) : (
-                  <span className="text-[14px] text-cl-fg">{o.text}</span>
+                  <span className="text-[14px] text-cl-fg">{tr(o.text)}</span>
                 )}
                 {(showRight || showWrong) && (
                   <span className="mt-1 block text-[12.5px] leading-relaxed text-cl-muted">
-                    {o.why}
+                    {tr(o.why)}
                   </span>
                 )}
               </span>
@@ -125,19 +127,19 @@ function ChoiceCard({
       <div aria-live="polite">
         {shownAnswer && !correct && (
           <p className="mt-3 text-[13.5px] leading-relaxed text-cl-muted">
-            {q.explanation}
+            {tr(q.explanation)}
           </p>
         )}
         {checked && !shownAnswer && (
           <Verdict ok={correct}>
             {correct ? (
               <>
-                <strong>Correct.</strong> {q.explanation}
+                <strong>{tr('Correct.')}</strong> {tr(q.explanation)}
               </>
             ) : (
               <>
-                <strong>Not quite.</strong> Read the note under your choice,
-                then try again.
+                <T><strong>Not quite.</strong> Read the note under your choice,
+                then try again.</T>
               </>
             )}
           </Verdict>
@@ -154,7 +156,7 @@ function ChoiceCard({
               "border-cl-accent bg-cl-accent/15 text-cl-accent hover:bg-cl-accent/25",
             )}
           >
-            Check answer
+            {tr('Check answer')}
           </button>
         ) : (
           !correct &&
@@ -171,7 +173,7 @@ function ChoiceCard({
                   "border-cl-line2 text-cl-muted hover:text-cl-fg",
                 )}
               >
-                <RotateCcw size={13} aria-hidden /> Try again
+                <RotateCcw size={13} aria-hidden /> {tr('Try again')}
               </button>
               <button
                 type="button"
@@ -181,7 +183,7 @@ function ChoiceCard({
                   "border-cl-line2 text-cl-muted hover:text-cl-fg",
                 )}
               >
-                Show answer
+                {tr('Show answer')}
               </button>
             </>
           )
@@ -198,6 +200,7 @@ function NumericCard({
   q: NumericQuestion;
   onResult: (o: Outcome) => void;
 }) {
+  const tr = useT();
   const id = useId();
   const [raw, setRaw] = useState("");
   const [mark, setMark] = useState<NumericMark | null>(null);
@@ -218,7 +221,7 @@ function NumericCard({
   return (
     <div>
       <label htmlFor={id} className="text-[12px] text-cl-muted">
-        Your answer{q.unit && ` (in ${q.unit})`}
+        <T>Your answer{q.unit && ` (in ${q.unit})`}</T>
       </label>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <div className="flex h-10 items-stretch border border-cl-line2 bg-cl-bg focus-within:border-cl-accent">
@@ -240,7 +243,7 @@ function NumericCard({
           />
           {q.unit && (
             <span className="flex items-center border-l border-cl-line px-2.5 text-[12px] text-cl-muted">
-              {q.unit}
+              {tr(q.unit)}
             </span>
           )}
         </div>
@@ -254,7 +257,7 @@ function NumericCard({
               "h-10 border-cl-accent bg-cl-accent/15 text-cl-accent hover:bg-cl-accent/25",
             )}
           >
-            Check answer
+            {tr('Check answer')}
           </button>
         )}
         {!solved && attempts > 0 && !reveal && (
@@ -266,39 +269,39 @@ function NumericCard({
               "h-10 border-cl-line2 text-cl-muted hover:text-cl-fg",
             )}
           >
-            Show solution
+            {tr('Show solution')}
           </button>
         )}
       </div>
       <div aria-live="polite">
         {mark?.status === "invalid" && (
-          <p className="mt-2 text-[12.5px] text-cl-red">{mark.message}</p>
+          <p className="mt-2 text-[12.5px] text-cl-red">{tr(mark.message)}</p>
         )}
         {mark?.status === "correct" && (
           <Verdict ok>
-            <strong>Correct</strong> — {num(q.answer, q.decimals).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')}
-            {q.unit && ` ${q.unit}`}.
+            <strong>{tr('Correct')}</strong> — {tr(num(q.answer, q.decimals).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''))}
+            {tr(q.unit && ` ${q.unit}`)}.
           </Verdict>
         )}
         {mark?.status === "close" && (
           <Verdict ok={false}>
-            <strong>Close, but outside the tolerance.</strong> Your method is
+            <T><strong>Close, but outside the tolerance.</strong> Your method is
             probably right — keep more significant figures in the intermediate
-            steps and round only the final answer.
+            steps and round only the final answer.</T>
           </Verdict>
         )}
         {mark?.status === "wrong" && (
           <Verdict ok={false}>
-            <strong>Not quite.</strong>{" "}
-            {mark.trap ??
-              "Check the formula, the value of each symbol and the units, then try again."}
+            <strong>{tr('Not quite.')}</strong>{" "}
+            {tr(mark.trap ??
+              "Check the formula, the value of each symbol and the units, then try again.")}
           </Verdict>
         )}
       </div>
       {reveal && (
         <div className="mt-3 border border-cl-line bg-cl-bg/40 px-4 py-3">
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">
-            Solution
+            {tr('Solution')}
           </p>
           <div className="mt-1 space-y-0.5">
             {q.working.map((t) => (
@@ -306,7 +309,7 @@ function NumericCard({
             ))}
           </div>
           <p className="mt-1.5 text-[13px] leading-relaxed text-cl-muted">
-            {q.explanation}
+            {tr(q.explanation)}
           </p>
         </div>
       )}
@@ -323,6 +326,7 @@ const CATEGORIES: QuizCategory[] = [
 ];
 
 export function Quiz({ questions }: { questions: QuizQuestion[] }) {
+  const tr = useT();
   const [results, setResults] = useState<Record<string, Outcome>>({});
   const [round, setRound] = useState(0);
   const [filter, setFilter] = useState<QuizCategory | "All">("All");
@@ -351,7 +355,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
     <div>
       <div className="z-10 mb-4 md:sticky md:top-14 md:-mx-1 flex flex-wrap items-center gap-x-5 gap-y-2 border border-cl-line bg-cl-panel/95 px-4 py-3 backdrop-blur">
         <p className="text-[13px] text-cl-muted" aria-live="polite">
-          <span className="cl-num text-[17px] font-semibold text-cl-fg">
+          <T><span className="cl-num text-[17px] font-semibold text-cl-fg">
             {solved}
           </span>{" "}
           / {questions.length} solved
@@ -359,7 +363,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
           <span className="cl-num text-cl-fg">{firstTry}</span> correct first
           time
           <span className="mx-2 text-cl-line2">·</span>
-          {attempted} attempted
+          {attempted} attempted</T>
         </p>
         <button
           type="button"
@@ -372,14 +376,14 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
             "ml-auto h-8 border-cl-line2 text-cl-muted hover:border-cl-accent hover:text-cl-accent",
           )}
         >
-          <RotateCcw size={13} aria-hidden /> Start again
+          <RotateCcw size={13} aria-hidden /> {tr('Start again')}
         </button>
       </div>
 
       <div
         className="mb-4 flex flex-wrap gap-1.5"
         role="group"
-        aria-label="Filter questions by topic"
+        aria-label={tr('Filter questions by topic')}
       >
         {(["All", ...CATEGORIES] as const).map((c) => (
           <button
@@ -394,7 +398,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                 : "border-cl-line2 text-cl-muted hover:bg-cl-raised hover:text-cl-fg",
             )}
           >
-            {c}
+            {tr(c)}
             <span className="cl-num ml-1.5 text-cl-dim">
               {c === "All"
                 ? questions.length
@@ -416,12 +420,12 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
               aria-labelledby={`${q.id}-p`}
             >
               <p className="flex flex-wrap items-center gap-x-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">
-                <span className="cl-num text-cl-accent">Question {n}</span>
-                <span>{q.category}</span>
+                <span className="cl-num text-cl-accent"><T>Question {n}</T></span>
+                <span>{tr(q.category)}</span>
                 {r?.solved && (
                   <span className="inline-flex items-center gap-1 text-cl-green">
                     <Check size={12} aria-hidden />{" "}
-                    {r.firstTry ? "First time" : "Solved"}
+                    {tr(r.firstTry ? "First time" : "Solved")}
                   </span>
                 )}
               </p>
@@ -429,7 +433,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                 id={`${q.id}-p`}
                 className="mb-3 mt-1.5 max-w-[75ch] text-[14.5px] leading-relaxed text-cl-fg"
               >
-                {q.prompt}
+                {tr(q.prompt)}
               </p>
               {q.kind === "choice" ? (
                 <ChoiceCard q={q} onResult={record(q.id)} />

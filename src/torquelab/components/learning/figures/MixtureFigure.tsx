@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import type { Calibration, EngineProfile } from '@/torquelab/types';
 import { engineConstants } from '@/torquelab/engine/simulation';
 import { mixturePoint } from '@/torquelab/engine/learning';
@@ -11,6 +12,7 @@ const L_LO = 0.8;
 const L_HI = 3;
 
 export function MixtureFigure({ engine, calibration }: { engine: EngineProfile; calibration: Calibration }) {
+  const t = useT();
   const c = engineConstants(engine);
   const [rpm, setRpm] = useState(2000);
   const [boost, setBoost] = useState(Math.round(c.turboMaxBoostBar * 0.6 * 10) / 10);
@@ -29,18 +31,18 @@ export function MixtureFigure({ engine, calibration }: { engine: EngineProfile; 
 
       <div>
         <div className="flex justify-between text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">
-          <span>Lambda</span>
+          <span>{t('Lambda')}</span>
           <span className="tl-num normal-case tracking-normal text-tl-fg">λ = {Number.isFinite(m.lambda) ? fmt(m.lambda, 2) : '∞'}</span>
         </div>
         <div className="relative mt-1 h-5 border border-tl-line2 bg-tl-bg">
-          <div className="absolute inset-y-0 left-0 bg-tl-red/30" style={{ width: pos(1) }} title="Not enough air: fuel can’t all burn" />
-          <div className="absolute inset-y-0 bg-tl-amber/25" style={{ left: pos(1), width: `calc(${pos(m.lambdaMin)} - ${pos(1)})` }} title="Smoke zone" />
+          <div className="absolute inset-y-0 left-0 bg-tl-red/30" style={{ width: pos(1) }} title={t('Not enough air: fuel can’t all burn')} />
+          <div className="absolute inset-y-0 bg-tl-amber/25" style={{ left: pos(1), width: `calc(${pos(m.lambdaMin)} - ${pos(1)})` }} title={t('Smoke zone')} />
           <div className="absolute inset-y-0 right-0 bg-tl-green/15" style={{ left: pos(m.lambdaMin) }} />
           <div className="absolute -top-1 bottom-[-4px] w-1 bg-tl-cyan" style={{ left: `calc(${pos(m.lambda)} - 2px)` }} />
         </div>
         <div className="mt-0.5 flex justify-between text-[10px] text-tl-dim">
           <span>{L_LO}</span>
-          <span>rich ← λ = 1 · smoke limit λ {fmt(m.lambdaMin, 2)} → lean</span>
+          <span><T>rich ← λ = 1 · smoke limit λ {fmt(m.lambdaMin, 2)} → lean</T></span>
           <span>{L_HI}+</span>
         </div>
       </div>

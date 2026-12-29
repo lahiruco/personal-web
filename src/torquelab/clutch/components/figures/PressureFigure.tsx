@@ -1,3 +1,4 @@
+import { getT, T } from '@/i18n/server';
 import { annularArea, averagePressure, meanRadiusUniformPressure, meanRadiusUniformWear, uniformWearPressureAt } from '@/torquelab/clutch/calc';
 import { num } from '@/torquelab/clutch/lib/format';
 import { Axes, SvgScroll, chartScale, path } from './svg';
@@ -8,6 +9,7 @@ import { Axes, SvgScroll, chartScale, path } from './svg';
  * library. Also marks the two mean radii.
  */
 export function PressureFigure() {
+  const t = getT();
   const id = 'pf';
   const ro = 0.125;
   const ri = 0.075;
@@ -24,9 +26,9 @@ export function PressureFigure() {
   return (
     <SvgScroll minWidth={560}>
       <svg viewBox="0 0 720 300" className="cl-svg h-auto w-full" role="img" aria-labelledby={`${id}-t ${id}-d`}>
-        <title id={`${id}-t`}>Pressure across the friction face: uniform pressure and uniform wear</title>
+        <title id={`${id}-t`}>{t('Pressure across the friction face: uniform pressure and uniform wear')}</title>
         <desc id={`${id}-d`}>
-          For a face from 75 to 125 millimetres radius clamped with 4000 newtons, uniform-pressure theory assumes the same {num(pAvg, 3)} megapascals everywhere. Uniform-wear theory gives {num(wearAt(ri), 3)} megapascals at the inner edge falling to {num(wearAt(ro), 3)} at the outer edge. Both average to {num(pAvg, 3)} megapascals.
+          <T>For a face from 75 to 125 millimetres radius clamped with 4000 newtons, uniform-pressure theory assumes the same {num(pAvg, 3)} megapascals everywhere. Uniform-wear theory gives {num(wearAt(ri), 3)} megapascals at the inner edge falling to {num(wearAt(ro), 3)} at the outer edge. Both average to {num(pAvg, 3)} megapascals.</T>
         </desc>
         <Axes
           s={s}
@@ -43,13 +45,13 @@ export function PressureFigure() {
         <path d={path(wearPts)} className="fill-none stroke-cl-green" strokeWidth={2.6} />
         <circle cx={s.X(75)} cy={s.Y(wearAt(ri))} r={4} className="fill-cl-green" />
         <text x={s.X(75) + 8} y={s.Y(wearAt(ri)) - 6} className="fill-cl-green" fontSize={11} fontWeight={600}>
-          p_max = {num(wearAt(ri), 3)} at Rᵢ
+          <T>p_max = {num(wearAt(ri), 3)} at Rᵢ</T>
         </text>
         <text x={s.X(118)} y={s.Y(pAvg) - 8} textAnchor="middle" className="fill-cl-accent" fontSize={11} fontWeight={600}>
-          uniform pressure {num(pAvg, 3)}
+          <T>uniform pressure {num(pAvg, 3)}</T>
         </text>
         <text x={s.X(118)} y={s.Y(wearAt(0.118)) + 18} textAnchor="middle" className="fill-cl-green" fontSize={11} fontWeight={600}>
-          uniform wear: p·r = constant
+          {t('uniform wear: p·r = constant')}
         </text>
 
         {/* Mean radii */}
@@ -60,7 +62,7 @@ export function PressureFigure() {
           <g key={m.label}>
             <line x1={s.X(m.r)} x2={s.X(m.r)} y1={s.y0 + 30} y2={s.y0 + s.h} className={m.cls} strokeDasharray="4 3" strokeWidth={1.2} />
             <text x={s.X(m.r) + (m.dy ? 6 : -6)} y={s.y0 + 22 + m.dy} textAnchor={m.dy ? 'start' : 'end'} className={m.tcls} fontSize={10.5} fontWeight={600}>
-              {m.label} mm
+              {t(m.label)} mm
             </text>
           </g>
         ))}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { T } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { IGNITION_DELAY_DEG, cylinderTrace } from '@/torquelab/engine/learning';
 import { fmt } from '@/torquelab/lib/format';
@@ -70,7 +71,7 @@ export function TimingFigure({ engine }: { engine: EngineProfile }) {
         />
       </div>
       <p className="text-[11px] text-tl-dim">
-        {fmt(g.boreMm)} × {fmt(g.strokeMm)} mm cylinder, compression {fmt(g.compressionRatio, 1)}:1, 2.2 bar intake. Ignition delay {IGNITION_DELAY_DEG}°.
+        <T>{fmt(g.boreMm)} × {fmt(g.strokeMm)} mm cylinder, compression {fmt(g.compressionRatio, 1)}:1, 2.2 bar intake. Ignition delay {IGNITION_DELAY_DEG}°.</T>
       </p>
     </div>
   );

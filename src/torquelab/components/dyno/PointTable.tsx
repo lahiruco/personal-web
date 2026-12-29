@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/i18n/client';
 import type { DynoRunResult } from '@/torquelab/engine/dyno';
 import { CONSTRAINT_INFO } from '@/torquelab/data/simulator/explanations';
 import { fmt } from '@/torquelab/lib/format';
@@ -8,6 +9,7 @@ import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 
 /** Advanced mode: every logged point of the focused run. */
 export function PointTable({ run }: { run: DynoRunResult }) {
+  const t = useT();
   const { u } = useTorqueLab();
   const kw = u.label('power');
   const ramp = run.config.testType === 'ramp';
@@ -34,8 +36,8 @@ export function PointTable({ run }: { run: DynoRunResult }) {
             <tr className="text-left text-[10.5px] uppercase tracking-[0.08em] text-tl-dim">
               {cols.map(([h, u], i) => (
                 <th key={i} className="border-b border-tl-line px-3 py-2 font-semibold">
-                  {h}
-                  {u && <span className="ml-1 normal-case tracking-normal text-tl-dim/80">{u}</span>}
+                  {t(h)}
+                  {u && <span className="ml-1 normal-case tracking-normal text-tl-dim/80">{t(u)}</span>}
                 </th>
               ))}
             </tr>
@@ -56,7 +58,7 @@ export function PointTable({ run }: { run: DynoRunResult }) {
                 <td className="px-3 py-1">{u.value('temperature', p.egtC)}</td>
                 <td className="px-3 py-1">{Number.isFinite(p.lambda) ? fmt(p.lambda, 2) : '—'}</td>
                 <td className="px-3 py-1">{fmt(p.smokePct)}</td>
-                <td className="px-3 py-1 font-sans text-tl-muted">{p.limiter ? CONSTRAINT_INFO[p.limiter].label : '—'}</td>
+                <td className="px-3 py-1 font-sans text-tl-muted">{t(p.limiter ? CONSTRAINT_INFO[p.limiter].label : '—')}</td>
               </tr>
             ))}
           </tbody>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useT } from '@/i18n/client';
 import type { OperatingMode as AppMode } from '@/torquelab/types/app';
 import { operatingMode, type DiagnosticSession } from '@/torquelab/engine/diagnostics';
 import { fmt } from '@/torquelab/lib/format';
@@ -9,6 +10,7 @@ import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 
 /** Actuator commands and ECU operating information. */
 export function EcuPanel({ session: s, mode, calibrationName, driverPedal }: { session: DiagnosticSession; mode: AppMode; calibrationName: string; driverPedal: number }) {
+  const t = useT();
   const { u } = useTorqueLab();
   const a = s.actuators;
   const m = operatingMode(s);
@@ -42,9 +44,9 @@ export function EcuPanel({ session: s, mode, calibrationName, driverPedal }: { s
         {rows
           .filter((r) => !r.advanced || mode === 'advanced')
           .map((r) => (
-            <div key={r.label} className="flex items-baseline justify-between gap-3 px-4 py-1.5" title={r.hint}>
-              <dt className="text-tl-muted">{r.label}</dt>
-              <dd className={cn('tl-num truncate text-right', r.warn ? 'text-tl-amber' : 'text-tl-fg')}>{r.value}</dd>
+            <div key={r.label} className="flex items-baseline justify-between gap-3 px-4 py-1.5" title={t(r.hint)}>
+              <dt className="text-tl-muted">{t(r.label)}</dt>
+              <dd className={cn('tl-num truncate text-right', r.warn ? 'text-tl-amber' : 'text-tl-fg')}>{t(r.value)}</dd>
             </div>
           ))}
       </dl>

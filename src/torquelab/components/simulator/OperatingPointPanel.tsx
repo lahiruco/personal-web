@@ -1,17 +1,19 @@
+import { useT } from '@/i18n/client';
 import type { SimOutputs } from '@/torquelab/engine/simulation';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 import { Panel } from '@/torquelab/components/ui';
 
 function Row({ label, value, unit, note, hi }: { label: string; value: string; unit?: string; note?: string; hi?: boolean }) {
+  const t = useT();
   return (
     <tr className="border-b border-tl-line last:border-0">
-      <th scope="row" className="py-1.5 pr-3 text-left text-[12px] font-normal text-tl-muted">{label}</th>
+      <th scope="row" className="py-1.5 pr-3 text-left text-[12px] font-normal text-tl-muted">{t(label)}</th>
       <td className={cn('tl-num py-1.5 text-right text-[15px] font-semibold', hi ? 'text-tl-cyan' : 'text-tl-fg')}>
-        {value}
+        {t(value)}
         {unit && <span className="ml-1 text-[11px] font-medium text-tl-dim">{unit}</span>}
       </td>
-      <td className="hidden py-1.5 pl-3 text-left text-[11px] text-tl-dim 2xl:table-cell">{note}</td>
+      <td className="hidden py-1.5 pl-3 text-left text-[11px] text-tl-dim 2xl:table-cell">{t(note)}</td>
     </tr>
   );
 }

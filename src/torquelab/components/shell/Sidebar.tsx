@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePath, useT } from '@/i18n/client';
 import { ArrowUpRight } from 'lucide-react';
 import { NAV_MODULES, moduleForPath } from '@/torquelab/lib/navigation';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
@@ -11,7 +10,8 @@ import { cn } from '@/torquelab/lib/cn';
 import { Logo } from './Logo';
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = usePath();
   const active = moduleForPath(pathname);
   const { engine, u } = useTorqueLab();
   const d = deriveEngineFigures(engine);
@@ -19,13 +19,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col border-r border-tl-line bg-tl-panel">
       <div className="flex h-14 shrink-0 items-center border-b border-tl-line px-4">
-        <Link href="/torquelab" onClick={onNavigate} aria-label="TorqueLab dashboard">
+        <Link href="/torquelab" onClick={onNavigate} aria-label={t('TorqueLab dashboard')}>
           <Logo />
         </Link>
       </div>
 
-      <nav aria-label="TorqueLab modules" className="flex-1 overflow-y-auto py-3">
-        <div className="px-4 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-tl-dim">Modules</div>
+      <nav aria-label={t('TorqueLab modules')} className="flex-1 overflow-y-auto py-3">
+        <div className="px-4 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-tl-dim">{t('Modules')}</div>
         <ul>
           {NAV_MODULES.map((m) => {
             const isActive = m.id === active?.id;
@@ -52,7 +52,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     {m.code}
                   </span>
                   <Icon size={16} className={cn(isActive ? 'text-tl-cyan' : 'text-tl-dim group-hover:text-tl-steel')} />
-                  <span className="flex-1 truncate font-medium">{m.label}</span>
+                  <span className="flex-1 truncate font-medium">{t(m.label)}</span>
                 </Link>
               </li>
             );
@@ -67,7 +67,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           className="block border border-tl-line bg-tl-bg px-3 py-2.5 transition-colors hover:border-tl-line2"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-tl-dim">Active engine</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-tl-dim">{t('Active engine')}</span>
             <span className="h-1.5 w-1.5 rounded-full bg-tl-cyan" aria-hidden />
           </div>
           <div className="tl-num mt-1 text-base font-semibold text-tl-fg">{engine.code}</div>
@@ -76,13 +76,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </div>
         </Link>
         <p className="mt-3 text-[10.5px] leading-relaxed text-tl-dim">
-          Educational simulator. All figures are simulated estimates — not for real-vehicle calibration.
+          {t('Educational simulator. All figures are simulated estimates — not for real-vehicle calibration.')}
         </p>
         <Link
           href="/"
           className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-tl-muted hover:text-tl-cyan"
         >
-          lahirukumarasinghe.com <ArrowUpRight size={12} />
+          {t('lahirukumarasinghe.com')} <ArrowUpRight size={12} />
         </Link>
       </div>
     </div>

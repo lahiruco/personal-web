@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { GraduationCap, Wrench } from 'lucide-react';
+import { useT } from '@/i18n/client';
 import { useTorqueLab } from '@/torquelab/hooks/useTorqueLab';
 import type { OperatingMode } from '@/torquelab/types';
 import { cn } from '@/torquelab/lib/cn';
@@ -12,11 +13,12 @@ const MODES: { id: OperatingMode; label: string; icon: typeof Wrench; hint: stri
 ];
 
 export function ModeSwitch({ className, layoutId = 'tl-mode' }: { className?: string; layoutId?: string }) {
+  const t = useT();
   const { mode, setMode, hydrated } = useTorqueLab();
   return (
     <div
       role="radiogroup"
-      aria-label="Operating mode"
+      aria-label={t('Operating mode')}
       className={cn('relative inline-flex h-9 border border-tl-line2 bg-tl-bg p-[3px]', !hydrated && 'opacity-60', className)}
     >
       {MODES.map(({ id, label, icon: Icon, hint }) => {
@@ -27,7 +29,7 @@ export function ModeSwitch({ className, layoutId = 'tl-mode' }: { className?: st
             type="button"
             role="radio"
             aria-checked={active}
-            title={hint}
+            title={t(hint)}
             onClick={() => setMode(id)}
             className={cn(
               'relative flex items-center gap-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
@@ -42,7 +44,7 @@ export function ModeSwitch({ className, layoutId = 'tl-mode' }: { className?: st
               />
             )}
             <Icon size={13} className="relative" />
-            <span className="relative">{label}</span>
+            <span className="relative">{t(label)}</span>
           </button>
         );
       })}

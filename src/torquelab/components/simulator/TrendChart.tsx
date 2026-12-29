@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useT } from '@/i18n/client';
 import { TREND_HZ, TREND_LEN, TREND_SECONDS, type TrendBuffers, type TrendChannel } from '@/torquelab/hooks/useEngineSimulation';
 
 export interface TrendLane {
@@ -23,6 +24,7 @@ const LABEL_W = 92;
 
 /** Rolling strip chart drawn on canvas (one lane per channel). */
 export function TrendChart({ trend, version, lanes }: { trend: TrendBuffers; version: number; lanes: TrendLane[] }) {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const height = lanes.length * LANE_H + (lanes.length - 1) * GAP + 18;
@@ -108,7 +110,7 @@ export function TrendChart({ trend, version, lanes }: { trend: TrendBuffers; ver
       const latest = n ? show(data[n - 1]) : 0;
       ctx.fillStyle = '#8b94a3';
       ctx.font = `600 10px ${ui}`;
-      ctx.fillText(lane.label.toUpperCase(), 0, top + 12);
+      ctx.fillText(t(lane.label).toUpperCase(), 0, top + 12);
       ctx.fillStyle = lane.color;
       ctx.font = `600 20px ${tech}`;
       ctx.fillText(latest.toFixed(lane.decimals ?? 0), 0, top + 36);
@@ -127,14 +129,14 @@ export function TrendChart({ trend, version, lanes }: { trend: TrendBuffers; ver
     ctx.textAlign = 'center';
     for (let s = 0; s <= TREND_SECONDS; s += 5) {
       const x = plotX + (s / TREND_SECONDS) * plotW;
-      ctx.fillText(s === TREND_SECONDS ? 'now' : `-${TREND_SECONDS - s}s`, Math.min(x, plotX + plotW - 10), height - 3);
+      ctx.fillText(s === TREND_SECONDS ? t('now') : `-${TREND_SECONDS - s}s`, Math.min(x, plotX + plotW - 10), height - 3);
     }
     ctx.textAlign = 'left';
-  }, [trend, version, lanes, height]);
+  }, [trend, version, lanes, height, t]);
 
   return (
     <div ref={wrapRef} className="w-full min-w-0">
-      <canvas ref={canvasRef} aria-label={`Trend of the last ${TREND_SECONDS} seconds, sampled at ${TREND_HZ} Hz`} role="img" />
+      <canvas ref={canvasRef} aria-label={t(`Trend of the last ${TREND_SECONDS} seconds, sampled at ${TREND_HZ} Hz`)} role="img" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import { gridOf, rowAxis, type AnyMap, type CellRange } from '@/torquelab/engine/calibration';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
 import { fmt } from '@/torquelab/lib/format';
@@ -15,6 +16,7 @@ const PAD = { top: 14, right: 14, bottom: 30, left: 48 };
  * the map's second axis), current against stock.
  */
 export function MapSliceChart({ map, reference, cursor, selection, decimals }: { map: AnyMap; reference: AnyMap; cursor: Cursor; selection: CellRange; decimals: number }) {
+  const tr = useT();
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(480);
   const [along, setAlong] = useState<'x' | 'y'>('x');
   const is2D = map.kind === '2d';
@@ -62,15 +64,15 @@ export function MapSliceChart({ map, reference, cursor, selection, decimals }: {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1.5 text-tl-cyan">
-            <span className="h-0.5 w-4 bg-tl-cyan" /> {changed ? 'Modified' : 'Current'}
+            <span className="h-0.5 w-4 bg-tl-cyan" /> {tr(changed ? 'Modified' : 'Current')}
           </span>
           <span className="flex items-center gap-1.5 text-tl-steel">
-            <span className="h-0 w-4 border-t border-dashed border-tl-steel" /> Stock
+            <span className="h-0 w-4 border-t border-dashed border-tl-steel" /> {tr('Stock')}
           </span>
-          <span className="tl-num text-tl-dim">{fixedLabel}</span>
+          <span className="tl-num text-tl-dim">{tr(fixedLabel)}</span>
         </div>
         {is2D && (
-          <div className="flex border border-tl-line2" role="tablist" aria-label="Slice direction">
+          <div className="flex border border-tl-line2" role="tablist" aria-label={tr('Slice direction')}>
             {(['x', 'y'] as const).map((d) => (
               <button
                 key={d}
@@ -80,13 +82,13 @@ export function MapSliceChart({ map, reference, cursor, selection, decimals }: {
                 onClick={() => setAlong(d)}
                 className={cn('px-2 py-1 font-semibold uppercase tracking-[0.08em]', along === d ? 'bg-tl-cyan/15 text-tl-cyan' : 'text-tl-dim hover:text-tl-fg')}
               >
-                Along {d === 'x' ? map.x.label.toLowerCase() : (map as { y: { label: string } }).y.label.toLowerCase()}
+                <T>Along {d === 'x' ? map.x.label.toLowerCase() : (map as { y: { label: string } }).y.label.toLowerCase()}</T>
               </button>
             ))}
           </div>
         )}
       </div>
-      <svg width={w} height={H} className="block" role="img" aria-label={`${map.label} slice`}>
+      <svg width={w} height={H} className="block" role="img" aria-label={tr(`${map.label} slice`)}>
         {selHi >= selLo && (
           <rect
             x={X(axis[selLo]) - (selLo === selHi ? 4 : 0)}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/i18n/client';
 import type { Calibration, OperatingMode } from '@/torquelab/types';
 import { lookup2D, lookupCells2D } from '@/torquelab/engine/calibration';
 import { fmt } from '@/torquelab/lib/format';
@@ -8,6 +9,7 @@ import { cn } from '@/torquelab/lib/cn';
 import { Slider, Stat } from './common';
 
 export function MapLookupFigure({ calibration, mode }: { calibration: Calibration; mode: OperatingMode }) {
+  const t = useT();
   const map = calibration.maps.injectionQuantity;
   const xs = map.x.values;
   const ys = map.y.values;
@@ -48,7 +50,7 @@ export function MapLookupFigure({ calibration, mode }: { calibration: Calibratio
                       key={i}
                       className={cn('px-1 py-0.5 text-right', w ? 'text-tl-bg font-semibold' : 'text-tl-muted')}
                       style={w ? { background: `rgba(46,230,255,${0.3 + 0.7 * w})` } : undefined}
-                      title={w ? `Weight ${fmt(w * 100, 0)}%` : undefined}
+                      title={t(w ? `Weight ${fmt(w * 100, 0)}%` : undefined)}
                     >
                       {fmt(map.values[j][i], 1)}
                     </td>
@@ -59,7 +61,7 @@ export function MapLookupFigure({ calibration, mode }: { calibration: Calibratio
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-tl-dim">Injection quantity map (mg per stroke) from the active calibration. Highlighted cells are the ones being read; brighter = more weight.</p>
+      <p className="text-[11px] text-tl-dim">{t('Injection quantity map (mg per stroke) from the active calibration. Highlighted cells are the ones being read; brighter = more weight.')}</p>
 
       <div className="grid gap-2 sm:grid-cols-[180px_minmax(0,1fr)]">
         <Stat label="ECU reads" value={fmt(value, 2)} unit="mg" tone="cyan" />

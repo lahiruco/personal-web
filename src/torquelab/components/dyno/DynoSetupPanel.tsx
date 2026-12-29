@@ -1,6 +1,7 @@
 'use client';
 
 import { Play, RotateCcw, Square } from 'lucide-react';
+import { T, useT } from '@/i18n/client';
 import type { EngineProfile, OperatingMode } from '@/torquelab/types';
 import { DYNO_LIMITS, defaultDynoConfig, reflectedInertia, roadSpeedKmh, type DynoConfig } from '@/torquelab/engine/dyno';
 import {
@@ -24,9 +25,10 @@ export interface CalibrationOption {
 }
 
 function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+  const tr = useT();
   return (
     <fieldset className={cn('min-w-0 border-t border-tl-line pt-3', className)}>
-      <legend className="pr-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-tl-steel">{title}</legend>
+      <legend className="pr-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-tl-steel">{tr(title)}</legend>
       {children}
     </fieldset>
   );
@@ -55,6 +57,7 @@ export function DynoSetupPanel({
   onRun: () => void;
   onStop: () => void;
 }) {
+  const tr = useT();
   const { u } = useTorqueLab();
   const adv = mode === 'advanced';
   const set = (patch: Partial<DynoConfig>) => onChange({ ...config, ...patch });
@@ -81,16 +84,16 @@ export function DynoSetupPanel({
             disabled={running}
             onClick={() => onChange(defaultDynoConfig(engine))}
             className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-dim hover:text-tl-fg disabled:opacity-40"
-            title="Restore the default test set-up"
+            title={tr('Restore the default test set-up')}
           >
-            <RotateCcw size={12} /> Defaults
+            <RotateCcw size={12} /> {tr('Defaults')}
           </button>
         ) : null
       }
       bodyClassName="space-y-4"
     >
       <label className="block">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">Calibration on test</span>
+        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">{tr('Calibration on test')}</span>
         <select
           value={calibrationId}
           disabled={running}
@@ -100,7 +103,7 @@ export function DynoSetupPanel({
           {calibrations.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
-              {c.stock ? ' (stock)' : ''}
+              {tr(c.stock ? ' (stock)' : '')}
             </option>
           ))}
         </select>
@@ -114,11 +117,11 @@ export function DynoSetupPanel({
           onChange={(testType) => set({ testType })}
           options={(['ramp', 'step'] as const).map((t) => ({ value: t, label: TEST_TYPE_INFO[t].label, title: TEST_TYPE_INFO[t].short }))}
         />
-        <p className="mt-2 text-[12px] leading-relaxed text-tl-muted">{adv ? info.advanced : info.beginner}</p>
+        <p className="mt-2 text-[12px] leading-relaxed text-tl-muted">{tr(adv ? info.advanced : info.beginner)}</p>
       </div>
 
       <label className="block">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">Test-cell air</span>
+        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tl-dim">{tr('Test-cell air')}</span>
         <select
           value={preset?.id ?? 'custom'}
           disabled={running}
@@ -130,10 +133,10 @@ export function DynoSetupPanel({
         >
           {AMBIENT_PRESETS.map((p) => (
             <option key={p.id} value={p.id}>
-              {presetLabel(p, u)}
+              {tr(presetLabel(p, u))}
             </option>
           ))}
-          {!preset && <option value="custom">Custom</option>}
+          {!preset && <option value="custom">{tr('Custom')}</option>}
         </select>
       </label>
 
@@ -225,8 +228,8 @@ export function DynoSetupPanel({
               ))}
             </div>
             <p className="tl-num mt-2 text-[11px] leading-relaxed text-tl-dim">
-              At the crank: engine {fmt(J.engine, 2)} + driveline {fmt(J.driveline, 2)} + drum {fmt(J.drum, 2)} = {fmt(J.total, 2)} kg·m². Road speed at
-              {' '}{fmt(config.endRpm)} rpm ≈ {u.format('speed', roadSpeedKmh(config.drivetrain, config.endRpm))}.
+              <T>At the crank: engine {fmt(J.engine, 2)} + driveline {fmt(J.driveline, 2)} + drum {fmt(J.drum, 2)} = {fmt(J.total, 2)} kg·m². Road speed at
+              {' '}{fmt(config.endRpm)} rpm ≈ {u.format('speed', roadSpeedKmh(config.drivetrain, config.endRpm))}.</T>
             </p>
           </Section>
 
@@ -251,22 +254,22 @@ export function DynoSetupPanel({
 
       {!adv && (
         <p className="text-[11.5px] leading-relaxed text-tl-dim">
-          Full throttle, {fmt(config.startRpm)}–{fmt(config.endRpm)} rpm, standard drivetrain and drum. Switch to Advanced to change the test,
-          drivetrain, drum and measurement noise.
+          <T>Full throttle, {fmt(config.startRpm)}–{fmt(config.endRpm)} rpm, standard drivetrain and drum. Switch to Advanced to change the test,
+          drivetrain, drum and measurement noise.</T>
         </p>
       )}
 
       <div className="flex items-center gap-2 border-t border-tl-line pt-4">
         {running ? (
           <Button variant="danger" className="flex-1" onClick={onStop}>
-            <Square size={13} /> Stop run
+            <Square size={13} /> {tr('Stop run')}
           </Button>
         ) : (
           <Button variant="primary" className="flex-1" onClick={onRun}>
-            <Play size={13} /> Start {config.testType === 'ramp' ? 'ramp' : 'step'} test
+            <Play size={13} /> <T>Start {config.testType === 'ramp' ? 'ramp' : 'step'} test</T>
           </Button>
         )}
-        {config.noise.enabled && <Tag tone="amber">Noise on</Tag>}
+        {config.noise.enabled && <Tag tone="amber">{tr('Noise on')}</Tag>}
       </div>
     </Panel>
   );

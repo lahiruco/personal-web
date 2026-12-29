@@ -1,3 +1,5 @@
+import { getT } from '@/i18n/server';
+
 /** Small SVG building blocks shared by the lesson figures. Colours come from the lesson theme tokens. */
 
 // Literal class names so Tailwind's scanner sees them.
@@ -35,17 +37,18 @@ export function SvgScroll({ minWidth, children }: { minWidth: number; children: 
 
 /** Text label with a leader line from (x1, y1) on the part to the label at (x2, y2). */
 export function Leader({ x1, y1, x2, y2, label, sub, anchor = 'start' }: { x1: number; y1: number; x2: number; y2: number; label: string; sub?: string; anchor?: 'start' | 'end' }) {
+  const tr = getT();
   const elbowX = anchor === 'start' ? x2 - 8 : x2 + 8;
   return (
     <g>
       <polyline points={`${x1},${y1} ${elbowX},${y2} ${x2},${y2}`} className="fill-none stroke-cl-dim" strokeWidth={0.8} />
       <circle cx={x1} cy={y1} r={2.2} className="fill-cl-fg" />
       <text x={anchor === 'start' ? x2 + 4 : x2 - 4} y={y2 + 4} textAnchor={anchor} className="fill-cl-fg" fontSize={12.5} fontWeight={600}>
-        {label}
+        {tr(label)}
       </text>
       {sub && (
         <text x={anchor === 'start' ? x2 + 4 : x2 - 4} y={y2 + 18} textAnchor={anchor} className="fill-cl-dim" fontSize={10.5}>
-          {sub}
+          {tr(sub)}
         </text>
       )}
     </g>
@@ -63,6 +66,7 @@ export function chartScale(opts: { x0: number; y0: number; w: number; h: number;
 }
 
 export function Axes({ s, xTitle, yTitle, xTicks = [], yTicks = [] }: { s: ReturnType<typeof chartScale>; xTitle: string; yTitle: string; xTicks?: { v: number; label: string }[]; yTicks?: { v: number; label: string }[] }) {
+  const tr = getT();
   const bottom = s.y0 + s.h;
   return (
     <g>
@@ -85,10 +89,10 @@ export function Axes({ s, xTitle, yTitle, xTicks = [], yTicks = [] }: { s: Retur
       <line x1={s.x0} y1={bottom} x2={s.x0 + s.w} y2={bottom} className="stroke-cl-muted" strokeWidth={1.2} />
       <line x1={s.x0} y1={s.y0} x2={s.x0} y2={bottom} className="stroke-cl-muted" strokeWidth={1.2} />
       <text x={s.x0 + s.w / 2} y={bottom + 34} textAnchor="middle" className="fill-cl-muted" fontSize={11.5}>
-        {xTitle}
+        {tr(xTitle)}
       </text>
       <text transform={`translate(${s.x0 - 40} ${s.y0 + s.h / 2}) rotate(-90)`} textAnchor="middle" className="fill-cl-muted" fontSize={11.5}>
-        {yTitle}
+        {tr(yTitle)}
       </text>
     </g>
   );

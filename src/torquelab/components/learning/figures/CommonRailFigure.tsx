@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { T } from '@/i18n/client';
 import type { EngineProfile } from '@/torquelab/types';
 import { NOZZLE, injectedMassMg, relativeDropletSize, sprayVelocityMs } from '@/torquelab/engine/learning';
 import { fmt } from '@/torquelab/lib/format';
@@ -54,7 +55,7 @@ export function CommonRailFigure({ engine }: { engine: EngineProfile }) {
         />
       </div>
       <p className="text-[11px] text-tl-dim">
-        Nozzle: {NOZZLE.holes} holes × {NOZZLE.holeDiameterMm} mm, injecting against {NOZZLE.cylinderBar} bar of cylinder pressure.
+        <T>Nozzle: {NOZZLE.holes} holes × {NOZZLE.holeDiameterMm} mm, injecting against {NOZZLE.cylinderBar} bar of cylinder pressure.</T>
       </p>
     </div>
   );

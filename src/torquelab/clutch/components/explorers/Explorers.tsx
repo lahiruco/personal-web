@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { T, useT } from '@/i18n/client';
 import { annularArea, frictionForce, meanRadiusUniformPressure, meanRadiusUniformWear, torqueCapacity } from '@/torquelab/clutch/calc';
 import { num, sig, texSig } from '@/torquelab/clutch/lib/format';
 import { cn } from '@/torquelab/lib/cn';
@@ -8,6 +9,7 @@ import { Formula, M } from '../Formula';
 import { Segmented } from '../workbench/fields';
 
 function Slider({ label, sym, value, min, max, step, unit, decimals = 0, onChange }: { label: string; sym: string; value: number; min: number; max: number; step: number; unit?: string; decimals?: number; onChange: (v: number) => void }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="min-w-0">
@@ -16,11 +18,11 @@ function Slider({ label, sym, value, min, max, step, unit, decimals = 0, onChang
           <span className="text-cl-fg">
             <M>{sym}</M>
           </span>
-          {label}
+          {t(label)}
         </label>
         <output htmlFor={id} className="cl-num text-[14px] text-cl-fg">
           {num(value, decimals)}
-          {unit && <span className="ml-1 text-[11.5px] text-cl-muted">{unit}</span>}
+          {unit && <span className="ml-1 text-[11.5px] text-cl-muted">{t(unit)}</span>}
         </output>
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1.5 w-full accent-[rgb(var(--cl-accent))]" />
@@ -29,11 +31,12 @@ function Slider({ label, sym, value, min, max, step, unit, decimals = 0, onChang
 }
 
 function Frame({ code, title, children }: { code: string; title: string; children: React.ReactNode }) {
+  const t = useT();
   return (
-    <section aria-label={title} className="my-6 border border-cl-accent/35 bg-cl-panel">
+    <section aria-label={t(title)} className="my-6 border border-cl-accent/35 bg-cl-panel">
       <div className="flex h-10 items-center gap-2.5 border-b border-cl-line px-4">
-        <span className="cl-num text-[11.5px] font-semibold tracking-[0.14em] text-cl-accent">{code}</span>
-        <span className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-cl-muted">Try it · {title}</span>
+        <span className="cl-num text-[11.5px] font-semibold tracking-[0.14em] text-cl-accent">{t(code)}</span>
+        <span className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-cl-muted"><T>Try it · {title}</T></span>
       </div>
       <div className="p-4">{children}</div>
     </section>
@@ -42,6 +45,7 @@ function Frame({ code, title, children }: { code: string; title: string; childre
 
 // ── Section B: F = μ·Fn ─────────────────────────────────────────────────────
 export function FrictionExplorer() {
+  const t = useT();
   const [mu, setMu] = useState(0.3);
   const [fn, setFn] = useState(4000);
   const F = frictionForce(mu, fn);
@@ -62,7 +66,7 @@ export function FrictionExplorer() {
           { label: 'F', v: F, cls: 'bg-cl-amber' },
         ].map((b) => (
           <div key={b.label} className="flex items-center gap-3">
-            <span className="w-6 text-[12px] italic text-cl-muted">{b.label}</span>
+            <span className="w-6 text-[12px] italic text-cl-muted">{t(b.label)}</span>
             <div className="h-3 flex-1 bg-cl-raised">
               <div className={cn('h-full transition-[width] duration-150', b.cls)} style={{ width: `${(b.v / MAX) * 100}%` }} />
             </div>
@@ -70,7 +74,7 @@ export function FrictionExplorer() {
         ))}
       </div>
       <p className="mt-3 text-[12.5px] text-cl-muted">
-        μ = {mu.toFixed(2)} is in the {band}. Friction force is always a fraction μ of the normal force: double <M>{'F_n'}</M> and <M>F</M> doubles; double <M>\mu</M> and <M>F</M> doubles.
+        <T>μ = {mu.toFixed(2)} is in the {band}. Friction force is always a fraction μ of the normal force: double <M>{'F_n'}</M> and <M>F</M> doubles; double <M>\mu</M> and <M>F</M> doubles.</T>
       </p>
     </Frame>
   );
@@ -78,6 +82,7 @@ export function FrictionExplorer() {
 
 // ── Section E: annular area ─────────────────────────────────────────────────
 export function AnnulusExplorer() {
+  const t = useT();
   const [mode, setMode] = useState<'diameter' | 'radius'>('diameter');
   const [Do, setDo] = useState(250);
   const [Di, setDi] = useState(150);
@@ -124,7 +129,7 @@ export function AnnulusExplorer() {
             </p>
           </div>
         </div>
-        <svg viewBox="0 0 260 260" className="cl-svg mx-auto h-auto w-full max-w-[260px]" role="img" aria-label={`Annulus with outer diameter ${Do} millimetres and inner diameter ${di} millimetres`}>
+        <svg viewBox="0 0 260 260" className="cl-svg mx-auto h-auto w-full max-w-[260px]" role="img" aria-label={t(`Annulus with outer diameter ${Do} millimetres and inner diameter ${di} millimetres`)}>
           <circle cx={130} cy={130} r={120} className="fill-none stroke-cl-line" strokeDasharray="3 4" />
           <path
             d={`M${130 + ro},130 A${ro},${ro} 0 1,0 ${130 - ro},130 A${ro},${ro} 0 1,0 ${130 + ro},130 Z M${130 + ri},130 A${ri},${ri} 0 1,1 ${130 - ri},130 A${ri},${ri} 0 1,1 ${130 + ri},130 Z`}
@@ -152,6 +157,7 @@ export function AnnulusExplorer() {
 
 // ── Section F: uniform pressure vs uniform wear ─────────────────────────────
 export function TheoryExplorer() {
+  const t = useT();
   const [Do, setDo] = useState(250);
   const [Di, setDi] = useState(150);
   const di = Math.min(Di, Do - 10);
@@ -171,7 +177,7 @@ export function TheoryExplorer() {
         <Slider label="Outer diameter" sym="D_o" value={Do} min={150} max={430} step={5} unit="mm" onChange={setDo} />
         <Slider label="Inner diameter" sym="D_i" value={di} min={0} max={Do - 10} step={5} unit="mm" onChange={setDi} />
       </div>
-      <svg viewBox="0 0 600 92" className="cl-svg mt-4 h-auto w-full" role="img" aria-label={`Radius scale: uniform pressure mean radius ${num(rp * 1000, 1)} millimetres, uniform wear ${num(rw * 1000, 1)} millimetres`}>
+      <svg viewBox="0 0 600 92" className="cl-svg mt-4 h-auto w-full" role="img" aria-label={t(`Radius scale: uniform pressure mean radius ${num(rp * 1000, 1)} millimetres, uniform wear ${num(rw * 1000, 1)} millimetres`)}>
         <rect x={X(ri)} y={34} width={X(ro) - X(ri)} height={18} className="fill-cl-facing/40 stroke-cl-facing" />
         <line x1={X(0)} x2={X(0.215)} y1={60} y2={60} className="stroke-cl-line2" />
         {[0, 50, 100, 150, 200].map((mm) => (
@@ -185,17 +191,17 @@ export function TheoryExplorer() {
         <line x1={X(rp)} x2={X(rp)} y1={20} y2={56} className="stroke-cl-accent" strokeWidth={2} />
         <line x1={X(rw)} x2={X(rw)} y1={28} y2={56} className="stroke-cl-green" strokeWidth={2} />
         <text x={X(rp) + 4} y={16} className="fill-cl-accent" fontSize={10.5} fontWeight={600}>
-          pressure {num(rp * 1000, 1)}
+          <T>pressure {num(rp * 1000, 1)}</T>
         </text>
         <text x={X(rw) - 4} y={26} textAnchor="end" className="fill-cl-green" fontSize={10.5} fontWeight={600}>
-          wear {num(rw * 1000, 1)}
+          <T>wear {num(rw * 1000, 1)}</T>
         </text>
       </svg>
       <div className="mt-3 overflow-x-auto">
         <table className="cl-table min-w-[420px]" aria-live="polite">
           <thead>
             <tr>
-              <th scope="col">Theory</th>
+              <th scope="col">{t('Theory')}</th>
               <th scope="col">
                 R<sub>m</sub> (mm)
               </th>
@@ -204,12 +210,12 @@ export function TheoryExplorer() {
           </thead>
           <tbody>
             <tr>
-              <td>Uniform pressure (new)</td>
+              <td>{t('Uniform pressure (new)')}</td>
               <td className="cl-num">{num(rp * 1000, 2)}</td>
               <td className="cl-num">{num(Tp, 1)}</td>
             </tr>
             <tr>
-              <td>Uniform wear (bedded in)</td>
+              <td>{t('Uniform wear (bedded in)')}</td>
               <td className="cl-num">{num(rw * 1000, 2)}</td>
               <td className="cl-num">{num(Tw, 1)}</td>
             </tr>
@@ -217,7 +223,7 @@ export function TheoryExplorer() {
         </table>
       </div>
       <p className="mt-3 text-[12.5px] text-cl-muted">
-        Uniform pressure is {num(((rp - rw) / rw) * 100, 2)} % higher here. Make the ring narrow (Dᵢ close to Dₒ) and the theories agree; make it wide (Dᵢ → 0) and they differ by up to a third — at Dᵢ = 0, uniform pressure gives ⅔Rₒ and uniform wear ½Rₒ.
+        <T>Uniform pressure is {num(((rp - rw) / rw) * 100, 2)} % higher here. Make the ring narrow (Dᵢ close to Dₒ) and the theories agree; make it wide (Dᵢ → 0) and they differ by up to a third — at Dᵢ = 0, uniform pressure gives ⅔Rₒ and uniform wear ½Rₒ.</T>
       </p>
     </Frame>
   );

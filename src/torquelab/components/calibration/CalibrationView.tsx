@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { Link, T, useT } from '@/i18n/client';
 import { TriangleAlert } from 'lucide-react';
 import type { CalibrationMaps, MapId } from '@/torquelab/types';
 import {
@@ -43,12 +43,18 @@ import { ChecksList } from './ChecksList';
 // Three.js loads only when the 3D view is on screen, and never on the server.
 const MapSurface3D = dynamic(() => import('./MapSurface3D').then((m) => m.MapSurface3D), {
   ssr: false,
-  loading: () => <div className="flex h-[300px] items-center justify-center text-xs text-tl-dim">Loading 3D view…</div>,
+  loading: Loading3D,
 });
+
+function Loading3D() {
+  const t = useT();
+  return <div className="flex h-[300px] items-center justify-center text-xs text-tl-dim">{t('Loading 3D view…')}</div>;
+}
 
 const ORIGIN: Cursor = { col: 0, row: 0 };
 
 export function CalibrationView() {
+  const t = useT();
   const { engine, mode, createCalibration, updateCalibrationMaps, hydrated } = useTorqueLab();
   const { stock, active, saved, specChanged } = useActiveCalibration(engine);
   const advanced = mode === 'advanced';
@@ -165,8 +171,8 @@ export function CalibrationView() {
         title="ECU Calibration"
         description={
           <>
-            Edit the virtual ECU&apos;s maps for the {engine.code} and see — on identical test conditions — what each change does to the engine, and why it
-            sometimes does nothing at all. Results are a <span className="text-tl-amber">simulated estimate</span>; nothing here can be written to a vehicle.
+            <T>Edit the virtual ECU&apos;s maps for the {engine.code} and see — on identical test conditions — what each change does to the engine, and why it
+            sometimes does nothing at all. Results are a <span className="text-tl-amber">simulated estimate</span>; nothing here can be written to a vehicle.</T>
           </>
         }
         actions={<SimulatedTag label="Virtual ECU · educational" />}
@@ -179,16 +185,15 @@ export function CalibrationView() {
         <div className="flex items-start gap-2.5 border border-tl-amber/40 bg-tl-amber/[0.06] px-4 py-3 text-[13px] text-tl-amber">
           <TriangleAlert size={15} className="mt-0.5 shrink-0" />
           <span>
-            The engine specification changed after this calibration was created. Its maps are kept as they were, so the comparison with the
-            regenerated stock includes differences you did not make.
+            {t('The engine specification changed after this calibration was created. Its maps are kept as they were, so the comparison with the regenerated stock includes differences you did not make.')}
           </span>
         </div>
       )}
       {notice && (
         <div className="flex items-start justify-between gap-3 border border-tl-cyan/40 bg-tl-cyan/[0.05] px-4 py-2.5 text-[13px] text-tl-cyan">
-          <span>{notice}</span>
+          <span>{t(notice)}</span>
           <button type="button" className="text-xs uppercase tracking-[0.1em] text-tl-dim hover:text-tl-fg" onClick={() => setNotice(null)}>
-            Dismiss
+            {t('Dismiss')}
           </button>
         </div>
       )}
@@ -210,22 +215,22 @@ export function CalibrationView() {
                 <Tag tone="muted">{map.unit}</Tag>
                 <label className="hidden cursor-pointer items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-tl-dim hover:text-tl-fg sm:flex">
                   <input type="checkbox" checked={showUsage} onChange={(e) => setShowUsage(e.target.checked)} className="h-3.5 w-3.5 accent-[#2ee6ff]" />
-                  Cells the test reads
+                  {t('Cells the test reads')}
                 </label>
               </>
             }
           >
             <div className="mb-4 grid gap-3 text-[13px] leading-relaxed md:grid-cols-[1fr_1fr]">
               <p className="text-tl-muted">
-                <span className="font-semibold text-tl-fg">{info.short}. </span>
-                {advanced ? info.advanced : info.beginner}{' '}
+                <span className="font-semibold text-tl-fg">{t(info.short)}. </span>
+                {t(advanced ? info.advanced : info.beginner)}{' '}
                 <Link href={lessonHref(LESSON_FOR_MAP[mapId])} className="whitespace-nowrap text-tl-cyan underline decoration-tl-cyan/40 underline-offset-2 hover:decoration-tl-cyan">
-                  Lesson: {getLesson(LESSON_FOR_MAP[mapId])?.title} →
+                  <T>Lesson: {getLesson(LESSON_FOR_MAP[mapId])?.title} →</T>
                 </Link>
               </p>
               <p className="border-l-2 border-tl-amber/50 pl-3 text-tl-muted">
-                <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-amber">Raising it · </span>
-                {info.raise}
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-tl-amber">{t('Raising it ·')} </span>
+                {t(info.raise)}
               </p>
             </div>
 
@@ -274,19 +279,19 @@ export function CalibrationView() {
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-tl-dim">
               <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 bg-tl-cyan" /> Edited (differs from stock)
+                <span className="h-1.5 w-1.5 bg-tl-cyan" /> {t('Edited (differs from stock)')}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-0 w-0 border-b-[6px] border-r-[6px] border-b-tl-amber border-r-transparent" /> Flagged by a check
+                <span className="h-0 w-0 border-b-[6px] border-r-[6px] border-b-tl-amber border-r-transparent" /> {t('Flagged by a check')}
               </span>
               {showUsage && (
                 <span className="flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-tl-fg/80" /> Read by the comparison test
+                  <span className="h-1.5 w-1.5 rounded-full bg-tl-fg/80" /> {t('Read by the comparison test')}
                 </span>
               )}
               <span className="ml-auto hidden md:inline">
-                Drag or Shift-click to select · arrows move · Shift+arrows extend · +/− step {info.keyStep} {map.unit}
-                {advanced ? ' · type a number to set' : ''} · Ctrl/⌘ Z undo
+                <T>Drag or Shift-click to select · arrows move · Shift+arrows extend · +/− step {info.keyStep} {map.unit}</T>
+                {t(advanced ? ' · type a number to set' : '')}{t(' · Ctrl/⌘ Z undo')}
               </span>
             </div>
           </Panel>
@@ -295,7 +300,7 @@ export function CalibrationView() {
             title={view === 'slice' ? 'Map slice' : '3D surface'}
             code="VIS"
             actions={
-              <div className="flex border border-tl-line2" role="tablist" aria-label="Visualisation">
+              <div className="flex border border-tl-line2" role="tablist" aria-label={t('Visualisation')}>
                 {(['slice', '3d'] as const).map((v) => (
                   <button
                     key={v}
@@ -305,7 +310,7 @@ export function CalibrationView() {
                     onClick={() => setView(v)}
                     className={cn('px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]', view === v ? 'bg-tl-cyan/15 text-tl-cyan' : 'text-tl-dim hover:text-tl-fg')}
                   >
-                    {v === 'slice' ? '2D slice' : '3D surface'}
+                    {t(v === 'slice' ? '2D slice' : '3D surface')}
                   </button>
                 ))}
               </div>
@@ -314,7 +319,7 @@ export function CalibrationView() {
             {view === 'slice' || map.kind === '1d' ? (
               <>
                 <MapSliceChart map={map} reference={ref} cursor={cur} selection={sel} decimals={info.decimals} />
-                {view === '3d' && <p className="mt-2 text-xs text-tl-dim">A 1D curve has no surface — shown as a line.</p>}
+                {view === '3d' && <p className="mt-2 text-xs text-tl-dim">{t('A 1D curve has no surface — shown as a line.')}</p>}
               </>
             ) : (
               <MapSurface3D map={map} reference={ref} selection={sel} decimals={info.decimals} />
@@ -330,8 +335,7 @@ export function CalibrationView() {
       </div>
 
       <p className="border-t border-tl-line pt-4 text-[11.5px] leading-relaxed text-tl-dim">
-        TorqueLab&apos;s ECU is a teaching model. Its maps, limits and the engine they drive are educational sample data — internally consistent, but
-        not taken from any real vehicle. Nothing in TorqueLab can read from, connect to or write to a real ECU.
+        {t("TorqueLab's ECU is a teaching model. Its maps, limits and the engine they drive are educational sample data — internally consistent, but not taken from any real vehicle. Nothing in TorqueLab can read from, connect to or write to a real ECU.")}
       </p>
     </div>
   );

@@ -1,6 +1,8 @@
+import { useT } from '@/i18n/client';
 /** Renders lesson text, turning **term** into bold. */
 export function RichText({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const t = useT();
+  const parts = t(text).split(/(\*\*[^*]+\*\*)/g);
   return (
     <>
       {parts.map((p, i) =>

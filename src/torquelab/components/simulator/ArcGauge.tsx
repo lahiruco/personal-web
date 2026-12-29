@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/client';
 import { fmt } from '@/torquelab/lib/format';
 import { cn } from '@/torquelab/lib/cn';
 
@@ -55,6 +56,7 @@ export function ArcGauge({
   alert,
   className,
 }: ArcGaugeProps) {
+  const t = useT();
   const cx = 100;
   const cy = 100;
   const r = 82;
@@ -71,7 +73,7 @@ export function ArcGauge({
 
   return (
     <div className={cn('relative', className)}>
-      <svg viewBox="0 0 200 178" className="block h-auto w-full" role="img" aria-label={`${label}: ${fmt(value, decimals)} ${unit}`}>
+      <svg viewBox="0 0 200 178" className="block h-auto w-full" role="img" aria-label={`${t(label)}: ${fmt(value, decimals)} ${unit}`}>
         <path d={arc(cx, cy, r, START, START + SWEEP)} className="fill-none stroke-tl-line" strokeWidth={6} />
         {redFrom !== undefined && redFrom < max && (
           <path d={arc(cx, cy, r, toDeg(redFrom), START + SWEEP)} className="fill-none stroke-tl-red/70" strokeWidth={6} />
@@ -106,10 +108,10 @@ export function ArcGauge({
           {fmt(value, decimals)}
         </text>
         <text x={cx} y={cy + 52} textAnchor="middle" className="fill-tl-dim text-[9px] font-semibold uppercase tracking-[0.18em]">
-          {label} · {unit}
+          {t(label)} · {unit}
         </text>
       </svg>
-      {sub && <div className="-mt-1 text-center text-[11px] text-tl-muted">{sub}</div>}
+      {sub && <div className="-mt-1 text-center text-[11px] text-tl-muted">{t(sub)}</div>}
     </div>
   );
 }

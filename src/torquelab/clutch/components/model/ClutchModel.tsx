@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { Pause, Play, RotateCcw } from "lucide-react";
+import { useT } from '@/i18n/client';
 import { cn } from "@/torquelab/lib/cn";
 import {
   MODEL_DEFAULTS,
@@ -71,6 +72,7 @@ function Slider({
   decimals?: number;
   onChange: (v: number) => void;
 }) {
+  const t = useT();
   return (
     <label className="block min-w-0">
       <span className="flex items-baseline justify-between gap-2">
@@ -78,12 +80,12 @@ function Slider({
           <span className="text-cl-fg">
             <M>{sym}</M>
           </span>
-          {label}
+          {t(label)}
         </span>
         <span className="cl-num text-[14px] text-cl-fg">
-          {num(value, decimals)}
+          {t(num(value, decimals))}
           {unit && (
-            <span className="ml-1 text-[11.5px] text-cl-muted">{unit}</span>
+            <span className="ml-1 text-[11.5px] text-cl-muted">{t(unit)}</span>
           )}
         </span>
       </span>
@@ -113,6 +115,7 @@ function Readout({
   unit: string;
   strong?: boolean;
 }) {
+  const t = useT();
   return (
     <div
       className={cn(
@@ -123,7 +126,7 @@ function Readout({
       )}
     >
       <p className="truncate text-[11px] text-cl-dim">
-        <M>{sym}</M> {label}
+        <M>{sym}</M> {t(label)}
       </p>
       <p
         className={cn(
@@ -131,13 +134,14 @@ function Readout({
           strong ? "text-[22px] font-semibold" : "text-[17px]",
         )}
       >
-        {value} <span className="text-[12px] text-cl-muted">{unit}</span>
+        {t(value)} <span className="text-[12px] text-cl-muted">{t(unit)}</span>
       </p>
     </div>
   );
 }
 
 export function ClutchModel() {
+  const t = useT();
   const [c, setC] = useState<Controls>(MODEL_DEFAULTS);
   const [e, setE] = useState(1);
   const [target, setTarget] = useState<1 | 0>(1);
@@ -245,7 +249,7 @@ export function ClutchModel() {
     <div className="space-y-4">
       {/* Pedal / engagement */}
       <div className="grid gap-3 border border-cl-line bg-cl-panel p-3.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
-        <div className="flex gap-2" role="group" aria-label="Clutch pedal">
+        <div className="flex gap-2" role="group" aria-label={t('Clutch pedal')}>
           <button
             type="button"
             onClick={() => engage(true)}
@@ -257,7 +261,7 @@ export function ClutchModel() {
                 : "border-cl-line2 text-cl-muted hover:text-cl-fg",
             )}
           >
-            Engage (pedal up)
+            {t('Engage (pedal up)')}
           </button>
           <button
             type="button"
@@ -270,12 +274,12 @@ export function ClutchModel() {
                 : "border-cl-line2 text-cl-muted hover:text-cl-fg",
             )}
           >
-            Disengage (pedal down)
+            {t('Disengage (pedal down)')}
           </button>
         </div>
         <label className="block min-w-0">
           <span className="flex items-baseline justify-between text-[12px] text-cl-muted">
-            <span>Engagement (clamping force applied)</span>
+            <span>{t('Engagement (clamping force applied)')}</span>
             <span className="cl-num text-[14px] text-cl-fg">
               {Math.round(e * 100)} %
             </span>
@@ -302,16 +306,16 @@ export function ClutchModel() {
                   : "border-cl-line2 text-cl-dim",
             )}
           >
-            {state}
+            {t(state)}
           </span>
           <button
             type="button"
             onClick={() => setSpin((s) => !s)}
             disabled={reduced}
             title={
-              reduced
+              t(reduced
                 ? "Rotation is off because your system asks for reduced motion"
-                : undefined
+                : undefined)
             }
             className="inline-flex h-9 items-center gap-1.5 border border-cl-line2 px-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-cl-muted hover:text-cl-fg disabled:opacity-40"
           >
@@ -320,7 +324,7 @@ export function ClutchModel() {
             ) : (
               <Play size={13} aria-hidden />
             )}
-            {spin && !reduced ? "Pause" : "Rotate"}
+            {t(spin && !reduced ? "Pause" : "Rotate")}
           </button>
         </div>
       </div>
@@ -360,7 +364,7 @@ export function ClutchModel() {
         <div
           className="flex flex-wrap gap-1.5 border-b border-cl-line p-3"
           role="group"
-          aria-label="Select a part"
+          aria-label={t('Select a part')}
         >
           {PART_ORDER.map((id) => (
             <button
@@ -377,7 +381,7 @@ export function ClutchModel() {
                     : "border-cl-line2 text-cl-muted hover:bg-cl-raised hover:text-cl-fg",
               )}
             >
-              {PARTS[id].name}
+              {t(PARTS[id].name)}
             </button>
           ))}
         </div>
@@ -386,33 +390,31 @@ export function ClutchModel() {
             <div className="grid gap-3 md:grid-cols-2">
               <div>
                 <h3 className="text-[16px] font-semibold text-cl-fg">
-                  {info.name}
+                  {t(info.name)}
                 </h3>
                 {info.turnsWith && (
                   <p className="mt-0.5 text-[12px] text-cl-dim">
-                    {info.kind === "part"
+                    {t(info.kind === "part"
                       ? `Turns with: ${info.turnsWith}`
-                      : info.turnsWith}
+                      : info.turnsWith)}
                   </p>
                 )}
                 <p className="mt-2 text-[13.5px] leading-relaxed text-cl-muted">
-                  {info.what}
+                  {t(info.what)}
                 </p>
               </div>
               <div className="border-l-2 border-cl-accent bg-cl-accent/[0.05] px-3.5 py-2.5">
                 <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-accent">
-                  In the calculations
+                  {t('In the calculations')}
                 </p>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-cl-fg">
-                  {info.inCalculation}
+                  {t(info.inCalculation)}
                 </p>
               </div>
             </div>
           ) : (
             <p className="text-[13px] text-cl-muted">
-              Click or tap any part in either drawing — or choose one above — to
-              see what it does and where it appears in the calculations. Parts
-              are also reachable with the Tab key.
+              {t('Click or tap any part in either drawing — or choose one above — to see what it does and where it appears in the calculations. Parts are also reachable with the Tab key.')}
             </p>
           )}
         </div>
@@ -474,7 +476,7 @@ export function ClutchModel() {
           />
           <fieldset>
             <legend className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-cl-dim">
-              Show
+              {t('Show')}
             </legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1.5">
               {(
@@ -496,7 +498,7 @@ export function ClutchModel() {
                     }
                     className="accent-[rgb(var(--cl-accent))]"
                   />
-                  {label}
+                  {t(label)}
                 </label>
               ))}
             </div>
@@ -506,7 +508,7 @@ export function ClutchModel() {
             onClick={reset}
             className="inline-flex h-9 items-center gap-2 border border-cl-line2 px-3.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-cl-muted hover:border-cl-accent hover:text-cl-accent"
           >
-            <RotateCcw size={13} aria-hidden /> Reset model
+            <RotateCcw size={13} aria-hidden /> {t('Reset model')}
           </button>
         </div>
 
@@ -569,10 +571,7 @@ export function ClutchModel() {
             <M>{`T = ${r.n} \\times ${texNum(c.mu, 2)} \\times ${texNum(r.wApplied, 0)}\\ \\text{N} \\times ${texNum(r.rm, 4)}\\ \\text{m} = ${texNum(r.torque, 1)}\\ \\text{N}\\cdot\\text{m}`}</M>
           </p>
           <p className="text-[11.5px] leading-relaxed text-cl-dim">
-            Educational model: a single-plate clutch (n = 2); clamping force is
-            taken as proportional to engagement, and the drawing&apos;s release
-            movement is exaggerated. Example values, not a manufacturer
-            specification.
+            {t("Educational model: a single-plate clutch (n = 2); clamping force is taken as proportional to engagement, and the drawing's release movement is exaggerated. Example values, not a manufacturer specification.")}
           </p>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/client';
 import type { SimOutputs } from '@/torquelab/engine/simulation';
 import { LIMITER_INFO, type LimiterId } from '@/torquelab/data/simulator/explanations';
 import { cn } from '@/torquelab/lib/cn';
@@ -11,6 +12,7 @@ const STRESS: { key: keyof SimOutputs['stress']; label: string; hint: string }[]
 ];
 
 export function LimiterPanel({ out }: { out: SimOutputs }) {
+  const t = useT();
   return (
     <Panel title="ECU limiters & stress" code="LIM">
       <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -20,7 +22,7 @@ export function LimiterPanel({ out }: { out: SimOutputs }) {
           return (
             <li
               key={id}
-              title={info.explain}
+              title={t(info.explain)}
               className={cn(
                 'flex items-center gap-2.5 border px-2.5 py-2 text-[12px] transition-colors',
                 !active && 'border-tl-line text-tl-dim',
@@ -33,8 +35,8 @@ export function LimiterPanel({ out }: { out: SimOutputs }) {
                 className={cn('h-2 w-2 shrink-0 rounded-full', active ? 'bg-current shadow-[0_0_8px_currentColor]' : 'bg-tl-line2')}
                 aria-hidden
               />
-              <span className="font-semibold">{info.label}</span>
-              <span className="sr-only">{active ? 'active' : 'inactive'}</span>
+              <span className="font-semibold">{t(info.label)}</span>
+              <span className="sr-only">{t(active ? 'active' : 'inactive')}</span>
             </li>
           );
         })}
@@ -46,9 +48,9 @@ export function LimiterPanel({ out }: { out: SimOutputs }) {
           const pct = Math.min(1.25, Math.max(0, v)) / 1.25;
           const tone = v >= 1 ? 'bg-tl-red' : v >= 0.85 ? 'bg-tl-amber' : 'bg-tl-cyan';
           return (
-            <div key={s.key} title={s.hint}>
+            <div key={s.key} title={t(s.hint)}>
               <div className="flex items-baseline justify-between text-[11px]">
-                <span className="font-semibold uppercase tracking-[0.12em] text-tl-steel">{s.label}</span>
+                <span className="font-semibold uppercase tracking-[0.12em] text-tl-steel">{t(s.label)}</span>
                 <span className={cn('tl-num text-sm font-semibold', v >= 1 ? 'text-tl-red' : v >= 0.85 ? 'text-tl-amber' : 'text-tl-fg')}>
                   {Math.round(v * 100)}%
                 </span>
@@ -60,7 +62,7 @@ export function LimiterPanel({ out }: { out: SimOutputs }) {
             </div>
           );
         })}
-        <p className="text-[11px] text-tl-dim">100% = design limit (red mark). Indicators are simulated estimates.</p>
+        <p className="text-[11px] text-tl-dim">{t('100% = design limit (red mark). Indicators are simulated estimates.')}</p>
       </div>
     </Panel>
   );

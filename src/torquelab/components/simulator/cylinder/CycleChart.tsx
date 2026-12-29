@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useT } from '@/i18n/client';
 import type { CylinderCycle } from '@/torquelab/engine/simulation';
 import { sampleCycle } from '@/torquelab/engine/simulation';
 import { useElementWidth } from '@/torquelab/hooks/useElementWidth';
@@ -44,6 +45,7 @@ function scales(p: Props, width: number) {
 const path = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
 
 const Base = memo(function Base(p: Props & { width: number }) {
+  const tr = useT();
   const s = scales(p, p.width);
   const { cycle, stock, u } = p;
   const pressure = p.kind === 'pressure';
@@ -69,17 +71,17 @@ const Base = memo(function Base(p: Props & { width: number }) {
       {xTicks.map((t) => (
         <g key={t}>
           <line x1={s.x(t)} x2={s.x(t)} y1={PAD.t} y2={s.bottom} stroke={C.grid} strokeWidth={pressure && t === 0 ? 2 : 1} />
-          <text x={s.x(t)} y={s.bottom + 14} textAnchor="middle" fontSize="10.5" fill={C.text}>{pressure && t === 0 ? 'TDC' : t}</text>
+          <text x={s.x(t)} y={s.bottom + 14} textAnchor="middle" fontSize="10.5" fill={C.text}>{tr(pressure && t === 0 ? 'TDC' : t)}</text>
         </g>
       ))}
       <text x={0} y={10} fontSize="10.5" fill={C.text}>{u.label('pressure')}</text>
       <text x={PAD.l + s.plotW / 2} y={s.height - 3} textAnchor="middle" fontSize="10.5" fill={C.text}>
-        {pressure ? 'Crank angle, ° after top dead centre' : 'Cylinder volume, cm³'}
+        {tr(pressure ? 'Crank angle, ° after top dead centre' : 'Cylinder volume, cm³')}
       </text>
       {showGuide && (
         <g>
           <line x1={PAD.l} x2={PAD.l + s.plotW} y1={s.y(PEAK_PRESSURE_GUIDE_BAR)} y2={s.y(PEAK_PRESSURE_GUIDE_BAR)} stroke={C.limit} strokeDasharray="4 3" />
-          <text x={PAD.l + s.plotW - 4} y={s.y(PEAK_PRESSURE_GUIDE_BAR) - 5} textAnchor="end" fontSize="10.5" fill={C.limit}>Typical limit</text>
+          <text x={PAD.l + s.plotW - 4} y={s.y(PEAK_PRESSURE_GUIDE_BAR) - 5} textAnchor="end" fontSize="10.5" fill={C.limit}>{tr('Typical limit')}</text>
         </g>
       )}
 
@@ -88,9 +90,9 @@ const Base = memo(function Base(p: Props & { width: number }) {
           {pressure && cycle.firing && (
             <g>
               <rect x={s.x(cycle.soiDeg)} width={Math.max(2, s.x(Math.min(X_MAX, cycle.eoiDeg)) - s.x(cycle.soiDeg))} y={PAD.t + PRESSURE_H - 7} height={7} fill={C.inject} />
-              <text x={s.x(cycle.soiDeg) - 5} y={PAD.t + PRESSURE_H - 2} textAnchor="end" fontSize="10.5" fill={C.inject}>Injection</text>
+              <text x={s.x(cycle.soiDeg) - 5} y={PAD.t + PRESSURE_H - 2} textAnchor="end" fontSize="10.5" fill={C.inject}>{tr('Injection')}</text>
               <line x1={s.x(cycle.socDeg)} x2={s.x(cycle.socDeg)} y1={PAD.t} y2={s.bottom} stroke={C.burn} strokeDasharray="3 3" />
-              <text x={s.x(cycle.socDeg) - 5} y={PAD.t + 10} textAnchor="end" fontSize="10.5" fill={C.burn}>Burn starts</text>
+              <text x={s.x(cycle.socDeg) - 5} y={PAD.t + 10} textAnchor="end" fontSize="10.5" fill={C.burn}>{tr('Burn starts')}</text>
             </g>
           )}
           <path d={line(cycle, cycle.motoredBar, s.y)} fill="none" stroke={C.motored} strokeWidth={1.4} strokeDasharray="2 3" />
@@ -105,7 +107,7 @@ const Base = memo(function Base(p: Props & { width: number }) {
           <text x={peakX + 9} y={s.y(cycle.peakBar) + 1} fontSize="12" fontWeight="600" fill={C.now}>{u.format('pressure', cycle.peakBar)}</text>
           {!pressure && cycle.firing && (
             <text x={PAD.l + s.plotW - 4} y={s.y(sampleCycle(cycle.bar, 75)) - 26} textAnchor="end" fontSize="10.5" fill={C.text}>
-              Shaded area = work per cycle
+              {tr('Shaded area = work per cycle')}
             </text>
           )}
           {s.hasHeat && (
@@ -124,7 +126,7 @@ const Base = memo(function Base(p: Props & { width: number }) {
         <>
           <line x1={PAD.l} x2={PAD.l + s.plotW} y1={s.yHeat(0)} y2={s.yHeat(0)} stroke={C.grid} />
           <text x={PAD.l - 6} y={s.heatTop + 9} textAnchor="end" fontSize="10.5" fill={C.text}>{s.heatMax}</text>
-          <text x={PAD.l + 6} y={s.heatTop + 10} fontSize="10.5" fill={C.burn}>Heat release, J/°</text>
+          <text x={PAD.l + 6} y={s.heatTop + 10} fontSize="10.5" fill={C.burn}>{tr('Heat release, J/°')}</text>
         </>
       )}
     </>
@@ -133,6 +135,7 @@ const Base = memo(function Base(p: Props & { width: number }) {
 
 /** Cylinder pressure against crank angle, or against volume (p–V loop). */
 export function CycleChart(p: Props & { crankDeg: number }) {
+  const tr = useT();
   const [ref, width] = useElementWidth<HTMLDivElement>(560);
   const { crankDeg, ...base } = p;
   const s = scales(base, width);
@@ -147,9 +150,9 @@ export function CycleChart(p: Props & { crankDeg: number }) {
         className="block max-w-full"
         role="img"
         aria-label={
-          p.live
+          tr(p.live
             ? `Cylinder pressure against ${p.kind === 'pressure' ? 'crank angle' : 'volume'}. Peak ${p.u.format('pressure', p.cycle.peakBar)} at ${fmt(p.cycle.peakDeg)}° after top dead centre.`
-            : 'Cylinder pressure chart. The engine is stopped.'
+            : 'Cylinder pressure chart. The engine is stopped.')
         }
       >
         <Base {...base} width={width} />

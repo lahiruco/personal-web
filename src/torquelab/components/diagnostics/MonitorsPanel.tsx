@@ -1,5 +1,6 @@
 'use client';
 
+import { T, useT } from '@/i18n/client';
 import type { OperatingMode as AppMode } from '@/torquelab/types/app';
 import { MONITOR_IDS, THRESHOLDS, type DiagnosticSession, type MonitorId } from '@/torquelab/engine/diagnostics';
 import { MONITOR_INFO, MONITOR_STATUS_LABEL } from '@/torquelab/data/diagnostics/explanations';
@@ -12,10 +13,11 @@ const TONE = { notRun: 'muted', running: 'cyan', pass: 'green', fail: 'red' } as
 
 /** Self-checks ("monitors") and whether each has run — the scan tool's readiness screen. */
 export function MonitorsPanel({ session: s, mode }: { session: DiagnosticSession; mode: AppMode }) {
+  const t = useT();
   const { u } = useTorqueLab();
   const done = MONITOR_IDS.filter((m) => s.monitors[m].status === 'pass' || s.monitors[m].status === 'fail').length;
   return (
-    <Panel title="Self-checks" code="MON" bodyClassName="p-0" actions={<span className="tl-num text-[11px] text-tl-dim">{done}/{MONITOR_IDS.length} complete</span>}>
+    <Panel title="Self-checks" code="MON" bodyClassName="p-0" actions={<span className="tl-num text-[11px] text-tl-dim"><T>{done}/{MONITOR_IDS.length} complete</T></span>}>
       <ul className="divide-y divide-tl-line">
         {MONITOR_IDS.map((id) => {
           const st = s.monitors[id].status;
@@ -23,18 +25,18 @@ export function MonitorsPanel({ session: s, mode }: { session: DiagnosticSession
           // Beginner gets the numbers too: the code explanations point to them.
           const detail = mode === 'advanced' || id === 'cylinderBalance' || id === 'thermostat' ? monitorDetail(id, s, u) : null;
           return (
-            <li key={id} className="flex items-start justify-between gap-3 px-4 py-2" title={`${info.explain} Runs: ${info.runs}.`}>
+            <li key={id} className="flex items-start justify-between gap-3 px-4 py-2" title={`${t(info.explain)} ${t('Runs:')} ${t(`${info.runs}.`)}`}>
               <div className="min-w-0">
-                <div className="text-[12.5px] text-tl-fg">{info.label}</div>
-                <div className="text-[11px] text-tl-dim">{detail ?? info.explain}</div>
+                <div className="text-[12.5px] text-tl-fg">{t(info.label)}</div>
+                <div className="text-[11px] text-tl-dim">{t(detail ?? info.explain)}</div>
               </div>
-              <Tag tone={TONE[st]}>{MONITOR_STATUS_LABEL[st]}</Tag>
+              <Tag tone={TONE[st]}>{t(MONITOR_STATUS_LABEL[st])}</Tag>
             </li>
           );
         })}
       </ul>
       <p className="border-t border-tl-line px-4 py-2 text-[11px] text-tl-dim">
-        A check only runs when its conditions are met, so “Not run” is not the same as “OK”. Clearing codes resets every check.
+        {t('A check only runs when its conditions are met, so “Not run” is not the same as “OK”. Clearing codes resets every check.')}
       </p>
     </Panel>
   );

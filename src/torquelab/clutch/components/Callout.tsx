@@ -1,4 +1,5 @@
 import { AlertTriangle, BookOpen, Calculator, Lightbulb } from 'lucide-react';
+import { getT } from '@/i18n/server';
 import { cn } from '@/torquelab/lib/cn';
 
 const KINDS = {
@@ -9,12 +10,13 @@ const KINDS = {
 } as const;
 
 export function Callout({ kind, title, children }: { kind: keyof typeof KINDS; title?: string; children: React.ReactNode }) {
+  const t = getT();
   const k = KINDS[kind];
   const Icon = k.icon;
   return (
     <aside className={cn('my-4 border-l-2 px-4 py-3 text-[13.5px] leading-relaxed text-cl-fg', k.box)}>
       <p className={cn('mb-1 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em]', k.ink)}>
-        <Icon size={13} aria-hidden /> {title ?? k.label}
+        <Icon size={13} aria-hidden /> {t(title ?? k.label)}
       </p>
       <div className="space-y-2 text-cl-muted [&_strong]:text-cl-fg">{children}</div>
     </aside>

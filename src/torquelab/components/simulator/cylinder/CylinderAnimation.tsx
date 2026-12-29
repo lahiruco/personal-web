@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/client';
 import type { EngineGeometry } from '@/torquelab/types';
 import { ROD_TO_STROKE, pistonTravelMm } from '@/torquelab/engine/calculations/geometry';
 import { sampleCycle, type CylinderCycle } from '@/torquelab/engine/simulation';
@@ -38,6 +39,7 @@ function Valve({ x, lift, colour }: { x: number; lift: number; colour: string })
 
 /** One cylinder drawn to the engine's own bore and stroke. */
 export function CylinderAnimation({ deg, cycle, geometry }: { deg: number; cycle: CylinderCycle; geometry: EngineGeometry }) {
+  const tr = useT();
   const { boreMm, strokeMm, compressionRatio } = geometry;
   const k = Math.min(112 / boreMm, 108 / strokeMm);
   const bore = boreMm * k;
@@ -67,7 +69,7 @@ export function CylinderAnimation({ deg, cycle, geometry }: { deg: number; cycle
       viewBox={`0 0 ${W} ${H}`}
       className="mx-auto h-auto w-full max-w-[250px]"
       role="img"
-      aria-label={`Cutaway of one cylinder on the ${stroke4.label.toLowerCase()} stroke`}
+      aria-label={tr(`Cutaway of one cylinder on the ${stroke4.label.toLowerCase()} stroke`)}
     >
       {/* Ports and head */}
       <path d={`M${left - 14},${HEAD_Y} V18 H${left + bore + 14} V${HEAD_Y} Z`} fill="#1c2129" stroke="#2d3440" />

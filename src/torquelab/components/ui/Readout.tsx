@@ -1,3 +1,4 @@
+import { useT } from '@/i18n/client';
 import { cn } from '@/torquelab/lib/cn';
 
 export type Tone = 'default' | 'cyan' | 'amber' | 'red' | 'green' | 'muted';
@@ -25,9 +26,10 @@ interface ReadoutProps {
 
 /** An instrument-style numeric readout. */
 export function Readout({ label, value, unit, sub, tone = 'default', size = 'md', hint, className }: ReadoutProps) {
+  const t = useT();
   return (
-    <div className={cn('min-w-0', className)} title={hint}>
-      <div className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-tl-dim">{label}</div>
+    <div className={cn('min-w-0', className)} title={t(hint)}>
+      <div className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-tl-dim">{t(label)}</div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span
           className={cn(
@@ -38,11 +40,11 @@ export function Readout({ label, value, unit, sub, tone = 'default', size = 'md'
             toneText[tone],
           )}
         >
-          {value}
+          {t(value)}
         </span>
         {unit && <span className="tl-num text-sm font-medium text-tl-muted">{unit}</span>}
       </div>
-      {sub && <div className="mt-1.5 text-xs text-tl-muted">{sub}</div>}
+      {sub && <div className="mt-1.5 text-xs text-tl-muted">{t(sub)}</div>}
     </div>
   );
 }

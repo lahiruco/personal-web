@@ -1,3 +1,4 @@
+import { getT, T } from '@/i18n/server';
 import { interfacesFromStack } from '@/torquelab/clutch/calc';
 import { ArrowDefs, SvgScroll } from './svg';
 
@@ -5,6 +6,7 @@ type Member = 'driving' | 'driven';
 
 /** Side view of a plate stack; numbers each contact between a driving and a driven member. */
 function Stack({ x, members, title }: { x: number; members: Member[]; title: string }) {
+  const t = getT();
   const id = 'if';
   // Equal widths keep the numbered interface markers on either side of a disc clear of each other.
   const widths = members.map(() => 26);
@@ -23,7 +25,7 @@ function Stack({ x, members, title }: { x: number; members: Member[]; title: str
   return (
     <g>
       <text x={x} y={36} className="fill-cl-fg" fontSize={13} fontWeight={700}>
-        {title}
+        {t(title)}
       </text>
       {members.map((m, i) => {
         const tall = m === 'driving';
@@ -54,22 +56,23 @@ function Stack({ x, members, title }: { x: number; members: Member[]; title: str
         W
       </text>
       <text x={x} y={top + 186} className="fill-cl-muted" fontSize={11.5}>
-        {driving} driving + {driven} driven − 1
+        <T>{driving} driving + {driven} driven − 1</T>
       </text>
       <text x={x} y={top + 204} className="fill-cl-fg" fontSize={13} fontWeight={700}>
-        n = {n} friction interfaces
+        <T>n = {n} friction interfaces</T>
       </text>
     </g>
   );
 }
 
 export function InterfacesFigure() {
+  const t = getT();
   return (
     <SvgScroll minWidth={600}>
       <svg viewBox="0 0 720 312" className="cl-svg h-auto w-full" role="img" aria-labelledby="if-t if-d">
-        <title id="if-t">Counting effective friction interfaces</title>
+        <title id="if-t">{t('Counting effective friction interfaces')}</title>
         <desc id="if-d">
-          A single-plate clutch has the flywheel and pressure plate as driving members and one disc as the driven member: two friction interfaces. A twin-plate clutch adds an intermediate driving plate and a second disc: three driving and two driven members give four interfaces.
+          {t('A single-plate clutch has the flywheel and pressure plate as driving members and one disc as the driven member: two friction interfaces. A twin-plate clutch adds an intermediate driving plate and a second disc: three driving and two driven members give four interfaces.')}
         </desc>
         <ArrowDefs id="if" />
         <Stack x={40} members={['driving', 'driven', 'driving']} title="Single-plate clutch" />
@@ -77,11 +80,11 @@ export function InterfacesFigure() {
         <g transform="translate(40 302)">
           <rect y={-10} width={12} height={12} className="fill-cl-metal stroke-cl-line2" />
           <text x={18} y={0} className="fill-cl-muted" fontSize={11}>
-            driving member (turns with the engine)
+            {t('driving member (turns with the engine)')}
           </text>
           <rect x={290} y={-10} width={12} height={12} className="fill-cl-facing stroke-cl-line2" />
           <text x={308} y={0} className="fill-cl-muted" fontSize={11}>
-            driven disc with facings (turns with the gearbox)
+            {t('driven disc with facings (turns with the gearbox)')}
           </text>
         </g>
       </svg>
